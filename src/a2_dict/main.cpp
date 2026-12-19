@@ -93,6 +93,8 @@ int main(int argc, char** argv) {
         const std::size_t hex_len = opt.algo == "sha1" ? 40 : 32;
         if (opt.target.size() != hex_len || !std::all_of(opt.target.begin(), opt.target.end(),
                 [](unsigned char c) { return std::isxdigit(c); })) throw std::invalid_argument("invalid target hex");
+        // Refuse before scanning, not after: an existing trace must not cost a full run to report.
+        if (!opt.trace.empty() && std::filesystem::exists(opt.trace)) throw std::runtime_error("trace output already exists");
         std::vector<unsigned char> target;
         for (std::size_t i = 0; i < hex_len; i += 2)
             target.push_back(static_cast<unsigned char>(std::stoul(opt.target.substr(i, 2), nullptr, 16)));
@@ -124,7 +126,9 @@ int main(int argc, char** argv) {
         unsigned long long checked = 0;
         double t_io = 0, t_compute = 0;
         bool exhausted = false;
-        struct Trace { std::size_t batch; int thread; double begin, end; unsigned long long count; std::size_t first, last; };
+        // alignas(64): one Trace per thread lives in a contiguous vector; padding each to a full
+        // cache line stops two threads' records sharing a line (false sharing) under --trace.
+        struct alignas(64) Trace { std::size_t batch; int thread; double begin, end; unsigned long long count; std::size_t first, last; };
         std::vector<Trace> traces;
         std::size_t batch_id = 0;
         std::size_t lines_read = 0;
@@ -185,7 +189,6 @@ int main(int argc, char** argv) {
         }
         const double total = elapsed();
         if (!opt.trace.empty()) {
-            if (std::filesystem::exists(opt.trace)) throw std::runtime_error("trace output already exists");
             std::ofstream trace_file(opt.trace);
             if (!trace_file) throw std::runtime_error("cannot open trace output");
             trace_file << "batch,thread,first_hash_start,last_hash_end,checked,min_index,max_index\n" << std::setprecision(17);

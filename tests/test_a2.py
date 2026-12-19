@@ -104,6 +104,20 @@ class TestA2Full(unittest.TestCase):
                 rows = list(csv.DictReader(f))
             self.assertEqual(sum(int(r["checked"]) for r in rows), int(res["checked"]))
 
+    def test_trace_refuses_existing_file_before_scanning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "no_such_wordlist.txt"  # never opened if the trace check comes first
+            trace = Path(tmp) / "trace.csv"
+            trace.write_text("keep me\n", encoding="utf-8")
+            target = hashlib.sha1(b"alpha").hexdigest()
+            p = subprocess.run(
+                [BIN, "--wordlist", str(missing), "--target", target, "--variant", "omp", "--threads", "2", "--trace", str(trace)],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("trace output already exists", p.stderr)
+            self.assertEqual(trace.read_text(encoding="utf-8"), "keep me\n")
+
     def test_thread_limit_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             wl = Path(tmp) / "w.txt"

@@ -104,9 +104,11 @@ def run_a1(sizes: list[int], threads_list: list[int], runs: int, seed: int, outp
     rows = []
     for n in sizes:
         baseline = None
-        for variant, t_list in (("seq", [1]), ("omp", threads_list)):
-            for t in t_list:
-                for r in range(1, runs + 1):
+        # Run index outermost: seq and every omp config alternate, so slow drift in machine
+        # state (turbo, heat, background load) cannot bias whichever variant ran last.
+        for r in range(1, runs + 1):
+            for variant, t_list in (("seq", [1]), ("omp", threads_list)):
+                for t in t_list:
                     p = subprocess.run(
                         [str(ROOT / "build" / "a1"), str(n), str(t), str(seed), variant],
                         env=env, capture_output=True, text=True, check=True,
@@ -145,9 +147,9 @@ def run_a2(
     env.update({"OMP_PROC_BIND": "true", "OMP_PLACES": "cores"})
     rows = []
     expected_status = None
-    for variant, t_list in (("seq", [1]), ("omp", threads_list)):
-        for t in t_list:
-            for r in range(1, runs + 1):
+    for r in range(1, runs + 1):  # interleaved, as in run_a1
+        for variant, t_list in (("seq", [1]), ("omp", threads_list)):
+            for t in t_list:
                 p = subprocess.run(
                     [
                         str(ROOT / "build" / "a2"), "--wordlist", str(wordlist), "--target", target,

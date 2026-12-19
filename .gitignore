@@ -6,3 +6,5 @@ data/wordlists/
 a.out
 build/
 __pycache__/
+
+.venv/
