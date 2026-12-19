@@ -41,3 +41,7 @@
   3. `test_standalone_cr_at_eof_and_bad_timeout` FAIL — cắt nhầm `\r` ở cuối file không có LF.
   4. Cùng test trên — `std::stod` chấp nhận `nan`/`inf` cho `--timeout`.
 - Đẩy commit tái hiện lỗi lên nhánh `fix/a2-edge` (chưa merge `main`) bàn giao cho An vá ở `P07`.
+
+## Wave 4 (`v1.0.0`) — P07 (An)
+- **P07 (An):** Vá `const unsigned char*`, thêm `read_line()` đệm 1 MiB, sửa cắt `\r` (`!input.eof()`) và `parse_timeout()` trong `src/a2_dict/main.cpp` → toàn bộ `tests/test_a2.py` chuyển **FAIL → PASS 100%**.
+- **Review (Long & Đức):** Xác nhận PASS, merge `--no-ff` nhánh `fix/a2-edge` vào `main`.

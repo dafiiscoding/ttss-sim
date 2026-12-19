@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cctype>
 #include <cstdint>
 #include <fstream>
@@ -29,11 +30,37 @@ int parse_integer(const std::string& value) {
     return parsed;
 }
 
+double parse_timeout(const std::string& value) {
+    std::size_t used = 0;
+    double parsed = std::stod(value, &used);
+    if (used != value.size() || !std::isfinite(parsed) || parsed < 0)
+        throw std::invalid_argument("invalid timeout: " + value);
+    return parsed;
+}
+
+constexpr std::size_t kMaxLine = 1024 * 1024;
+
+// Like std::getline, but never buffers more than kMaxLine + 2 bytes of one line (content plus a possible CR) before rejecting it.
+bool read_line(std::istream& in, std::string& line, std::vector<char>& buffer) {
+    in.getline(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+    const auto got = static_cast<std::size_t>(in.gcount());
+    if (in.bad()) throw std::runtime_error("wordlist read error");
+    if (in.fail()) {
+        if (got == 0) return false;
+        throw std::runtime_error("wordlist line exceeds 1 MiB");
+    }
+    const std::size_t length = in.eof() ? got : got - 1;  // got counts the newline unless the file ended
+    if (length > kMaxLine + 1) throw std::runtime_error("wordlist line exceeds 1 MiB");
+    line.assign(buffer.data(), length);
+    return true;
+}
+
 template<class Hash>
 bool matches(const std::string& word, const std::vector<unsigned char>& target) {
     Hash ctx;
-    // Wave 3: still passes char* directly (caught by Wave 4 P06 UTF-8 >= 0x80 block-boundary test).
-    ctx.update(word.data(), word.data() + word.size());
+    // unsigned: hashlib sign-extends `char` bytes >= 0x80 when it reads full 64-byte blocks directly.
+    const auto* bytes = reinterpret_cast<const unsigned char*>(word.data());
+    ctx.update(bytes, bytes + word.size());
     const auto value = ctx.digest();
     return std::equal(value.begin(), value.end(), target.begin());
 }
@@ -51,7 +78,7 @@ int main(int argc, char** argv) {
             else if (key == "--sched") opt.sched = value;
             else if (key == "--input-mode") opt.mode = value;
             else if (key == "--trace") opt.trace = value;
-            else if (key == "--timeout") opt.timeout = std::stod(value);
+            else if (key == "--timeout") opt.timeout = parse_timeout(value);
             else if (key == "--threads") opt.threads = parse_integer(value);
             else if (key == "--chunk") opt.chunk = parse_integer(value);
             else if (key == "--early-exit") {
@@ -61,7 +88,7 @@ int main(int argc, char** argv) {
         }
         if (opt.file.empty() || (opt.algo != "sha1" && opt.algo != "md5") ||
             (opt.variant != "seq" && opt.variant != "omp") || (opt.mode != "memory" && opt.mode != "stream") ||
-            opt.threads < 1 || opt.chunk < 1 || opt.timeout < 0)
+            opt.threads < 1 || opt.chunk < 1 || !(opt.timeout >= 0))
             throw std::invalid_argument("invalid file, algorithm, variant, thread count or chunk");
         const std::size_t hex_len = opt.algo == "sha1" ? 40 : 32;
         if (opt.target.size() != hex_len || !std::all_of(opt.target.begin(), opt.target.end(),
@@ -101,6 +128,7 @@ int main(int argc, char** argv) {
         std::vector<Trace> traces;
         std::size_t batch_id = 0;
         std::size_t lines_read = 0;
+        std::vector<char> line_buffer(kMaxLine + 3);
         omp_set_schedule(policy, opt.chunk);
         const int nthreads = opt.variant == "seq" ? 1 : opt.threads;
         while (!exhausted && !timed_out && !(opt.early && found)) {
@@ -110,11 +138,12 @@ int main(int argc, char** argv) {
             double phase_start = elapsed();
             while (opt.mode == "memory" || (words.size() < 50000 && bytes < 16 * 1024 * 1024)) {
                 if (expired()) { timed_out = true; break; }
-                if (!std::getline(input, line)) {
+                if (!read_line(input, line, line_buffer)) {
                     exhausted = true;
                     break;
                 }
-                if (!line.empty() && line.back() == '\r') line.pop_back();
+                if (!line.empty() && line.back() == '\r' && !input.eof()) line.pop_back();
+                if (line.size() > kMaxLine) throw std::runtime_error("wordlist line exceeds 1 MiB");
                 bytes += line.size() + 1;
                 words.push_back(line);
             }
