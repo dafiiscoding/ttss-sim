@@ -20,3 +20,10 @@
   - AI gợi ý link `-lcrypto` (OpenSSL). Nhóm bác bỏ vì dễ lệch phiên bản/lỗi link giữa 3 máy Windows/WSL.
   - **Chốt:** Dùng `Cra3z/hashlib 1.1.2` (header-only, MIT) kèm `LICENSE` và `SOURCE.md`.
 - **Review chéo (Đức & Long):** Xác nhận output 9 dòng `key=value` đúng hợp đồng và cấu trúc đọc theo lô `words` sẵn sàng cho OpenMP ở Wave 3 -> chốt đóng **Wave 2 (`v0.2.0`)**.
+
+## Wave 3 (`v0.3.0`) — P04 (An)
+- **Bất đồng kỹ thuật #1 (`atomic` vs `omp cancel`):**
+  - AI gợi ý `#pragma omp cancel for` để dừng vòng lặp khi tìm thấy hash.
+  - Thử thực tế cho thấy `omp cancel` tắt mặc định nếu thiếu `OMP_CANCELLATION=true`.
+  - **Chốt (An + Đức):** Dùng `std::atomic<bool> found` bỏ qua bước băm ở các vòng lặp còn lại + `#pragma omp critical(a2_result)` để ghi `result`; ghi rõ ngữ nghĩa trong `ARCHITECTURE.md`.
+- **Review (Đức):** Xác nhận `scan_complete`, `timed_out`, `OMP_THREAD_LIMIT` và tổng `checked` trong `--trace` khớp tổng thực tế.
