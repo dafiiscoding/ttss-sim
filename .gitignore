@@ -1,0 +1,8 @@
+# large / generated data — cung cấp qua script sinh
+data/*.txt
+data/wordlists/
+*.o
+*.exe
+a.out
+build/
+__pycache__/
