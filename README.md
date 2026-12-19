@@ -12,3 +12,9 @@ bash scripts/build.sh
 ./build/a1 10000 1 42 seq
 python3 tests/test_a1_cli.py
 ```
+
+## Sinh dữ liệu mẫu cho A2
+
+```bash
+python3 scripts/gen_data.py --size 100 --seed 42 --position mid --algo sha1 --output build/words.txt
+```

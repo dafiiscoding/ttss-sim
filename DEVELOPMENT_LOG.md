@@ -4,9 +4,13 @@
 
 > Lưu ý: Nhật ký này ghi lại các mốc quyết định kỹ thuật, bất đồng và review chéo theo từng Wave (xem `SIMULATION.md`).
 
-## Wave 1 (`v0.1.0`) — P01 (Đức)
-- **Bàn kế hoạch với AI & bác bỏ đề xuất:**
-  - AI gợi ý lưu 2 vector `N = 10^8` ra file `.txt`, dùng `float` và so sai số `|a - b| < 1e-6`.
-  - Nhóm bác bỏ vì ghi file 1.6 GB làm phình `t_init`, `float` sai số tích lũy, còn ngưỡng tuyệt đối/tương đối đơn lẻ vỡ khi tổng gần 0.
-  - **Chốt:** Sinh vector trong RAM bằng `std::mt19937(seed)`, dùng `double`, kiểm sai số bằng ngưỡng hỗn hợp `atol + rtol * |a|`, và kiểm tra `omp_set_dynamic(0)` + probe số thread trước khi đo.
-- **Review chéo (An review P01):** Xác nhận `dot.hpp` sạch, `test_a1.cpp` có ca tổng bằng 0 và `test_a1_cli.py` chặn được hậu tố lạ như `100abc`.
+> Phần “Review” ghi sẵn là kịch bản: chỉ giữ sau khi người review đã đọc và chạy thật, và sửa theo đúng điều đã làm.
+
+## Wave 1 (`v0.1.0`)
+### P01 (Đức) — Khung repo & A1
+- **Bàn kế hoạch với AI & bác bỏ đề xuất:** Bác bỏ lưu file `.txt` 1.6 GB và `float`; chốt sinh vector trong RAM bằng `std::mt19937(seed)`, `double` + ngưỡng hỗn hợp `atol + rtol * |a|`, kiểm `omp_set_dynamic(0)` + probe thread.
+- **Review (An):** Xác nhận `dot.hpp`, `test_a1.cpp` (ca tổng bằng 0) và `test_a1_cli.py` đạt chuẩn.
+
+### P02 (Long) — Script sinh dữ liệu A2 (`gen_data.py`)
+- Dùng chuỗi tổng hợp theo seed cố định, cấm ghi đè file đã có và kiểm tra số hash khớp trước khi ghi.
+- **Review (Đức):** Kiểm tra đủ 4 vị trí (`first|mid|last|none`) x 2 thuật toán (`sha1|md5`) -> chốt đóng **Wave 1 (`v0.1.0`)**.
