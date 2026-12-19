@@ -1,0 +1,4 @@
+# Mọi file văn bản lưu và lấy ra với LF, kể cả khi clone bằng Git trên Windows (script .sh mới chạy được trong WSL).
+* text=auto eol=lf
+# CSV do runner sinh ra dùng CRLF; giữ nguyên byte như lúc đo.
+*.csv -text

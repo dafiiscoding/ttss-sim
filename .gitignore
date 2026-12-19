@@ -1,0 +1,15 @@
+# Nhật ký AI (có đường dẫn máy cá nhân): không đẩy. Bằng chứng đo thì giữ.
+.ai/*
+!.ai/evidence/
+# Kế hoạch cũ của Long (có đường dẫn máy): không đẩy
+KE-HOACH-GITHUB.html
+# Cây làm việc tạm khi dựng nhánh lich-su-mau
+.lich-su-mau/
+
+# Sinh ra khi build/đo: ai cũng tự sinh lại được
+release/build/
+release/data/wordlists/
+release/data/*.txt
+release/.venv/
+__pycache__/
+*.pyc

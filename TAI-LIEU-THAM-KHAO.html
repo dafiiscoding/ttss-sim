@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tài liệu tham khảo & khung giới hạn — BTL Tính toán song song (MI4364)</title>
+<style>
+  :root { --bg:#fff; --fg:#1d1f23; --mut:#5b6270; --line:#dde1e8; --acc:#2456a6; --ok:#1d7a3a; --warn:#9a5b00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181d; --fg:#e6e8ec; --mut:#9aa3b2; --line:#2c313b; --acc:#7aa7ff; --ok:#6fd68f; --warn:#f0b15a; }
+  }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, "Segoe UI", sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:20px; margin:36px 0 10px; border-bottom:1px solid var(--line); padding-bottom:4px; color:var(--acc); }
+  h3 { font-size:16px; margin:20px 0 6px; }
+  p, li { margin:6px 0; }
+  .sub { color:var(--mut); margin-bottom:20px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:14px; }
+  th, td { border:1px solid var(--line); padding:7px 9px; vertical-align:top; text-align:left; }
+  th { background:rgba(127,127,127,.1); }
+  code { font-family:Consolas, monospace; font-size:13px; background:rgba(127,127,127,.12); padding:1px 4px; border-radius:4px; }
+  .ok { color:var(--ok); font-weight:600; }
+  .warn { color:var(--warn); font-weight:600; }
+  .box { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:12px 0; }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Tài liệu tham khảo & khung giới hạn</h1>
+<div class="sub">BTL Tính toán song song (MI4364) · nhóm Đức, An, Long · bản soạn để cả nhóm cùng đọc, cùng hiểu phạm vi · ngày soạn 17/12/2026</div>
+
+<h2>1. Sim này làm gì</h2>
+<p>Đề gồm hai bài. Bài A1 là bài chung, A2 là bài chọn theo chủ đề 10. Cả hai đều đo thời gian chạy tuần tự (<code>seq</code>) và song song bằng OpenMP (<code>omp</code>).</p>
+<table>
+  <tr><th>Bài</th><th>Bài toán</th><th>Song song hóa</th><th>Điều cần đo</th></tr>
+  <tr><td>A1</td><td>Tích vô hướng hai vector <code>double</code>, sinh trong RAM bằng <code>mt19937</code> với seed cố định</td><td><code>#pragma omp parallel for reduction(+:sum)</code>, chia khối liên tục</td><td><code>t_init</code>, <code>t_compute</code>, <code>t_total</code>; speedup theo số thread và kích thước <code>N</code></td></tr>
+  <tr><td>A2</td><td>Dò một giá trị hash (SHA-1 hoặc MD5) bằng wordlist tổng hợp; chỉ phục vụ học thuật</td><td><code>schedule(runtime)</code> (static/dynamic/guided), cờ <code>atomic</code> để dừng sớm, <code>critical(a2_result)</code> khi ghi kết quả</td><td><code>items_checked</code>, vị trí từ đích (none/first/mid/last), <code>early-exit</code> on/off, thời gian từng pha</td></tr>
+</table>
+<p>Quy trình làm theo PCAM (Partitioning, Communication, Agglomeration, Mapping). Các quyết định đã chốt nằm trong <code>KE_HOACH_BAN_DAU.md</code> mục 2–3. Lộ trình 4 wave nằm trong <code>README_PACKETS.md</code>.</p>
+
+<h2>2. Khung giới hạn: đo được gì, không đo được gì</h2>
+<div class="box">
+<h3>2.1. Phạm vi số liệu</h3>
+<ul>
+  <li><strong>Đo được:</strong> thời gian pha tính toán trên một máy cụ thể, một cấu hình (số thread, schedule, chunk, kích thước, vị trí từ đích) và một bộ wordlist cố định.</li>
+  <li><strong>Không đo được:</strong> hiệu năng tổng quát của "OpenMP", của "thuật toán" hay của "mọi máy". Mỗi kết quả chỉ đúng với môi trường ghi trong <code>results/ENV.md</code>.</li>
+  <li><strong>Không tự động so sánh được:</strong> số liệu từ WSL2 đặt trên <code>/mnt/c/</code> và từ <code>~/</code> Linux. Đề cương yêu cầu ghi rõ môi trường nên phải nêu cả hai.</li>
+</ul>
+<h3>2.2. Bẫy về speedup của A2</h3>
+<ul>
+  <li>Với <code>early-exit=on</code>, số lần băm khác nhau giữa <code>seq</code> và <code>omp</code>. Speedup đo được vì thế không phải speedup của song song hóa thuần túy. Speedup chuẩn phải lấy từ ca <code>none</code> (quét hết, cùng khối lượng việc).</li>
+  <li>Ca từ đích ở đầu wordlist có thể cho speedup "siêu tuyến tính" giả, vì thread tìm thấy sớm rồi dừng. Đây là lý do <code>KE_HOACH_BAN_DAU.md</code> chọn đo ca <code>none</code>.</li>
+  <li><code>items_checked</code> không tất định giữa các lượt chạy khi có dừng sớm. Báo cáo phải nói rõ điều này.</li>
+</ul>
+<h3>2.3. Bẫy về phần cứng và OpenMP</h3>
+<ul>
+  <li><strong>Logic hay vật lý:</strong> <code>os.sched_getaffinity(0)</code> trả về số luồng logic (có Hyper-Threading). Speedup có thể chững lại khi số thread vượt số nhân vật lý. Báo cáo nên ghi cả hai con số.</li>
+  <li><strong>Memory-bound:</strong> A1 chỉ làm một phép nhân cộng cho mỗi phần tử đọc từ RAM. Với <code>N</code> lớn, băng thông bộ nhớ có thể là nút thắt trước khi hết nhân CPU. Đây là giả thuyết cần kiểm chứng bằng số đo, không phải kết luận có sẵn.</li>
+  <li><strong>Cache và false sharing:</strong> khi bật <code>--trace</code>, mỗi thread ghi vào một phần tử của vector <code>Trace</code> trên từng dòng wordlist. Các phần tử liền nhau có thể nằm chung một cache line 64 byte, làm méo biểu đồ timeline. Đây là điểm cần kiểm tra trong mã, không chỉ tin vào số đo.</li>
+  <li><strong>Binding:</strong> script đặt <code>OMP_PROC_BIND=true</code> và <code>OMP_PLACES=cores</code>. Kết quả chỉ áp dụng cho cấu hình này.</li>
+</ul>
+<h3>2.4. Bẫy về thống kê</h3>
+<ul>
+  <li>Mỗi cấu hình chạy tối thiểu 5 lần. Báo cáo median, min–max và độ lệch. Không báo trung bình khi chưa kiểm tra outlier.</li>
+  <li>Mốc thời gian chỉ tính pha tính toán cho speedup. <code>t_init</code> và <code>t_io</code> phải báo riêng.</li>
+  <li>Số liệu và biểu đồ phải lấy từ CSV thô, không gõ tay. Manifest SHA-256 để chứng minh file không bị sửa sau khi đo.</li>
+</ul>
+<h3>2.5. Giới hạn về đạo đức và phạm vi</h3>
+<ul>
+  <li>Hash trong bài do nhóm tự tạo từ wordlist tổng hợp. Không dùng hash thật của người khác, không dùng để tấn công hệ thống thật.</li>
+  <li>AI được hỗ trợ nhưng phải khai báo trong <code>AI_USAGE.md</code>. Không dùng AI để tạo số liệu benchmark hoặc log kiểm thử.</li>
+</ul>
+</div>
+
+<h2>3. Kiến thức cần nắm để đọc và bảo vệ</h2>
+<ol>
+  <li><strong>PCAM:</strong> phân tích song song qua 4 bước. Đọc bản gốc của Foster (xem mục 4).</li>
+  <li><strong>OpenMP:</strong> <code>parallel for</code>, <code>reduction</code>, <code>schedule(static|dynamic|guided|runtime)</code>, <code>atomic</code>, <code>critical</code>, biến môi trường <code>OMP_NUM_THREADS</code>, <code>OMP_PROC_BIND</code>, <code>OMP_PLACES</code>, <code>OMP_THREAD_LIMIT</code>. Tra cú pháp trong đặc tả chính thức.</li>
+  <li><strong>Định luật Amdahl:</strong> với tỷ lệ phần tuần tự <code>f</code> và <code>p</code> thread, speedup tối đa là <code>1 / (f + (1 − f)/p)</code>. Dùng để giải thích vì sao speedup bão hòa.</li>
+  <li><strong>Hash và digest:</strong> SHA-1 và MD5 tạo digest cố định độ dài. Hiểu cách kiểm digest trước khi viết hoặc đọc code băm.</li>
+  <li><strong>Đo thời gian đúng cách:</strong> tách pha, lặp nhiều lần, báo median và phân tán, ghi môi trường.</li>
+</ol>
+
+<h2>4. Tài liệu tham khảo (link thật)</h2>
+<p>Cột "Trạng thái" ghi rõ đã mở được trang hay chưa. Tài liệu chưa mở được chưa được xác nhận nội dung, đọc trước khi trích dẫn.</p>
+<table>
+  <tr><th>Tài liệu</th><th>Link</th><th>Dùng để</th><th>Trạng thái kiểm</th></tr>
+  <tr><td>Đặc tả OpenMP (ARB)</td><td><a href="https://www.openmp.org/specifications/">openmp.org/specifications</a></td><td>Tra đúng cú pháp và ngữ nghĩa <code>schedule</code>, <code>reduction</code>, <code>atomic</code>, <code>critical</code></td><td><span class="ok">Đã mở được</span> (trang danh mục đặc tả, không đọc từng chương)</td></tr>
+  <tr><td>OpenMP tutorial, Blaise Barney (LLNL)</td><td><a href="https://hpc-tutorials.llnl.gov/openmp/">hpc-tutorials.llnl.gov/openmp</a></td><td>Đọc nhanh các chỉ thị và biến môi trường trước khi đọc đặc tả</td><td><span class="ok">Đã mở được</span></td></tr>
+  <tr><td>FIPS 180-4, Secure Hash Standard (NIST)</td><td><a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">csrc.nist.gov FIPS 180-4</a></td><td>Định nghĩa SHA-1 và SHA-2, kiểm đầu ra digest</td><td><span class="ok">Đã mở được</span>. Trang ghi NIST đang lên kế hoạch sửa đổi FIPS 180-4.</td></tr>
+  <tr><td>RFC 1321, The MD5 Message-Digest Algorithm</td><td><a href="https://www.rfc-editor.org/rfc/rfc1321">rfc-editor.org/rfc/rfc1321</a></td><td>Định nghĩa MD5, có mã tham chiếu trong phụ lục</td><td><span class="ok">Đã mở được</span>. Trang ghi RFC này được cập nhật bởi RFC 6151.</td></tr>
+  <tr><td>Foster, <em>Designing and Building Parallel Programs</em></td><td><a href="https://www.mcs.anl.gov/~itf/dbpp/">mcs.anl.gov/~itf/dbpp</a></td><td>Nguồn gốc phương pháp PCAM</td><td><span class="warn">Chưa xác nhận</span>. Trang trả về 403 khi tải tự động, cần mở bằng trình duyệt.</td></tr>
+  <tr><td>Hoefler &amp; Belli, <em>Scientific Benchmarking of Parallel Computing Systems</em> (SC'15)</td><td><a href="https://doi.org/10.1145/2807591.2807644">doi.org/10.1145/2807591.2807644</a></td><td>Hướng dẫn báo cáo đo đạc song song: median, phân tán, ghi môi trường</td><td><span class="warn">Chưa xác nhận</span>. Trang ACM trả về 403 khi tải tự động. Tiêu đề và tác giả là theo trí nhớ, cần đối chiếu.</td></tr>
+  <tr><td>Grama và cộng sự, <em>Introduction to Parallel Computing</em> (bản CHM có sẵn trong máy)</td><td><code>hoc-tap\study-2026-1\tai-lieu\Introduction to Parallel Computing.chm</code></td><td>Giáo trình nền về mô hình song song, Amdahl, đo hiệu năng</td><td><span class="warn">Chưa đọc nội dung</span>. Mở bằng trình xem CHM trên Windows.</td></tr>
+</table>
+
+<h2>5. Tài liệu nội bộ cần đọc</h2>
+<table>
+  <tr><th>Thứ tự</th><th>File</th><th>Nội dung</th></tr>
+  <tr><td>1</td><td><code>KE_HOACH_BAN_DAU.md</code></td><td>Phạm vi đề, 7 quyết định kỹ thuật đã chốt, hợp đồng CLI và CSV, phân công</td></tr>
+  <tr><td>2</td><td><code>README_PACKETS.md</code></td><td>Bản đồ 4 wave và 9 packet, ai làm gì, phụ thuộc giữa các packet</td></tr>
+  <tr><td>3</td><td><code>packages\wave-*\P0x_*\HUONG_DAN.md</code></td><td>Lệnh git và lệnh chạy của từng người</td></tr>
+  <tr><td>4</td><td><code>packages\wave-*\P0x_*\files\</code></td><td>Mã nguồn và tài liệu mẫu của từng packet</td></tr>
+</table>
+
+<h2>6. Câu hỏi tự kiểm (đọc xong thì trả lời được)</h2>
+<ol>
+  <li>Vì sao A1 không ghi vector ra file? Tính số byte cho <code>N = 10^8</code>.</li>
+  <li>Vì sao không đo speedup A2 bằng ca <code>early-exit=on</code>?</li>
+  <li>Speedup 8 thread trên 4 nhân vật lý có ý nghĩa gì? Ghi cái nào vào báo cáo?</li>
+  <li>Vì sao <code>std::atomic&lt;bool&gt;</code> không phải là dừng <code>omp for</code>?</li>
+  <li>Khi nào false sharing làm sai biểu đồ timeline, và cách tránh?</li>
+  <li>Với <code>p</code> thread và phần tuần tự <code>f</code>, speedup tối đa là bao nhiêu? Tính với <code>f = 0,05</code>, <code>p = 16</code>.</li>
+</ol>
+
+<h2>7. Việc chưa làm trong tài liệu này</h2>
+<ul>
+  <li>Chưa đọc nội dung đầy đủ của đặc tả OpenMP, sách Foster và giáo trình Grama. Các mục trên chỉ tổng hợp từ tiêu đề và mục lục.</li>
+  <li>Chưa đối chiếu với mã nguồn hiện tại. Danh sách lỗi nằm trong báo cáo riêng.</li>
+</ul>
+
+</main>
+</body>
+</html>

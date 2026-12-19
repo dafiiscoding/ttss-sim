@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" font-family="system-ui,Segoe UI,sans-serif">
+<rect width="920" height="400" fill="#111827"/>
+<text x="460" y="18" text-anchor="middle" font-size="14" font-weight="700" fill="#f9fafb">A1 scaling (19/12, interleaved, 10 runs)</text>
+<text x="215" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="#e5e7eb">Speedup (median seq / median omp)</text>
+<line x1="44" y1="300.0" x2="418" y2="300.0" stroke="#374151" stroke-width="1"/>
+<text x="38" y="304" text-anchor="end" font-size="10" fill="#9ca3af">0.0</text>
+<line x1="44" y1="238.5" x2="418" y2="238.5" stroke="#374151" stroke-width="1"/>
+<text x="38" y="242" text-anchor="end" font-size="10" fill="#9ca3af">1.1</text>
+<line x1="44" y1="177.0" x2="418" y2="177.0" stroke="#374151" stroke-width="1"/>
+<text x="38" y="181" text-anchor="end" font-size="10" fill="#9ca3af">2.2</text>
+<line x1="44" y1="115.5" x2="418" y2="115.5" stroke="#374151" stroke-width="1"/>
+<text x="38" y="120" text-anchor="end" font-size="10" fill="#9ca3af">3.3</text>
+<line x1="44" y1="54.0" x2="418" y2="54.0" stroke="#374151" stroke-width="1"/>
+<text x="38" y="58" text-anchor="end" font-size="10" fill="#9ca3af">4.4</text>
+<text x="44" y="316" text-anchor="middle" font-size="10" fill="#9ca3af">1</text>
+<text x="169" y="316" text-anchor="middle" font-size="10" fill="#9ca3af">2</text>
+<text x="293" y="316" text-anchor="middle" font-size="10" fill="#9ca3af">3</text>
+<text x="418" y="316" text-anchor="middle" font-size="10" fill="#9ca3af">4</text>
+<text x="231" y="326" text-anchor="middle" font-size="10" fill="#9ca3af">threads</text>
+<line x1="44.0" y1="244.1" x2="418.0" y2="76.4" stroke="#6b7280" stroke-dasharray="4 3" stroke-width="1.5"/>
+<polyline points="44.0,243.8 168.7,195.6 418.0,163.6" fill="none" stroke="#3b82f6" stroke-width="2"/>
+<circle cx="44.0" cy="243.8" r="3" fill="#3b82f6"/>
+<circle cx="168.7" cy="195.6" r="3" fill="#3b82f6"/>
+<circle cx="418.0" cy="163.6" r="3" fill="#3b82f6"/>
+<polyline points="44.0,244.9 168.7,197.9 418.0,171.7" fill="none" stroke="#ef4444" stroke-width="2"/>
+<circle cx="44.0" cy="244.9" r="3" fill="#ef4444"/>
+<circle cx="168.7" cy="197.9" r="3" fill="#ef4444"/>
+<circle cx="418.0" cy="171.7" r="3" fill="#ef4444"/>
+<polyline points="44.0,242.3 168.7,192.2 418.0,150.9" fill="none" stroke="#10b981" stroke-width="2"/>
+<circle cx="44.0" cy="242.3" r="3" fill="#10b981"/>
+<circle cx="168.7" cy="192.2" r="3" fill="#10b981"/>
+<circle cx="418.0" cy="150.9" r="3" fill="#10b981"/>
+<text x="675" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="#e5e7eb">Efficiency (speedup / threads)</text>
+<line x1="504" y1="300.0" x2="878" y2="300.0" stroke="#374151" stroke-width="1"/>
+<text x="498" y="304" text-anchor="end" font-size="10" fill="#9ca3af">0.0</text>
+<line x1="504" y1="238.5" x2="878" y2="238.5" stroke="#374151" stroke-width="1"/>
+<text x="498" y="242" text-anchor="end" font-size="10" fill="#9ca3af">0.3</text>
+<line x1="504" y1="177.0" x2="878" y2="177.0" stroke="#374151" stroke-width="1"/>
+<text x="498" y="181" text-anchor="end" font-size="10" fill="#9ca3af">0.6</text>
+<line x1="504" y1="115.5" x2="878" y2="115.5" stroke="#374151" stroke-width="1"/>
+<text x="498" y="120" text-anchor="end" font-size="10" fill="#9ca3af">0.9</text>
+<line x1="504" y1="54.0" x2="878" y2="54.0" stroke="#374151" stroke-width="1"/>
+<text x="498" y="58" text-anchor="end" font-size="10" fill="#9ca3af">1.1</text>
+<text x="504" y="316" text-anchor="middle" font-size="10" fill="#9ca3af">1</text>
+<text x="629" y="316" text-anchor="middle" font-size="10" fill="#9ca3af">2</text>
+<text x="753" y="316" text-anchor="middle" font-size="10" fill="#9ca3af">3</text>
+<text x="878" y="316" text-anchor="middle" font-size="10" fill="#9ca3af">4</text>
+<text x="691" y="326" text-anchor="middle" font-size="10" fill="#9ca3af">threads</text>
+<line x1="504.0" y1="86.1" x2="878.0" y2="86.1" stroke="#6b7280" stroke-dasharray="4 3" stroke-width="1.5"/>
+<polyline points="504.0,84.8 628.7,100.3 878.0,169.5" fill="none" stroke="#3b82f6" stroke-width="2"/>
+<circle cx="504.0" cy="84.8" r="3" fill="#3b82f6"/>
+<circle cx="628.7" cy="100.3" r="3" fill="#3b82f6"/>
+<circle cx="878.0" cy="169.5" r="3" fill="#3b82f6"/>
+<polyline points="504.0,89.1 628.7,104.6 878.0,177.3" fill="none" stroke="#ef4444" stroke-width="2"/>
+<circle cx="504.0" cy="89.1" r="3" fill="#ef4444"/>
+<circle cx="628.7" cy="104.6" r="3" fill="#ef4444"/>
+<circle cx="878.0" cy="177.3" r="3" fill="#ef4444"/>
+<polyline points="504.0,79.3 628.7,93.8 878.0,157.4" fill="none" stroke="#10b981" stroke-width="2"/>
+<circle cx="504.0" cy="79.3" r="3" fill="#10b981"/>
+<circle cx="628.7" cy="93.8" r="3" fill="#10b981"/>
+<circle cx="878.0" cy="157.4" r="3" fill="#10b981"/>
+<rect x="20" y="340" width="11" height="11" fill="#3b82f6"/>
+<text x="36" y="349" font-size="10" fill="#d1d5db">a1 n=10000000/ram</text>
+<rect x="20" y="356" width="11" height="11" fill="#ef4444"/>
+<text x="36" y="365" font-size="10" fill="#d1d5db">a1 n=2000000/ram</text>
+<rect x="20" y="372" width="11" height="11" fill="#10b981"/>
+<text x="36" y="381" font-size="10" fill="#d1d5db">a1 n=40000000/ram</text>
+</svg>

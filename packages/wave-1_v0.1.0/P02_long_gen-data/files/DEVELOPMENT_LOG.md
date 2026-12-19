@@ -1,0 +1,16 @@
+# DEVELOPMENT_LOG — Nhật ký trao đổi, review & quyết định kỹ thuật
+
+> **Mô phỏng:** các dòng gán việc, review hay trao đổi cho từng thành viên trong file này là kịch bản dựng sẵn (xem `SIMULATION.md`), **không phải ghi chép việc họ đã làm**. Khi diễn tập, chỉ giữ dòng nào người đó đã làm thật và sửa cho đúng.
+
+> Lưu ý: Nhật ký này ghi lại các mốc quyết định kỹ thuật, bất đồng và review chéo theo từng Wave (xem `SIMULATION.md`).
+
+> Phần “Review” ghi sẵn là kịch bản: chỉ giữ sau khi người review đã đọc và chạy thật, và sửa theo đúng điều đã làm.
+
+## Wave 1 (`v0.1.0`)
+### P01 (Đức) — Khung repo & A1
+- **Bàn kế hoạch với AI & bác bỏ đề xuất:** Bác bỏ lưu file `.txt` 1.6 GB và `float`; chốt sinh vector trong RAM bằng `std::mt19937(seed)`, `double` + ngưỡng hỗn hợp `atol + rtol * |a|`, kiểm `omp_set_dynamic(0)` + probe thread.
+- **Review (An):** Xác nhận `dot.hpp`, `test_a1.cpp` (ca tổng bằng 0) và `test_a1_cli.py` đạt chuẩn.
+
+### P02 (Long) — Script sinh dữ liệu A2 (`gen_data.py`)
+- Dùng chuỗi tổng hợp theo seed cố định, cấm ghi đè file đã có và kiểm tra số hash khớp trước khi ghi.
+- **Review (Đức):** Kiểm tra đủ 4 vị trí (`first|mid|last|none`) x 2 thuật toán (`sha1|md5`) -> chốt đóng **Wave 1 (`v0.1.0`)**.

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quy trình nhóm mô phỏng — ai hỏi gì, bàn gì, ai quyết</title>
+<style>
+:root{--bg:#fff;--fg:#1d1f23;--mut:#5b6270;--line:#dde1e8;--card:#f6f7f9;--acc:#2456a6;--hum:#1d7a3a;--ai:#8a4fbf;--warn:#9a5b00}
+@media(prefers-color-scheme:dark){:root{--bg:#16181d;--fg:#e6e8ec;--mut:#9aa3b2;--line:#2c313b;--card:#1e2128;--acc:#7aa7ff;--hum:#6fd68f;--ai:#c79bf0;--warn:#f0b15a}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:19px;color:var(--acc);margin:0}
+h3{font-size:14px;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.banner{border:2px solid var(--warn);border-radius:8px;padding:10px 14px;margin:14px 0}
+details{border:1px solid var(--line);border-radius:10px;margin:14px 0;background:var(--card)}
+summary{cursor:pointer;padding:12px 16px}
+.in{padding:0 16px 16px}
+.q,.a{border-left:3px solid var(--hum);padding:6px 12px;margin:6px 0;background:var(--bg)}
+.a{border-color:var(--ai)}
+.chat p{margin:3px 0}
+.decide{border:1px solid var(--hum);border-radius:8px;padding:8px 14px;background:var(--bg)}
+textarea{width:100%;box-sizing:border-box;min-height:110px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px/1.5 Consolas,monospace}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;margin-top:6px}
+code{font-family:Consolas,monospace;font-size:13px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Quy trình nhóm mô phỏng</h1>
+<p>BTL Tính toán song song (MI4364). Ai hỏi AI cái gì, AI đề xuất gì, nhóm bàn ra sao, <b>ai quyết và vì sao</b>, phải chạy gì để tin.</p>
+<div class="banner">
+<b>Đây là kịch bản để học, không phải ghi chép thật.</b> Lời thoại, prompt và phản hồi AI được dựng lại từ các quyết định ghi trong <code>KE_HOACH_BAN_DAU.md</code> và <code>HUONG_DAN.md</code>. Không nộp những đoạn này như lịch sử làm việc của nhóm. Phần thật là phần bạn tự ghi vào ô ở cuối mỗi gói.
+</div>
+<p><b>Nguyên tắc:</b> AI chỉ đề xuất. Người hỏi phải hiểu, người trong nhóm phải phản biện, một người chịu trách nhiệm chốt, và bằng chứng là lệnh chạy được chứ không phải lời AI.</p>
+<p>Đọc trước: <a href="TAI-LIEU-THAM-KHAO.html">Tài liệu tham khảo và khung giới hạn</a>.</p>
+<div id="list"></div>
+<button id="copyAll">Chép toàn bộ phần thật của nhóm (markdown)</button>
+</main>
+<script>
+const D=[
+{id:"P01",who:"Đức",wave:"Wave 1 · khung repo và A1",
+ ask:"Tụi mình cần tích vô hướng 2 vector double, N tới 10^8. Sinh dữ liệu và kiểm sai số thế nào?",
+ ai:"Đề xuất: ghi 2 vector ra file .txt rồi đọc lại; dùng float; so |a − b| < 1e-6.",
+ chat:[["An","10^8 double là 800 MB mỗi vector. Ghi ra file thì đo t_init hay đo ổ cứng?"],["Long","Tổng gần 0 thì ngưỡng tương đối cũng vỡ. Phải có ca test đó."],["Đức","Vậy sinh trong RAM bằng mt19937, seed truyền từ CLI. double hết."]],
+ dec:"Đức chốt: sinh trong RAM, double, ngưỡng hỗn hợp atol + rtol·|a|, kiểm runtime cấp đủ thread.",
+ why:"Bỏ cả ba đề xuất của AI. Chạy được nhưng đo sai thứ cần đo.",
+ react:"An yêu cầu thêm ca tổng bằng 0 trước khi cho merge.",
+ check:"bash scripts/build.sh · ./build/test_a1 · python3 tests/test_a1_cli.py",
+ think:"Nếu nhóm nhận đề xuất file .txt thì biểu đồ speedup sẽ nói điều gì sai?"},
+{id:"P02",who:"Long",wave:"Wave 1 · sinh wordlist",
+ ask:"Viết khung argparse cho script sinh wordlist tổng hợp, từ đích đặt ở đầu, giữa, cuối hoặc không có.",
+ ai:"Đề xuất khung CLI argparse và vòng ghi file.",
+ chat:[["Long","Lấy khung CLI. Thêm: không ghi đè file cũ, và kiểm số hash khớp đúng 1 lần (none thì 0)."],["Đức","Seed phải cố định, không thì mỗi người đo một bộ khác nhau."],["An","Test đủ 4 vị trí × 2 thuật toán chưa?"]],
+ dec:"Long chốt: dùng khung CLI, tự thêm chống ghi đè và kiểm trùng hash.",
+ why:"Phần AI cho là khung. Phần quyết định dữ liệu có dùng được không là kiểm tra Long thêm.",
+ react:"Đức chỉ đóng Wave 1 sau khi chạy đủ 8 ca.",
+ check:"Sinh 4 vị trí × 2 thuật toán, đối chiếu vị trí từ đích trong file",
+ think:"Vì sao cần ca none để tính speedup?"},
+{id:"P03",who:"An",wave:"Wave 2 · A2 tuần tự",
+ ask:"Băm SHA-1 và MD5 trong C++ thì dùng thư viện nào cho 3 máy build giống nhau?",
+ ai:"Đề xuất OpenSSL, link -lcrypto.",
+ chat:[["Long","Máy tớ chưa chắc có libssl-dev đúng bản."],["An","Vậy nhúng header-only, giấy phép MIT, kèm LICENSE và nguồn."],["Đức","Được, nhưng output phải đối chiếu với hashlib của Python, đừng tin thư viện."]],
+ dec:"An chốt: Cra3z/hashlib 1.1.2 (MIT) kèm LICENSE, SOURCE.md. Đọc wordlist theo lô để Wave 3 gắn OpenMP không phải viết lại.",
+ why:"Đổi tiện lợi lấy build giống nhau trên cả 3 máy. Trách nhiệm kiểm đúng sai thuộc về nhóm.",
+ react:"Đức và Long đọc hợp đồng 9 dòng key=value trước khi merge.",
+ check:"bash scripts/build.sh · python3 tests/test_a2.py",
+ think:"Thư viện nhúng vào mà sai thì ai phát hiện? Bằng cách nào? (xem P06)"},
+{id:"P04",who:"An",wave:"Wave 3 · A2 song song",
+ ask:"Làm sao dừng vòng parallel for ngay khi một thread tìm thấy hash?",
+ ai:"Đề xuất #pragma omp cancel for.",
+ chat:[["An","Chạy thử thì không dừng."],["Đức","cancel mặc định tắt, phải đặt OMP_CANCELLATION=true. Đừng phụ thuộc biến môi trường."],["An","Dùng atomic<bool>: vòng sau bỏ qua bước băm. Nhưng vòng for vẫn chạy hết, đừng gọi là dừng."],["Long","Vậy items_checked mỗi lần chạy sẽ khác nhau, tớ phải ghi nó vào CSV."]],
+ dec:"An và Đức chốt: atomic<bool> found + critical(a2_result).",
+ why:"Đề xuất AI đúng cú pháp nhưng không chạy trong cấu hình mặc định. Chạy thật mới thấy.",
+ react:"Long chỉnh kế hoạch đo vì cách dừng này làm đổi khối lượng việc.",
+ check:"python3 tests/test_a2.py (seq == omp, 3 schedule, trace, OMP_THREAD_LIMIT)",
+ think:"Nói câu nào với thầy để không bị bắt lỗi chữ “dừng sớm”?"},
+{id:"P05",who:"Long",wave:"Wave 3 · bộ đo",
+ ask:"Đổi stdout của a2 sang CSV cho script đo dễ đọc được không? Và tính speedup cho mọi vị trí đích?",
+ ai:"Đề xuất đổi sang CSV và tính một speedup chung.",
+ chat:[["Long","Đổi stdout thì test_a2.py của An vỡ, chạy tay cũng khó đọc."],["Đức","Giữ key=value, để run_bench.py tự chuyển sang CSV."],["An","Speedup chỉ so khi cùng khối lượng việc. Ca early-exit on phải kèm items_checked."]],
+ dec:"Long và Đức chốt: giữ key=value, CSV 23 cột ở runner; speedup chuẩn lấy từ ca none.",
+ why:"Bảo vệ phần việc của người khác và không cho con số đẹp mà sai.",
+ react:"An đồng ý; P04 merge trước, Long kéo main rồi mới chạy đủ test.",
+ check:"python3 tests/test_bench.py · python3 tests/test_plot_bench.py",
+ think:"Speedup > số thread ở ca first nghĩa là gì?"},
+{id:"P06",who:"Long",wave:"Wave 4 · test biên, cố tình làm FAIL",
+ ask:"Test ASCII PASS hết rồi. Còn ca nào code băm và đọc dòng có thể sai?",
+ ai:"Code ctx.update(word.data()) và std::getline trông ổn.",
+ chat:[["Long","Tớ không tin “trông ổn”. Thử UTF-8 quanh ranh giới 64 byte."],["Long","FAIL thật: byte ≥ 0x80 bị sign-extend. Thêm dòng > 1 MiB, CR cuối file, timeout nan."],["An","Đúng lỗi của tớ ở P03. Đẩy nhánh đi, tớ vá."]],
+ dec:"Long chốt: đẩy nhánh fix/a2-edge khi còn FAIL, chưa merge main.",
+ why:"Đây là chỗ con người quyết định rõ nhất: không tin code chạy được, đi tìm chỗ nó sai.",
+ react:"An nhận lỗi trong phần của mình và vá, không cãi.",
+ check:"python3 tests/test_a2.py → phải thấy FAIL trước khi vá",
+ think:"Vì sao giữ lại commit FAIL trong lịch sử?"},
+{id:"P07",who:"An",wave:"Wave 4 · vá lỗi",
+ ask:"Sửa lỗi sign-extend, chặn dòng quá 1 MiB, giữ CR cuối file và chặn timeout nan/inf.",
+ ai:"Đề xuất ép kiểu const unsigned char*, hàm read_line() có bộ đệm, parse_timeout() riêng.",
+ chat:[["An","Áp dụng, nhưng tớ đọc lại từng nhánh CR và EOF."],["Long","Tớ chạy lại đúng 3 test đã FAIL."],["Đức","PASS rồi mới merge --no-ff."]],
+ dec:"Đức merge sau khi Long xác nhận test PASS.",
+ why:"Người viết vá, người viết test xác nhận, người thứ ba merge. Không ai tự duyệt mình.",
+ react:"Kết quả PASS phải do nhóm chạy; đừng điền trước.",
+ check:"build.sh · test_a1 · test_a1_cli.py · test_a2.py · test_bench.py",
+ think:"Bản vá nào giải thích được từng dòng khi thầy hỏi?"},
+{id:"P08",who:"Long",wave:"Wave 4 · đo thật",
+ ask:"Đo ba kích thước, ba schedule, ít nhất 5 lượt. Máy tớ có hyper-threading thì ghi gì?",
+ ai:"Gợi ý chạy run_bench.py với các tổ hợp và ghi ENV.md.",
+ chat:[["Đức","Ghi cả số nhân vật lý lẫn số luồng logic."],["An","Chưa đo md5 và stream. Có nói trong báo cáo là chưa đo không?"],["Long","Nói rõ. Số nào chưa đo thì để trống, không ước lượng."]],
+ dec:"Long chốt phạm vi đo: sha1, memory, none và mid. Phần còn lại ghi là chưa đo.",
+ why:"Không một AI nào được điền số. Số chỉ đến từ CSV do máy của người đo tạo ra.",
+ react:"An và Đức đối chiếu TEST_REPORT với CSV trước khi merge.",
+ check:"Lệnh trong HUONG_DAN P08 · sha256sum -c results/run_manifest.sha256",
+ think:"Nếu speedup bão hoà ở 6 thread, giải thích bằng gì? Cần số đo nào để chắc?"},
+{id:"P09",who:"Đức",wave:"Wave 4 · phát hành v1.0.0",
+ ask:"Gộp tài liệu và chốt v1.0.0 cần kiểm những gì?",
+ ai:"Đề xuất clean build, chạy toàn bộ test, cập nhật tài liệu, gắn tag.",
+ chat:[["Đức","Ai đóng góp gì thì tự viết vào CONTRIBUTIONS, tớ không viết hộ."],["Long","Đừng copy đè TEST_REPORT, số đo của tớ nằm trong đó."],["An","AI_USAGE ghi đủ cả những gợi ý mình bỏ."]],
+ dec:"Đức chốt: clean build và test PASS rồi mới tag; báo cáo làm nhánh riêng.",
+ why:"Con người ký tên vào kết quả nên con người kiểm cuối.",
+ react:"Mỗi người tự đọc phần của mình và trả lời được câu hỏi vấn đáp.",
+ check:"rm -rf build/ · build.sh · toàn bộ test",
+ think:"Mỗi người nói được phần mình trong 2 phút không cần AI chưa?"},
+{id:"P10",who:"Long",wave:"Wave 5 · vá sau release v1.0.1",
+ ask:"AI rà soát v1.0.0 và đưa ra một loạt bản vá kèm số đo lại. Tớ nhận cái nào, kiểm thế nào trước khi commit?",
+ ai:"Đưa diff: alignas(64) cho Trace, --trace báo lỗi trước khi quét (+1 test), runner chạy xen kẽ, summarize.py/plot_svg.py, extra_bench.sh để đo lại.",
+ chat:[["An","Phần a2 là của tớ. Tớ muốn thấy test mới đỏ trên bản cũ rồi mới tin."],["Đức","Số đo của AI là của máy nó. Long đo lại trên máy mình rồi mới ghi vào báo cáo."],["Long","Số tớ đo ra khác bản tham chiếu thì sao?"],["Đức","Ghi đúng số của cậu kèm ngày đo. Cái phải giống là xu hướng, không phải con số."]],
+ dec:"Long nhận cả gói nhưng tách 3 commit; An duyệt commit a2; Đức đối chiếu số với summary rồi tag v1.0.1.",
+ why:"Mã AI viết vẫn phải có người hiểu và chịu trách nhiệm; số đo chỉ đến từ máy của người ghi.",
+ react:"Ghi dòng P10 vào AI_USAGE: AI viết diff, người kiểm và đo.",
+ check:"test_a2.py 9/9 · summarize.py --self-check · bash scripts/extra_bench.sh results/<ngày> · dataset_id khớp",
+ think:"Vì sao đổi thứ tự chạy benchmark lại làm đổi số đo? Một lượt đo cho alignas nhanh hơn 16%, hai lượt sau chỉ 1–3%: báo cáo con số nào, vì sao?"}
+];
+const TPL="Ngày / người làm:\nPrompt tớ thật sự đã hỏi (dán nguyên văn):\nAI trả lời (ý chính hoặc dán đoạn):\nTớ nhận / bỏ / sửa gì, vì sao:\nAi phản ứng, nói gì:\nAi chốt:\nLệnh đã chạy và kết quả (dán output):\nCòn chưa chắc:\n";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+for(const p of D){
+ const d=el("details"),s=el("summary"),b=el("div","in");
+ s.append(el("h2",null,`${p.id} · ${p.who} — ${p.wave}`));
+ const sec=(h,node)=>b.append(el("h3",null,h),node);
+ sec(p.who+" hỏi AI (kịch bản)",el("div","q",p.ask));
+ sec("AI đề xuất (kịch bản)",el("div","a",p.ai));
+ const c=el("div","chat");for(const [n,t] of p.chat){const q=el("p");q.append(el("b",null,n+": "),t);c.append(q)}
+ sec("Nhóm bàn",c);
+ const k=el("div","decide");k.append(el("p",null,p.dec),el("p",null,"Vì sao: "+p.why),el("p",null,"Phản ứng: "+p.react));
+ sec("Người quyết",k);
+ sec("Bằng chứng phải tự chạy",el("code",null,p.check));
+ sec("Câu để tự nghĩ",el("p",null,p.think));
+ const ta=el("textarea");ta.id=p.id;ta.setAttribute("aria-label","Phần thật "+p.id);
+ ta.value=localStorage.getItem("qt_"+p.id)||TPL;
+ ta.oninput=()=>localStorage.setItem("qt_"+p.id,ta.value);
+ sec("Phần thật của bạn (lưu trong trình duyệt này)",ta);
+ d.append(s,b);document.getElementById("list").append(d);
+}
+document.getElementById("copyAll").onclick=e=>{
+ const out=D.filter(p=>document.getElementById(p.id).value!==TPL)
+  .map(p=>`## ${p.id} · ${p.who}\n${document.getElementById(p.id).value}`).join("\n\n")||"(chưa ai ghi phần thật)";
+ navigator.clipboard.writeText(out).then(()=>e.target.textContent="Đã chép",()=>e.target.textContent="Không chép được, hãy chọn tay");
+};
+</script>
+</body>
+</html>

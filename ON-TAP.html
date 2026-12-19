@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bộ ôn tập toàn diện — Tính toán song song (MI4364, từ số 0)</title>
+<style>
+  :root{
+    --bg:#0b1020;--panel:#111827;--panel2:#161f36;--line:#273246;--ink:#e5e7eb;--dim:#9ca3af;
+    --accent:#60a5fa;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--chip:#1e293b;--purple:#a78bfa;
+  }
+  @media(prefers-color-scheme:light){:root{--bg:#f6f7fb;--panel:#fff;--panel2:#eef2fb;--line:#dbe2ef;--ink:#1f2937;--dim:#6b7280;--chip:#e8eefb;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.68 system-ui,"Segoe UI",sans-serif;display:flex}
+  nav{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:268px;min-width:268px;
+    border-right:1px solid var(--line);padding:16px 12px;background:var(--panel);font-size:13.5px}
+  nav h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin:14px 0 6px}
+  nav h2:first-child{margin-top:0}
+  nav a{display:block;color:var(--ink);text-decoration:none;padding:4px 8px;border-radius:6px}
+  nav a:hover{background:var(--panel2)} nav a.sub{padding-left:16px;color:var(--dim)}
+  main{flex:1;max-width:880px;margin:0 auto;padding:28px 30px 120px;min-width:0}
+  h1{font-size:25px;margin:0 0 4px}
+  h2.sec{font-size:21px;margin:46px 0 12px;padding-top:12px;border-top:2px solid var(--line);scroll-margin-top:12px}
+  h2.part{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--purple);margin:44px 0 0;border:0}
+  h3{font-size:16px;margin:22px 0 8px;color:var(--accent)}
+  p{margin:10px 0} .lead{color:var(--dim)}
+  .analogy{background:linear-gradient(90deg,#132a1f,#10233a);border:1px solid #1f4a3a;border-radius:10px;padding:10px 14px;margin:11px 0}
+  .analogy b{color:var(--ok)}
+  .term{background:var(--panel2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:9px 13px;margin:11px 0}
+  .term .w{font-weight:700;color:var(--accent)}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin:13px 0}
+  .warnbox{border-color:#6b5b2b;background:linear-gradient(90deg,#2a2410,#1a1a22)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top} th{background:var(--panel2)}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  code{background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:13px;font-family:"Cascadia Code",Consolas,monospace}
+  pre{background:#0a0f1d;border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow:auto;font-size:13px;line-height:1.5}
+  pre.bad{border-color:#5b2b2b} pre.good{border-color:#2b5b3b}
+  .fml{background:var(--panel2);border-radius:8px;padding:8px 13px;margin:9px 0;font-family:"Cascadia Code",Consolas,monospace;font-size:14.5px;overflow:auto}
+  .banner{background:linear-gradient(90deg,#3b1d1d,#2a1830);border:1px solid #6b3b3b;border-radius:10px;padding:10px 15px;margin:14px 0;font-size:14px}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:9px;margin:8px 0;padding:0 14px}
+  details[open]{padding-bottom:10px} summary{cursor:pointer;padding:10px 0;font-weight:600}
+  summary::marker{color:var(--accent)}
+  details .ans{color:var(--dim);border-top:1px dashed var(--line);padding-top:9px;margin-top:2px}
+  details .ans.rich{color:var(--ink)}
+  .ans .k{display:block;margin:12px 0 3px;font-weight:700;color:var(--accent)}
+  .ans .k.trap{color:var(--warn)} .ans .short{background:var(--panel2);border-radius:8px;padding:8px 12px}
+  .q .opts{display:grid;gap:7px;margin:8px 0}
+  .q button.opt{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:8px 11px;border-radius:7px;cursor:pointer;font:inherit}
+  .q button.opt:hover{border-color:var(--accent)}
+  .q button.opt.right{background:#143026;border-color:var(--ok)} .q button.opt.wrong{background:#3a1a1a;border-color:var(--bad)}
+  .q .why{font-size:13.5px;color:var(--dim);margin-top:7px;display:none} .q.done .why{display:block}
+  .quizbar{position:sticky;top:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;z-index:5}
+  .quizbar b{font-variant-numeric:tabular-nums}
+  .btn{background:var(--accent);color:#06101f;border:none;padding:7px 13px;border-radius:7px;cursor:pointer;font:inherit;font-weight:600}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;background:var(--chip);color:var(--dim)}
+  ul{margin:8px 0;padding-left:22px} li{margin:4px 0}
+  a.top{color:var(--accent);font-size:13px}
+  td.bad{color:var(--bad);font-weight:700} td.d,p.d{color:var(--dim)}
+  table.lines td:first-child{white-space:nowrap;font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px}
+  pre.code{padding:0 0 6px} pre.code .cap{display:block;padding:6px 12px;margin-bottom:4px;border-bottom:1px solid var(--line);color:var(--dim);font:12px system-ui,"Segoe UI",sans-serif}
+  pre.code .l{display:block;white-space:pre;padding-right:12px} pre.code .l.hl{background:rgba(96,165,250,.16);box-shadow:inset 3px 0 0 var(--accent)}
+  pre.code .ln{display:inline-block;width:3.2em;text-align:right;margin-right:12px;color:var(--dim);user-select:none}
+  svg.fig{width:100%;height:auto;display:block;margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  svg.fig text{fill:var(--ink);font:13px system-ui,"Segoe UI",sans-serif} svg.fig text.s{font-size:12px}
+  svg.fig text.d{fill:var(--dim)} svg.fig text.bdt{fill:var(--bad)} svg.fig text.on{fill:#06101f;font-weight:700}
+  svg.fig .bx{fill:var(--panel2);stroke:var(--line)} svg.fig .ac{fill:var(--accent)} svg.fig .ok{fill:var(--ok)}
+  svg.fig .wn{fill:var(--warn)} svg.fig .bd{fill:var(--bad)} svg.fig .pu{fill:var(--purple)}
+  svg.fig .arr{fill:none;stroke:var(--dim);stroke-width:1.5;marker-end:url(#ahE)} svg.fig .grid{stroke:var(--ink);stroke-dasharray:3 3;opacity:.6}
+  .viz .vctl{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:13.5px}
+  .viz select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit} .viz select:disabled{opacity:.45}
+  .vpre{margin:10px 0;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center} .vpre .btn{padding:3px 9px;font-size:12.5px}
+  #vzT{font-size:13.5px;margin-top:6px} nav a.sub2{padding-left:28px;color:var(--dim);font-size:12.5px}
+  @media(prefers-color-scheme:light){pre{background:#f1f4fa} .analogy{background:#e9f7ef;border-color:#b6e3c8} .analogy b{color:#047857}
+    .warnbox{background:#fff8e6;border-color:#e8d08a} .banner{background:#fdeeee;border-color:#e9b4b4}}
+</style>
+</head>
+<body>
+<nav>
+  <h2>Dùng trang</h2>
+  <a href="#intro">Cách dùng</a>
+  <h2>A · Nền tảng</h2>
+  <a href="#s0" class="sub">0 · Song song là gì</a>
+  <a href="#s1" class="sub">1 · 4 cấp độ song song</a>
+  <a href="#s2" class="sub">2 · Phân loại Flynn</a>
+  <a href="#s3" class="sub">3 · Kiến trúc bộ nhớ</a>
+  <a href="#s4" class="sub">4 · PRAM & CRCW</a>
+  <a href="#s5" class="sub">5 · Topology mạng</a>
+  <h2>B · Hiệu năng</h2>
+  <a href="#s6" class="sub">6 · Speedup/Efficiency/Cost</a>
+  <a href="#s7" class="sub">7 · Định luật Amdahl</a>
+  <a href="#s8" class="sub">8 · Thành phần chi phí</a>
+  <a href="#s9" class="sub">9 · Memory vs Compute-bound</a>
+  <h2>C · Thiết kế & OpenMP</h2>
+  <a href="#s10" class="sub">10 · Quy trình PCAM</a>
+  <a href="#s11" class="sub">11 · OpenMP đầy đủ</a>
+  <a href="#s12" class="sub">12 · False sharing</a>
+  <a href="#s13" class="sub">13 · Nhân vật lý vs logic</a>
+  <h2>D · Mẫu thuật toán</h2>
+  <a href="#s14" class="sub">14 · 5 mẫu kinh điển</a>
+  <h2>E · Bài của sim</h2>
+  <a href="#s15" class="sub">15 · A1 từng dòng</a>
+  <a href="#c3" class="sub2">15.3 reduction, 5 cách cộng</a>
+  <a href="#c4" class="sub2">15.4 Vì sao chỉ 1,8–2,7×</a>
+  <a href="#s16" class="sub">16 · A2 từng dòng</a>
+  <a href="#c10" class="sub2">16.4 Vòng song song</a>
+  <a href="#c11" class="sub2">16.5 Thử tay chia việc</a>
+  <a href="#c12" class="sub2">16.6 Dừng sớm</a>
+  <a href="#c13" class="sub2">16.7 alignas, false sharing</a>
+  <a href="#s17" class="sub">17 · Đo trung thực</a>
+  <a href="#c19" class="sub2">17.4 Lịch sử 4 lỗi</a>
+  <a href="#c20" class="sub2">17.5 Vì sao chọn X</a>
+  <a href="#c21" class="sub2">17.6 Khái niệm ↔ code ↔ số</a>
+  <h2>F · Bài tập đề thi</h2>
+  <a href="#e1" class="sub">Bài 1 · Amdahl</a>
+  <a href="#e2" class="sub">Bài 2 · Sửa lỗi OpenMP</a>
+  <a href="#e3" class="sub">Bài 3 · PCAM ma trận</a>
+  <h2>Ôn & kiểm</h2>
+  <a href="#real" style="color:var(--warn);font-weight:700">★ Câu hỏi THẬT thầy Nam (12)</a>
+  <a href="#viva">Câu hỏi lý thuyết (28)</a>
+  <a href="#quiz">Trắc nghiệm (43, lưu sai)</a>
+  <a href="#learnback">Tự kiểm từ số 0</a>
+</nav>
+
+<main>
+  <h1>Bộ ôn tập toàn diện — Tính toán song song</h1>
+  <p class="lead">MI4364 · GV Thầy Đoàn Duy Trung · ĐHBK Hà Nội. Viết cho người bắt đầu từ con số 0: mỗi khái niệm có định nghĩa + một hình dung đời thường + công thức/ví dụ. Bài tập trích đề thi thật. Số đo lấy từ bản đo thật của <code>sim-team-project</code>.</p>
+  <div class="banner">⚠️ Tài liệu ôn cho bản <b>mô phỏng</b> (TTSS thật đã nộp). Dùng để hiểu + tự kiểm, không phải bài nộp. Công thức viết dạng chữ (terminal không render LaTeX).</div>
+
+  <h2 class="sec" id="intro">Cách dùng trang này</h2>
+  <div class="box"><ul>
+    <li><b>Phần A→E</b> đọc theo thứ tự; mỗi khái niệm có ô viền xanh giải thích + ô xanh lá là hình dung đời thường.</li>
+    <li><b>Phần E</b> mổ code A1/A2 từng dòng: trích nguyên văn có số dòng thật, bảng "dòng nào làm gì, vì sao", hình, số đo hai đợt, và một khung thử tay các kiểu chia việc (16.5).</li>
+    <li><b>Phần F</b> là 3 dạng bài thi hay ra: tự làm trước rồi mở lời giải.</li>
+    <li><b>Câu hỏi thầy hỏi:</b> 28 câu (bảo vệ BTL + lý thuyết sâu), tự trả lời rồi mở.</li>
+    <li><b>Câu hỏi thật thầy Nam:</b> 12 câu, mỗi câu có trả lời ngắn, ý thầy đang dò, hiểu sâu, câu hỏi tiếp và bẫy. Đọc mục này trước tiên.</li>
+    <li><b>Trắc nghiệm:</b> 43 câu phủ cả lý thuyết; trang <b>lưu câu bạn sai</b>, bấm "Chỉ ôn câu sai" để quay lại cho tới khi đúng hết (vòng xoắn).</li>
+    <li><b>Tự kiểm từ số 0:</b> giải thích lại bằng lời mình cho người ngoài ngành → coi như hiểu.</li>
+  </ul></div>
+
+  <!-- ============ PHẦN A ============ -->
+  <h2 class="part">Phần A — Nền tảng</h2>
+
+  <h2 class="sec" id="s0">0 · Song song là gì? (Concurrency vs Parallelism)</h2>
+  <div class="term"><span class="w">Tính đồng thời (Concurrency)</span> — xử lý nhiều việc trong <i>cùng một khoảng thời gian</i>, có thể xen kẽ trên 1 nhân (chia thời gian). Nói về <b>cấu trúc</b> chương trình.</div>
+  <div class="term"><span class="w">Tính song song (Parallelism)</span> — thực sự chạy nhiều phép tính tại <i>cùng một thời điểm vật lý</i>. <b>Bắt buộc có phần cứng</b> (nhiều nhân/GPU). Mọi hệ song song đều đồng thời, nhưng đồng thời chưa chắc song song.</div>
+  <div class="analogy">🍳 <b>Hình dung:</b> Một đầu bếp đảo hai chảo luân phiên (nhấc chảo này đặt chảo kia) = concurrency. Hai đầu bếp mỗi người một chảo cùng lúc = parallelism.</div>
+  <p><b>Vì sao phải song song?</b> Xung nhịp CPU đơn nhân đã chạm trần ~4–5 GHz từ 2005 vì <b>rào cản năng lượng</b> (công suất ∝ V²·f, tăng tần số là quá nóng). Nên phần cứng chuyển sang <b>đa nhân</b> và GPU many-core. Muốn nhanh hơn, phải chia việc.</p>
+
+  <h2 class="sec" id="s1">1 · Bốn cấp độ song song</h2>
+  <table>
+    <tr><th>Cấp độ</th><th>Ý tưởng</th><th>Ví dụ</th></tr>
+    <tr><td><b>Mức bit</b></td><td>Tăng độ rộng từ dữ liệu (8→16→32→64 bit) để tính số lớn trong 1 chu kỳ</td><td>ALU 64-bit</td></tr>
+    <tr><td><b>Mức lệnh (ILP)</b></td><td>Chạy nhiều lệnh độc lập cùng lúc trong 1 luồng</td><td>Pipelining (IF/ID/EX/MEM/WB), Superscalar (out-of-order), VLIW</td></tr>
+    <tr><td><b>Mức dữ liệu</b></td><td>1 lệnh áp lên nhiều phần tử cùng lúc</td><td>SIMD, AVX/SSE, GPU (SIMT)</td></tr>
+    <tr><td><b>Mức tác vụ</b></td><td>Các luồng chạy các đoạn mã khác nhau trên dữ liệu khác nhau</td><td>Đa luồng, <code>omp sections</code>, MPI</td></tr>
+  </table>
+  <div class="analogy">🏭 <b>Hình dung ILP (pipelining):</b> dây chuyền giặt — máy giặt, máy sấy, gấp đồ hoạt động gối đầu: mẻ 1 đang sấy thì mẻ 2 đã vào giặt.</div>
+
+  <h2 class="sec" id="s2">2 · Phân loại Flynn (1966)</h2>
+  <p>Dựa trên số luồng lệnh (Instruction) × số luồng dữ liệu (Data):</p>
+  <table>
+    <tr><th>Loại</th><th>Nghĩa</th><th>Đại diện</th></tr>
+    <tr><td><b>SISD</b></td><td>1 lệnh · 1 dữ liệu</td><td>Máy Von Neumann đơn nhân cổ điển</td></tr>
+    <tr><td><b>SIMD</b></td><td>1 lệnh · nhiều dữ liệu</td><td>GPU, AVX-512, xử lý ảnh/ma trận</td></tr>
+    <tr><td><b>MISD</b></td><td>nhiều lệnh · 1 dữ liệu</td><td>Rất hiếm; hệ dự phòng an toàn (tàu con thoi chạy nhiều thuật toán đối chiếu)</td></tr>
+    <tr><td><b>MIMD</b></td><td>nhiều lệnh · nhiều dữ liệu</td><td>CPU đa nhân (i7/Ryzen), cluster — phổ biến nhất hiện nay</td></tr>
+  </table>
+  <div class="analogy">👥 <b>Hình dung:</b> SIMD = cả lớp cùng làm <i>đúng một</i> phép tính trên số của riêng mình theo hiệu lệnh thầy. MIMD = mỗi người làm đề khác nhau.</div>
+
+  <h2 class="sec" id="s3">3 · Kiến trúc bộ nhớ</h2>
+  <h3>Bộ nhớ chia sẻ (Shared Memory) — OpenMP sống ở đây</h3>
+  <div class="term"><span class="w">UMA / SMP</span> — mọi CPU nối chung một RAM qua một bus; thời gian truy cập <i>như nhau</i>. Hạn chế: bus là nút nghẽn, khó mở rộng quá 32–64 nhân.</div>
+  <div class="term"><span class="w">NUMA</span> — RAM chia vùng gắn với từng CPU. Truy cập vùng <i>cục bộ</i> nhanh, vùng của CPU khác (<i>remote</i>) chậm hơn. <b>cc-NUMA</b> có phần cứng đồng bộ cache (MESI/MOESI).</div>
+  <div class="analogy">📚 <b>Hình dung NUMA:</b> mỗi người có giá sách riêng cạnh bàn (local nhanh); mượn sách của người bàn bên (remote) phải đi bộ qua, chậm hơn.</div>
+  <h3>Bộ nhớ phân tán (Distributed) — MPI sống ở đây</h3>
+  <p>Mỗi máy (node) có RAM riêng, <b>không truy cập trực tiếp</b> RAM máy khác → phải <b>truyền thông điệp qua mạng</b> (MPI). Mở rộng gần như vô hạn (vạn node) nhưng lập trình viên tự chia dữ liệu và truyền.</p>
+
+  <h2 class="sec" id="s4">4 · Mô hình lý thuyết PRAM & xung đột ghi</h2>
+  <p><b>PRAM</b> = mô hình toán học: P bộ xử lý dùng chung bộ nhớ vô hạn, chạy đồng bộ từng nhịp. Phân loại theo quyền đọc/ghi đồng thời một ô nhớ:</p>
+  <table>
+    <tr><th>Loại</th><th>Đọc</th><th>Ghi</th><th>Ghi chú</th></tr>
+    <tr><td><b>EREW</b></td><td>độc quyền</td><td>độc quyền</td><td>Ngặt nhất</td></tr>
+    <tr><td><b>CREW</b></td><td>đồng thời</td><td>độc quyền</td><td>Phổ biến & thực tế nhất</td></tr>
+    <tr><td><b>CRCW</b></td><td>đồng thời</td><td>đồng thời</td><td>Cần quy tắc xử lý xung đột ghi ↓</td></tr>
+  </table>
+  <div class="box"><b>4 cơ chế xử lý ghi xung đột trong CRCW:</b>
+    <ul>
+      <li><b>Common</b>: chỉ cho ghi nếu mọi BXL ghi <i>cùng một giá trị</i>; khác nhau → lỗi.</li>
+      <li><b>Arbitrary</b>: chọn ngẫu nhiên 1 BXL để ghi, số còn lại bỏ.</li>
+      <li><b>Priority</b>: BXL có ID nhỏ nhất (ưu tiên cao) được ghi.</li>
+      <li><b>Reduction</b>: gộp mọi giá trị ghi bằng một toán tử (Σ, max, AND).</li>
+    </ul>
+  </div>
+
+  <h2 class="sec" id="s5">5 · Topology mạng kết nối</h2>
+  <p>Ba chỉ số: <b>bậc nút d</b> (số dây mỗi nút — chi phí), <b>đường kính D</b> (khoảng cách xa nhất — độ trễ), <b>băng thông phân đôi B</b> (số dây phải cắt để chia đôi — chống nghẽn).</p>
+  <table>
+    <tr><th>Topology</th><th class="n">d</th><th class="n">D</th><th class="n">B</th><th>Đánh giá</th></tr>
+    <tr><td>Mảng tuyến tính</td><td class="n">2</td><td class="n">N−1</td><td class="n">1</td><td>Đơn giản, đường kính lớn, nghẽn giữa</td></tr>
+    <tr><td>Vòng tròn (Ring)</td><td class="n">2</td><td class="n">⌊N/2⌋</td><td class="n">2</td><td>Rẻ, hơn tuyến tính</td></tr>
+    <tr><td>Lưới 2D (√N×√N)</td><td class="n">4</td><td class="n">2(√N−1)</td><td class="n">√N</td><td>Hợp bố trí trên chip</td></tr>
+    <tr><td>Cây nhị phân</td><td class="n">3</td><td class="n">2·log₂N</td><td class="n">1</td><td>Tốt cho gom tụ; gốc là nghẽn</td></tr>
+    <tr><td><b>Hypercube</b> (N=2ᵈ)</td><td class="n">log₂N</td><td class="n">log₂N</td><td class="n">N/2</td><td>Đường kính nhỏ, băng thông lớn; bậc tăng theo N → khó thi công</td></tr>
+    <tr><td>Kết nối đầy đủ</td><td class="n">N−1</td><td class="n">1</td><td class="n">N²/4</td><td>Lý tưởng nhưng dây bùng nổ O(N²)</td></tr>
+  </table>
+
+  <!-- ============ PHẦN B ============ -->
+  <h2 class="part">Phần B — Đánh giá hiệu năng</h2>
+
+  <h2 class="sec" id="s6">6 · Speedup, Efficiency, Cost</h2>
+  <div class="term"><span class="w">Speedup</span> <code>S_p = T₁ / T_p</code> — nhanh gấp mấy lần so với tuần tự. Lý tưởng tuyến tính <code>S_p = p</code>.</div>
+  <div class="term"><span class="w">Efficiency</span> <code>E_p = S_p / p</code> — mỗi BXL "đáng giá" bao nhiêu. Lý tưởng 1,0; thực tế &lt;1 do chi phí truyền thông/đồng bộ.</div>
+  <div class="term"><span class="w">Cost</span> <code>C_p = p · T_p</code>. <b>Cost-optimal</b> khi <code>C_p = O(T₁)</code> ⟺ <code>E_p = Θ(1)</code> (hiệu suất không tụt về 0 khi tăng quy mô).</div>
+  <div class="term"><span class="w">Speedup siêu tuyến tính</span> (<code>S_p &gt; p</code>) — hiếm; xảy ra khi tổng cache của p nhân gộp lại đủ chứa cả dữ liệu → giảm đột biến thời gian đọc RAM.</div>
+  <div class="analogy">🧹 <b>Hình dung:</b> 4 người rửa bát nhanh gấp 2 → speedup 2, efficiency 0,5 (mỗi người chỉ đáng nửa vì chen vòi nước).</div>
+
+  <h2 class="sec" id="s7">7 · Định luật Amdahl (1967)</h2>
+  <p>Gọi <code>s</code> = tỉ lệ phần <b>bắt buộc tuần tự</b>, phần song song = <code>1−s</code>. Khi chạy p BXL:</p>
+  <div class="fml">T_p = s·T₁ + (1−s)·T₁/p   →   S_p = 1 / ( s + (1−s)/p )</div>
+  <p>Khi <code>p → ∞</code>, trần tăng tốc:</p>
+  <div class="fml">S∞ = 1 / s</div>
+  <div class="analogy">🍜 <b>Hình dung:</b> nấu 100 bát phở, nồi nước dùng phải ninh 2 tiếng dù bao nhiêu người (phần s). Nếu s=10%, dù 1 triệu nhân cũng chỉ nhanh tối đa 10 lần.</div>
+  <div class="box warnbox"><b>Bẫy khi vấn đáp:</b> với bài <b>memory-bound</b> (mục 9), <code>s</code> tính ra từ số đo <i>không phải</i> dòng code tuần tự theo nghĩa đen — nó là "phần serial hiệu dụng" do băng thông bộ nhớ. Amdahl chỉ đang <i>khớp</i> con số.</div>
+
+  <h2 class="sec" id="s8">8 · Thành phần chi phí thời gian</h2>
+  <div class="fml">T_p = T_comp + T_comm + T_sync + T_idle</div>
+  <ul>
+    <li><b>T_comp</b>: thời gian tính toán hữu ích.</li>
+    <li><b>T_comm</b>: gửi/nhận dữ liệu qua mạng/bus.</li>
+    <li><b>T_sync</b>: luồng dừng đợi nhau tại barrier/mutex/critical.</li>
+    <li><b>T_idle</b>: BXL ngồi chơi do mất cân bằng tải (load imbalance).</li>
+  </ul>
+  <p class="lead">Vì vậy khi báo cáo phải <b>tách pha</b> và tính speedup trên T_comp để không bị I/O/đồng bộ làm nhiễu.</p>
+
+  <h2 class="sec" id="s9">9 · Memory-bound vs Compute-bound — chìa khóa của BTL</h2>
+  <div class="analogy">🧑‍🍳 <b>Hình dung:</b>
+    <ul>
+      <li><b>Compute-bound</b>: 4 đầu bếp mỗi người tự thái một rổ rau → thêm người nhanh thêm thật. <b>A2 (băm)</b> kiểu này.</li>
+      <li><b>Memory-bound</b>: 4 đầu bếp chung một tủ lạnh cửa hẹp, chen nhau lấy đồ → thêm người ít tác dụng. <b>A1 (nhân dãy số)</b> kiểu này: phép tính quá nhẹ, thời gian là đọc số từ RAM dùng chung.</li>
+    </ul>
+  </div>
+  <div class="term"><span class="w">Băng thông bộ nhớ</span> — lượng dữ liệu RAM chuyển cho CPU mỗi giây; dùng chung mọi nhân nên là "cửa tủ lạnh" các nhân tranh nhau.</div>
+  <p class="box">Đo được trong sim (cùng máy, speedup <b>phần tính</b> <code>t_compute</code>): A1 chỉ ~1,8 (bão hòa băng thông), A2 ~3,1–3,7 (compute-bound). <b>Bản chất bài toán quyết định giới hạn song song.</b> Speedup cả chương trình thấp hơn nhiều (A1 ~1,05, A2 ~1,38) vì sinh dữ liệu / đọc file chạy tuần tự (xem bảng ở mục câu hỏi thật).</p>
+
+  <!-- ============ PHẦN C ============ -->
+  <h2 class="part">Phần C — Thiết kế & OpenMP</h2>
+
+  <h2 class="sec" id="s10">10 · Quy trình PCAM (Ian Foster)</h2>
+  <p>4 bước nối tiếp để thiết kế chương trình song song:</p>
+  <table>
+    <tr><th>Bước</th><th>Làm gì</th><th>Mục tiêu</th></tr>
+    <tr><td><b>P</b>artitioning</td><td>Chia bài toán thành tối đa tác vụ nhỏ (chia miền dữ liệu hoặc chia chức năng)</td><td>Lộ ra mức song song tối đa</td></tr>
+    <tr><td><b>C</b>ommunication</td><td>Xác định dòng dữ liệu trao đổi giữa các tác vụ (cục bộ vs toàn cục)</td><td>Hiểu phụ thuộc</td></tr>
+    <tr><td><b>A</b>gglomeration</td><td>Gom tác vụ nhỏ thành khối lớn (tăng độ thô hạt - granularity)</td><td>Giảm chi phí truyền thông</td></tr>
+    <tr><td><b>M</b>apping</td><td>Gán cụm vào BXL vật lý</td><td>Cân bằng tải + giảm truyền thông (hai mục tiêu đối nghịch)</td></tr>
+  </table>
+
+  <h2 class="sec" id="s11">11 · OpenMP đầy đủ</h2>
+  <h3>Mô hình Fork–Join</h3>
+  <p>Chương trình bắt đầu 1 <b>Master thread</b>. Gặp <code>#pragma omp parallel</code> → <b>Fork</b> ra nhóm luồng worker chạy đồng thời; hết khối → <b>Join</b>, chỉ còn master chạy tiếp.</p>
+  <h3>Khối chia sẻ công việc (Work-sharing)</h3>
+  <ul>
+    <li><code>omp for</code> — chia vòng lặp độc lập cho các luồng. Điều kiện: số vòng xác định trước, không <code>break/goto/return</code> ra ngoài.</li>
+    <li><code>omp sections</code> — mỗi <code>section</code> chạy bởi một luồng khác nhau (song song mức tác vụ).</li>
+    <li><code>omp single</code> — chỉ một luồng bất kỳ chạy. <b>CÓ barrier ngầm cuối khối</b> (muốn bỏ thêm <code>nowait</code>).</li>
+    <li><code>omp master</code> — chỉ luồng 0 chạy. <b>KHÔNG có barrier ngầm.</b></li>
+  </ul>
+  <h3>Mệnh đề phạm vi biến (Data-sharing)</h3>
+  <table>
+    <tr><th>Mệnh đề</th><th>Nghĩa</th></tr>
+    <tr><td><code>shared(v)</code></td><td>Mọi luồng dùng chung một ô nhớ → nguy cơ race nếu cùng ghi</td></tr>
+    <tr><td><code>private(v)</code></td><td>Mỗi luồng một bản sao riêng; <b>không khởi tạo</b>, hủy khi ra khối</td></tr>
+    <tr><td><code>firstprivate(v)</code></td><td>Như private nhưng <b>kế thừa giá trị</b> trước khối</td></tr>
+    <tr><td><code>lastprivate(v)</code></td><td>Như private nhưng ghi ngược giá trị của bước lặp <b>cuối</b> ra ngoài</td></tr>
+    <tr><td><code>reduction(+:s)</code></td><td>Mỗi luồng cộng dồn bản riêng (khởi tạo trung hòa 0/1), rồi gộp an toàn</td></tr>
+  </table>
+  <h3>Đồng bộ hóa</h3>
+  <ul>
+    <li><code>barrier</code> — mọi luồng dừng đợi đến khi luồng cuối tới mới đi tiếp.</li>
+    <li><code>critical</code> — chỉ 1 luồng vào khối tại một thời điểm (bảo vệ miền găng).</li>
+    <li><code>atomic</code> — tối ưu phần cứng cho 1 phép đơn (<code>x++</code>, <code>s+=v</code>); nhanh hơn <code>critical</code>.</li>
+  </ul>
+  <h3>Lập lịch vòng lặp <code>schedule(type[,chunk])</code></h3>
+  <ul>
+    <li><b>static</b>: chia đều cố định từ đầu (round-robin). Overhead thấp nhất; hợp khi mỗi vòng nặng đều nhau. <i>A2 dùng cái này.</i></li>
+    <li><b>dynamic</b>: khối vào hàng đợi chung, ai xong lấy tiếp. Hợp khi tải lệch (tránh luồng rảnh).</li>
+    <li><b>guided</b>: như dynamic nhưng khối giảm dần từ lớn xuống nhỏ.</li>
+    <li><b>runtime</b>: quyết định lúc chạy qua biến <code>OMP_SCHEDULE</code>. <i>Mã A2 dùng <code>schedule(runtime)</code> để đổi type không cần build lại.</i></li>
+  </ul>
+
+  <h2 class="sec" id="s12">12 · False sharing</h2>
+  <div class="term"><span class="w">Cache line</span> — CPU đọc bộ nhớ theo khối 64 byte. Hai biến gần nhau có thể rơi cùng một khối.</div>
+  <div class="term"><span class="w">False sharing</span> — hai luồng ghi hai biến <i>khác nhau</i> nhưng <i>cùng một cache line</i>; mỗi lần ghi phải đồng bộ cả khối → chậm dù không thật sự dùng chung.</div>
+  <div class="analogy">📝 <b>Hình dung:</b> hai người viết hai dòng trên cùng một tờ giấy; mỗi lần một người viết, người kia phải chờ chép lại cả tờ. Giải: phát mỗi người một tờ riêng = <code>alignas(64)</code>.</div>
+  <p class="box">Sim: <code>struct alignas(64) Trace</code> trong <code>a2_dict/main.cpp</code> để bảng ghi vết mỗi luồng không giẫm cache line nhau khi bật <code>--trace</code>. <b>Trung thực:</b> đã đệm nhưng chưa đo trước/sau → chỉ nói "phòng ngừa".</p>
+
+  <h2 class="sec" id="s13">13 · Nhân vật lý vs luồng logic (hyper-threading)</h2>
+  <div class="analogy">👨‍🍳 Một đầu bếp khéo: lúc chờ nước sôi thì thái rau → làm được việc của ~1,3 người, <b>không phải 2</b>. Hyper-threading là vậy.</div>
+  <p class="box">Máy đo sim: host i7-10750H (6 nhân/12 luồng); WSL2 thấy <b>4 CPU logic</b> và <i>tự báo</i> cấu trúc 2 nhân × 2 luồng. Đó chỉ là nhãn máy ảo: phép đo 18/12 (R8) cho thấy 4 CPU ảo chạy như 4 nhân thật riêng. Vì vậy A2 đạt ~3,1–3,7 ở 4 luồng, còn A1 dừng ở ~1,8 là do băng thông RAM chứ không do thiếu nhân. <b>Phải ghi số nhân thật, và cách đã kiểm, trong báo cáo.</b></p>
+
+  <!-- ============ PHẦN D ============ -->
+  <h2 class="part">Phần D — Mẫu thuật toán song song</h2>
+  <h2 class="sec" id="s14">14 · Năm mẫu kinh điển</h2>
+  <table>
+    <tr><th>Mẫu</th><th>Dùng cho</th><th>Thời gian</th><th>Ghi chú hiệu suất</th></tr>
+    <tr><td><b>Cây nhị phân</b></td><td>Gom tụ/reduction (tổng, max, tích vô hướng)</td><td>O(log n), P=n/2</td><td>Chi phí O(n log n) &gt; O(n) → E→0, <b>không cost-optimal</b> (tầng trên nhiều BXL ngồi chơi)</td></tr>
+    <tr><td><b>Nhân đôi (Doubling)</b></td><td>Broadcast / prefix sum</td><td>log₂ n bước</td><td>Số nút có dữ liệu nhân đôi mỗi bước</td></tr>
+    <tr><td><b>Con trỏ nhảy</b></td><td>List ranking trên danh sách liên kết (PRAM CREW)</td><td>O(log n)</td><td><code>next[i]=next[next[i]]</code>, khoảng nhảy gấp đôi mỗi bước</td></tr>
+    <tr><td><b>Chia để trị</b></td><td>Chia n thành 2 bài n/2 độc lập rồi trộn song song</td><td>—</td><td>Cấp BXL riêng cho mỗi nhánh</td></tr>
+    <tr><td><b>Brent (Partitioning)</b></td><td>Cải tiến cây nhị phân thành cost-optimal</td><td>O(log n)</td><td>Dùng <b>n/log n</b> BXL: mỗi BXL cộng tuần tự log n phần tử rồi gom cây → C=O(n), <b>E=Θ(1)</b></td></tr>
+  </table>
+  <div class="box"><b>Ý cốt lõi của Brent:</b> cây nhị phân dùng n/2 BXL phí người; giảm xuống n/log n BXL, mỗi người gánh log n phần tử tuần tự trước → chi phí về đúng O(n) như tuần tự, hiệu suất 100%.</div>
+
+  <!-- ============ PHẦN E ============ -->
+  <h2 class="part">Phần E — Mổ code A1/A2: từng dòng, vì sao viết vậy, đo ra sao</h2>
+  <p class="lead">Mọi đoạn code trong phần này được trích nguyên văn từ <code>release/</code> (bản <code>v1.0.1</code>), số bên trái là số dòng thật trong file. Sau mỗi đoạn là bảng "dòng nào làm gì, vì sao viết vậy", rồi nối sang khái niệm ở Phần A–D và số đo thật. Số đo có hai đợt: 17/12 và 19/12 (cùng máy, cùng code; xem E4 vì sao số khác nhau).</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ahE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker></defs></svg>
+
+  <h2 class="sec" id="s15">15 · A1 — tích vô hướng, từ dòng lệnh tới con số</h2>
+
+  <h3 id="c0">15.0 · Bản đồ: dữ liệu chảy qua những file nào</h3>
+  <svg class="fig" viewBox="0 0 900 250" role="img" aria-label="Luồng dữ liệu A1 và A2 qua các script">
+    <rect x="10" y="20" width="150" height="44" rx="8" class="bx"/><text x="22" y="38">gen_data.py</text><text x="22" y="54" class="d s">sinh wordlist theo seed</text>
+    <rect x="200" y="20" width="150" height="44" rx="8" class="bx"/><text x="212" y="38">wordlist .txt</text><text x="212" y="54" class="d s">mỗi dòng 1 từ</text>
+    <rect x="390" y="20" width="150" height="44" rx="8" class="bx"/><text x="402" y="38">build/a2</text><text x="402" y="54" class="d s">in key=value</text>
+    <rect x="390" y="100" width="150" height="44" rx="8" class="bx"/><text x="402" y="118">build/a1</text><text x="402" y="134" class="d s">tự sinh dữ liệu trong RAM</text>
+    <rect x="580" y="60" width="150" height="44" rx="8" class="bx"/><text x="592" y="78">run_bench.py</text><text x="592" y="94" class="d s">chạy ≥5 lượt, kiểm</text>
+    <rect x="770" y="60" width="120" height="44" rx="8" class="bx"/><text x="782" y="78">CSV 23 cột</text><text x="782" y="94" class="d s">results/</text>
+    <rect x="580" y="180" width="150" height="44" rx="8" class="bx"/><text x="592" y="198">summarize.py</text><text x="592" y="214" class="d s">bảng median, speedup, f</text>
+    <rect x="770" y="180" width="120" height="44" rx="8" class="bx"/><text x="782" y="198">plot_svg.py</text><text x="782" y="214" class="d s">đồ thị .svg</text>
+    <rect x="200" y="180" width="150" height="44" rx="8" class="bx"/><text x="212" y="198">build.sh</text><text x="212" y="214" class="d s">g++ dịch a1, a2, test</text>
+    <path d="M160,42 H198" class="arr"/><path d="M350,42 H388" class="arr"/><path d="M540,42 C560,42 560,70 578,74" class="arr"/>
+    <path d="M540,122 C560,122 560,96 578,92" class="arr"/><path d="M730,82 H768" class="arr"/>
+    <path d="M830,104 V140 H655 V178" class="arr"/><path d="M830,104 V178" class="arr"/>
+    <path d="M350,196 C370,196 370,140 388,128" class="arr"/><path d="M350,206 C380,206 380,60 388,52" class="arr"/>
+  </svg>
+  <table>
+    <tr><th>File</th><th>Vai trò</th><th>Gói viết</th></tr>
+    <tr><td><code>scripts/build.sh</code></td><td>Dịch 3 chương trình: <code>a1</code>, <code>test_a1</code>, <code>a2</code></td><td>P01, P03</td></tr>
+    <tr><td><code>src/a1_dotproduct/</code></td><td>A1: <code>main.cpp</code> (đọc tham số, sinh dữ liệu, đo giờ), <code>dot.cpp</code> (hai hàm tính)</td><td>P01</td></tr>
+    <tr><td><code>src/a2_dict/main.cpp</code></td><td>A2: toàn bộ chương trình dò từ điển, 210 dòng</td><td>P03 → P04 → P07 → P10</td></tr>
+    <tr><td><code>src/vendor/hashlib/</code></td><td>Thư viện SHA-1/MD5 chỉ gồm file header, giấy phép MIT</td><td>P03</td></tr>
+    <tr><td><code>scripts/gen_data.py</code></td><td>Sinh wordlist giả lập theo seed, đặt từ đích ở đầu/giữa/cuối/không có</td><td>P02</td></tr>
+    <tr><td><code>scripts/run_bench.py</code></td><td>Chạy đo nhiều lượt, kiểm kết quả, ghi CSV 23 cột</td><td>P05, P08, P10</td></tr>
+    <tr><td><code>scripts/summarize.py</code>, <code>plot_svg.py</code></td><td>Từ CSV ra bảng (median, IQR, speedup, efficiency, f) và đồ thị SVG</td><td>P10</td></tr>
+    <tr><td><code>scripts/extra_bench.sh</code></td><td>Chạy lại toàn bộ đợt đo 19/12</td><td>P10</td></tr>
+    <tr><td><code>tests/</code></td><td>5 bộ test: <code>test_a1.cpp</code>, <code>test_a1_cli.py</code>, <code>test_a2.py</code>, <code>test_bench.py</code>, <code>test_plot_bench.py</code></td><td>P01 → P10</td></tr>
+  </table>
+
+  <h3 id="c1">15.1 · build.sh — dịch với cờ nào, vì sao</h3>
+  <pre class="code"><span class="cap">release/scripts/build.sh · dòng 1–7</span><span class="l"><span class="ln">1</span>#!/usr/bin/env bash</span><span class="l"><span class="ln">2</span>set -euo pipefail</span><span class="l"><span class="ln">3</span>cd &quot;$(dirname &quot;$0&quot;)/..&quot;</span><span class="l"><span class="ln">4</span>mkdir -p build</span><span class="l"><span class="ln">5</span>g++ -std=c++17 -O3 -fopenmp -Wall -Wextra src/a1_dotproduct/main.cpp src/a1_dotproduct/dot.cpp -o build/a1</span><span class="l"><span class="ln">6</span>g++ -std=c++17 -O3 -fopenmp -Wall -Wextra tests/test_a1.cpp src/a1_dotproduct/dot.cpp -o build/test_a1</span><span class="l"><span class="ln">7</span>g++ -std=c++17 -O3 -fopenmp -Wall -Wextra src/a2_dict/main.cpp -o build/a2</span></pre>
+  <table class="lines">
+    <tr><th>Dòng / cờ</th><th>Làm gì</th><th>Vì sao</th></tr>
+    <tr><td>2</td><td><code>set -euo pipefail</code>: lệnh nào lỗi thì dừng ngay</td><td>Không để bước sau chạy trên binary cũ khi bước dịch hỏng.</td></tr>
+    <tr><td>3</td><td>Nhảy về thư mục gốc repo</td><td>Chạy <code>bash scripts/build.sh</code> từ đâu cũng được.</td></tr>
+    <tr><td><code>-std=c++17</code></td><td>Dùng chuẩn C++17</td><td>A2 cần <code>std::filesystem</code> (kiểm file trace đã có) và cần C++17 để <code>std::vector</code> cấp phát đúng vùng nhớ căn 64 byte cho <code>struct alignas(64) Trace</code>.</td></tr>
+    <tr><td><code>-O3</code></td><td>Tối ưu mạnh nhất (kể cả vector hóa)</td><td>Đo tốc độ trên mã chưa tối ưu thì speedup vô nghĩa: bản tuần tự chậm giả tạo.</td></tr>
+    <tr><td><code>-fopenmp</code></td><td>Bật các dòng <code>#pragma omp</code> và nối thư viện <code>libgomp</code></td><td>Thiếu cờ này, trình dịch bỏ qua mọi <code>#pragma omp</code>: chương trình chạy 1 luồng mà không báo gì (ở đây cả A1 lẫn A2 sẽ lỗi lúc nối, vì có gọi hàm thư viện như <code>omp_get_wtime</code>, <code>omp_set_dynamic</code>).</td></tr>
+    <tr><td><code>-Wall -Wextra</code></td><td>Bật cảnh báo</td><td>Bản hiện tại dịch ra 0 cảnh báo (kiểm 19/12).</td></tr>
+    <tr><td>không có <code>-march=native</code></td><td>Chỉ dùng tập lệnh x86-64 cơ bản (SSE2)</td><td>Binary chạy được trên máy khác; đổi lại không dùng lệnh vector rộng hơn (AVX).</td></tr>
+    <tr><td>không có <code>-ffast-math</code></td><td>Giữ đúng thứ tự phép cộng số thực</td><td>Xem hộp dưới: đây là lý do một luồng A1 không nhanh hơn được.</td></tr>
+  </table>
+  <div class="box"><b>Xem mã máy của <code>dot_seq</code> (đã xem bằng <code>objdump -d</code>, 19/12).</b> Ở <code>-O3</code>, trình dịch gộp 2 phép nhân vào một lệnh (<code>mulpd</code>: nhân 2 số thực một lúc) nhưng phép cộng vẫn là <code>addsd</code>, cộng từng số một, đúng thứ tự <code>sum = ((s + x0) + x1) + x2…</code>. Lý do: cộng số thực đổi thứ tự là đổi kết quả (xem 15.3), nên khi không có <code>-ffast-math</code> trình dịch không được phép chia tổng thành nhiều tổng phụ.
+    <br>Hệ quả: mỗi phép cộng phải chờ phép cộng trước xong. Máy đo dùng Intel i7-10750H (họ Skylake); trên họ này một phép cộng số thực mất khoảng 4 nhịp xung mới có kết quả (theo bảng thông số chung của kiến trúc, chưa đo trên máy này). Vậy một luồng chỉ cộng được khoảng 1 phần tử mỗi 4 nhịp, dù RAM có nhanh tới đâu.
+    <br><b>Đo thử 19/12 chiều</b> (lúc máy đang chậm hơn buổi sáng, số nhiễu; dữ liệu <code>.ai/evidence/a1_incache_probe_2026-12-19.csv</code>): 10.000 phần tử (160 KB, nằm gọn trong cache) mất ~1,4 ns/phần tử ở 1 luồng, xấp xỉ mức 1,3–2,0 ns/phần tử khi đọc từ RAM. Dữ liệu nằm ở cache hay RAM không làm đổi nhiều tốc độ của 1 luồng: <b>dấu hiệu</b> 1 luồng bị chặn bởi chuỗi phép cộng nhiều hơn là bởi RAM. Chưa đủ chắc vì chưa đo được xung nhịp CPU.</div>
+  <div class="analogy">🧮 <b>Hình dung:</b> một người cộng sổ bằng máy tính bỏ túi, phải đợi màn hình hiện kết quả rồi mới bấm số tiếp. Đưa số nhanh hơn cũng không giúp. Bốn người mỗi người một quyển sổ con thì cộng được gấp bốn, tới khi người đưa sổ (RAM) không kịp đưa nữa.</div>
+
+  <h3 id="c2">15.2 · A1 <code>main.cpp</code> — 5 khối</h3>
+  <p><b>Khối 1 — đọc và kiểm tham số.</b> Cú pháp: <code>a1 &lt;size&gt; &lt;threads&gt; &lt;seed&gt; &lt;seq|omp&gt;</code>.</p>
+  <pre class="code"><span class="cap">release/src/a1_dotproduct/main.cpp · dòng 12–28</span><span class="l"><span class="ln">12</span>int main(int argc, char** argv) {</span><span class="l"><span class="ln">13</span>    if (argc != 5) {</span><span class="l"><span class="ln">14</span>        std::cerr &lt;&lt; &quot;Usage: a1 &lt;size&gt; &lt;threads&gt; &lt;seed&gt; &lt;seq|omp&gt;\n&quot;;</span><span class="l"><span class="ln">15</span>        return 2;</span><span class="l"><span class="ln">16</span>    }</span><span class="l"><span class="ln">17</span>    try {</span><span class="l"><span class="ln">18</span>        const std::string size_arg = argv[1], thread_arg = argv[2], seed_arg = argv[3];</span><span class="l"><span class="ln">19</span>        std::size_t used = 0;</span><span class="l"><span class="ln">20</span>        const auto n = std::stoull(size_arg, &amp;used);</span><span class="l"><span class="ln">21</span>        if (size_arg.empty() || size_arg[0] == &#x27;-&#x27; || used != size_arg.size()) throw std::invalid_argument(&quot;size&quot;);</span><span class="l"><span class="ln">22</span>        const int threads = std::stoi(thread_arg, &amp;used);</span><span class="l"><span class="ln">23</span>        if (used != thread_arg.size()) throw std::invalid_argument(&quot;threads&quot;);</span><span class="l"><span class="ln">24</span>        const auto seed = std::stoull(seed_arg, &amp;used);</span><span class="l"><span class="ln">25</span>        if (seed_arg.empty() || seed_arg[0] == &#x27;-&#x27; || used != seed_arg.size() ||</span><span class="l"><span class="ln">26</span>            seed &gt; std::numeric_limits&lt;std::uint32_t&gt;::max()) throw std::invalid_argument(&quot;seed&quot;);</span><span class="l"><span class="ln">27</span>        const std::string variant = argv[4];</span><span class="l"><span class="ln">28</span>        if (threads &lt; 1 || (variant != &quot;seq&quot; &amp;&amp; variant != &quot;omp&quot;)) throw std::invalid_argument(&quot;arguments&quot;);</span></pre>
+  <table class="lines">
+    <tr><th>Dòng</th><th>Làm gì</th><th>Vì sao</th></tr>
+    <tr><td>13–16</td><td>Sai số tham số thì in cách dùng, thoát mã 2</td><td>Mã thoát khác 0 để <code>run_bench.py</code> và test biết là lỗi.</td></tr>
+    <tr><td>19–21</td><td><code>stoull</code> có biến <code>used</code> = số ký tự đã đọc; đòi <code>used</code> bằng cả chuỗi và chuỗi không bắt đầu bằng <code>-</code></td><td><code>stoull("100abc")</code> trả về 100 và im lặng bỏ <code>abc</code>; <code>stoull("-10")</code> không báo lỗi mà quay vòng thành số cực lớn (2<sup>64</sup> − 10). Cả hai đều bị chặn ở đây (test <code>test_reject_invalid_args</code>).</td></tr>
+    <tr><td>22–23</td><td>Số luồng đọc bằng <code>stoi</code>, cũng kiểm <code>used</code></td><td>Như trên.</td></tr>
+    <tr><td>24–26</td><td>Seed phải ≤ 2<sup>32</sup> − 1</td><td>Bộ sinh <code>mt19937</code> nhận seed 32 bit. Seed lớn hơn bị cắt, hai seed khác nhau sẽ cho cùng dữ liệu mà không ai biết.</td></tr>
+    <tr><td>28</td><td>Số luồng ≥ 1, biến thể chỉ <code>seq</code> hoặc <code>omp</code></td><td>Mọi giá trị khác là lỗi người gõ.</td></tr>
+  </table>
+  <p><b>Khối 2 — kiểm OpenMP cấp đủ số luồng.</b></p>
+  <pre class="code"><span class="cap">release/src/a1_dotproduct/main.cpp · dòng 29–38</span><span class="l"><span class="ln">29</span>        if (variant == &quot;omp&quot;) {</span><span class="l"><span class="ln">30</span>            omp_set_dynamic(0);</span><span class="l"><span class="ln">31</span>            int actual = 0;</span><span class="l"><span class="ln">32</span>            #pragma omp parallel num_threads(threads)</span><span class="l"><span class="ln">33</span>            {</span><span class="l"><span class="ln">34</span>                #pragma omp single</span><span class="l"><span class="ln">35</span>                actual = omp_get_num_threads();</span><span class="l"><span class="ln">36</span>            }</span><span class="l"><span class="ln">37</span>            if (actual != threads) throw std::runtime_error(&quot;OpenMP could not provide requested threads&quot;);</span><span class="l"><span class="ln">38</span>        }</span></pre>
+  <table class="lines">
+    <tr><th>Dòng</th><th>Làm gì</th><th>Vì sao</th></tr>
+    <tr><td>30</td><td><code>omp_set_dynamic(0)</code>: cấm thư viện tự giảm số luồng</td><td>Ở chế độ "dynamic" thư viện được phép cho ít luồng hơn số xin.</td></tr>
+    <tr><td>32–36</td><td>Mở một vùng song song với đúng số luồng xin, một luồng bất kỳ (<code>single</code>) đọc kích thước đội</td><td>Đây là cách duy nhất biết chắc OpenMP thật sự cho bao nhiêu luồng.</td></tr>
+    <tr><td>37</td><td>Không đủ thì báo lỗi, không chạy</td><td>Nếu biến môi trường <code>OMP_THREAD_LIMIT=2</code> mà xin 4, chương trình vẫn chạy 2 luồng nhưng CSV ghi 4 → bảng speedup sai mà không ai biết (test <code>test_reject_insufficient_threads</code>).</td></tr>
+  </table>
+  <p><b>Khối 3 — sinh dữ liệu trong RAM.</b></p>
+  <pre class="code"><span class="cap">release/src/a1_dotproduct/main.cpp · dòng 39–43</span><span class="l"><span class="ln">39</span>        const double start = omp_get_wtime();</span><span class="l"><span class="ln">40</span>        std::vector&lt;double&gt; a(n), b(n);</span><span class="l"><span class="ln">41</span>        std::mt19937 rng(seed);</span><span class="l"><span class="ln">42</span>        std::uniform_real_distribution&lt;double&gt; dist(-1.0, 1.0);</span><span class="l"><span class="ln">43</span>        for (std::size_t i = 0; i &lt; n; ++i) { a[i] = dist(rng); b[i] = dist(rng); }</span></pre>
+  <table class="lines">
+    <tr><th>Dòng</th><th>Làm gì</th><th>Vì sao</th></tr>
+    <tr><td>39</td><td>Bấm giờ bằng <code>omp_get_wtime()</code> (giờ đồng hồ treo tường)</td><td>Không dùng <code>clock()</code>: hàm đó đo <b>thời gian CPU cộng mọi luồng</b>, 4 luồng chạy 1 giây báo 4 giây, song song trông như không nhanh lên.</td></tr>
+    <tr><td>40</td><td>Hai vector <code>double</code> dài n</td><td><code>double</code> (8 byte, ~16 chữ số) thay vì <code>float</code> (~7 chữ số): cộng 40 triệu số thì <code>float</code> mất gần hết chữ số có nghĩa.</td></tr>
+    <tr><td>41–42</td><td><code>mt19937</code> với seed cố định, số thực đều trong [−1, 1]</td><td>Cùng seed → cùng dữ liệu → seq và omp tính trên đúng một bộ số, ai chạy lại cũng ra như nhau. Có cả số âm lẫn dương nên tổng gần 0, dễ lộ sai số làm tròn.</td></tr>
+    <tr><td>43</td><td>Điền xen kẽ <code>a[i]</code>, <code>b[i]</code></td><td>Một luồng tuần tự, cố ý không song song: bộ sinh số có trạng thái, chia cho nhiều luồng sẽ ra dữ liệu khác bản tuần tự.</td></tr>
+  </table>
+  <p>Không đọc dữ liệu từ file: 2 vector 40 triệu số ghi dạng chữ dài cỡ 1,4 GB (ước tính ~18 ký tự mỗi số), đọc file sẽ chiếm gần hết thời gian và che mất phần tính. Dù vậy, chỉ riêng việc sinh dữ liệu đã chiếm 93% thời gian chạy (15.4).</p>
+  <p><b>Khối 4 — phần được đo tốc độ.</b></p>
+  <pre class="code"><span class="cap">release/src/a1_dotproduct/main.cpp · dòng 44–46</span><span class="l"><span class="ln">44</span>        const double compute_start = omp_get_wtime();</span><span class="l"><span class="ln">45</span>        const double result = variant == &quot;seq&quot; ? dot_seq(a.data(), b.data(), n) : dot_omp(a.data(), b.data(), n, threads);</span><span class="l"><span class="ln">46</span>        const double end = omp_get_wtime();</span></pre>
+  <p>Chỉ một lời gọi hàm nằm giữa hai mốc giờ: <code>t_compute</code> là thời gian của riêng phép tích vô hướng. <code>t_init</code> = sinh dữ liệu, <code>t_total</code> = cả hai.</p>
+  <p><b>Khối 5 — in kết quả.</b></p>
+  <pre class="code"><span class="cap">release/src/a1_dotproduct/main.cpp · dòng 47–53</span><span class="l"><span class="ln">47</span>        std::cout &lt;&lt; std::setprecision(17) &lt;&lt; &quot;variant,size,threads,seed,t_init,t_compute,t_total,result\n&quot;</span><span class="l"><span class="ln">48</span>                  &lt;&lt; variant &lt;&lt; &#x27;,&#x27; &lt;&lt; n &lt;&lt; &#x27;,&#x27; &lt;&lt; (variant == &quot;seq&quot; ? 1 : threads) &lt;&lt; &#x27;,&#x27; &lt;&lt; seed &lt;&lt; &#x27;,&#x27;</span><span class="l"><span class="ln">49</span>                  &lt;&lt; compute_start - start &lt;&lt; &#x27;,&#x27; &lt;&lt; end - compute_start &lt;&lt; &#x27;,&#x27; &lt;&lt; end - start &lt;&lt; &#x27;,&#x27; &lt;&lt; result &lt;&lt; &#x27;\n&#x27;;</span><span class="l"><span class="ln">50</span>    } catch (const std::exception&amp; e) {</span><span class="l"><span class="ln">51</span>        std::cerr &lt;&lt; &quot;Invalid input or allocation failure: &quot; &lt;&lt; e.what() &lt;&lt; &#x27;\n&#x27;;</span><span class="l"><span class="ln">52</span>        return 2;</span><span class="l"><span class="ln">53</span>    }</span></pre>
+  <table class="lines">
+    <tr><th>Dòng</th><th>Làm gì</th><th>Vì sao</th></tr>
+    <tr><td>47</td><td><code>setprecision(17)</code></td><td>17 chữ số là đủ để in một số <code>double</code> rồi đọc lại ra đúng từng bit; so seq và omp mới có nghĩa.</td></tr>
+    <tr><td>47–49</td><td>In 1 dòng tiêu đề + 1 dòng CSV</td><td><code>run_bench.py</code> đọc thẳng bằng <code>csv.DictReader</code>.</td></tr>
+    <tr><td>48</td><td>Bản seq luôn ghi threads = 1</td><td>Tham số threads bị bỏ qua với seq; ghi 1 cho đúng sự thật.</td></tr>
+    <tr><td>50–52</td><td>Bắt mọi ngoại lệ (tham số sai, thiếu RAM) → thoát mã 2</td><td>n quá lớn thì <code>std::vector</code> ném <code>bad_alloc</code>; báo lỗi gọn thay vì chương trình sập.</td></tr>
+  </table>
+
+  <h3 id="c3">15.3 · <code>dot.cpp</code> và <code>reduction</code></h3>
+  <pre class="code"><span class="cap">release/src/a1_dotproduct/dot.cpp · dòng 4–15</span><span class="l"><span class="ln">4</span>double dot_seq(const double* a, const double* b, std::size_t n) {</span><span class="l"><span class="ln">5</span>    double sum = 0;</span><span class="l"><span class="ln">6</span>    for (std::size_t i = 0; i &lt; n; ++i) sum += a[i] * b[i];</span><span class="l"><span class="ln">7</span>    return sum;</span><span class="l"><span class="ln">8</span>}</span><span class="l"><span class="ln">9</span></span><span class="l"><span class="ln">10</span>double dot_omp(const double* a, const double* b, std::size_t n, int threads) {</span><span class="l"><span class="ln">11</span>    double sum = 0;</span><span class="l hl"><span class="ln">12</span>    #pragma omp parallel for reduction(+:sum) num_threads(threads)</span><span class="l"><span class="ln">13</span>    for (std::size_t i = 0; i &lt; n; ++i) sum += a[i] * b[i];</span><span class="l"><span class="ln">14</span>    return sum;</span><span class="l"><span class="ln">15</span>}</span></pre>
+  <p>Hai hàm giống hệt nhau, khác đúng dòng 12. Dòng đó nói với OpenMP bốn việc:</p>
+  <ul>
+    <li><code>parallel</code>: mở một đội <code>threads</code> luồng (fork). Hết vòng lặp, mọi luồng chờ nhau rồi đóng đội (join).</li>
+    <li><code>for</code>: chia các vòng <code>i = 0 … n−1</code> cho các luồng. Không ghi <code>schedule</code> nên GCC dùng <code>static</code> khối liền: 4 luồng, 40 triệu phần tử → mỗi luồng một đoạn liền 10 triệu.</li>
+    <li><code>reduction(+:sum)</code>: mỗi luồng có một biến <code>sum</code> <b>riêng</b>, khởi đầu bằng 0, chỉ mình nó cộng vào. Hết vòng, OpenMP cộng các <code>sum</code> riêng vào <code>sum</code> chung một lần.</li>
+    <li><code>num_threads(threads)</code>: dùng đúng số luồng truyền từ dòng lệnh, đè lên biến môi trường <code>OMP_NUM_THREADS</code>.</li>
+  </ul>
+  <svg class="fig" viewBox="0 0 900 200" role="img" aria-label="reduction: mỗi luồng một tổng riêng rồi gộp">
+    <text x="20" y="22" class="d s">mảng 0 … n−1, chia 4 khối liền (static)</text>
+    <rect x="20" y="30" width="200" height="26" class="ac" opacity=".85"/><rect x="225" y="30" width="200" height="26" class="ok" opacity=".85"/><rect x="430" y="30" width="200" height="26" class="wn" opacity=".85"/><rect x="635" y="30" width="200" height="26" class="bd" opacity=".85"/>
+    <text x="90" y="48" class="on">T0</text><text x="295" y="48" class="on">T1</text><text x="500" y="48" class="on">T2</text><text x="705" y="48" class="on">T3</text>
+    <rect x="60" y="90" width="120" height="34" rx="6" class="bx"/><text x="72" y="112">sum₀ riêng</text>
+    <rect x="265" y="90" width="120" height="34" rx="6" class="bx"/><text x="277" y="112">sum₁ riêng</text>
+    <rect x="470" y="90" width="120" height="34" rx="6" class="bx"/><text x="482" y="112">sum₂ riêng</text>
+    <rect x="675" y="90" width="120" height="34" rx="6" class="bx"/><text x="687" y="112">sum₃ riêng</text>
+    <path d="M120,56 V88" class="arr"/><path d="M325,56 V88" class="arr"/><path d="M530,56 V88" class="arr"/><path d="M735,56 V88" class="arr"/>
+    <rect x="370" y="156" width="160" height="34" rx="6" class="bx"/><text x="382" y="178">sum = Σ sumₖ (1 lần)</text>
+    <path d="M120,124 C120,150 300,165 368,170" class="arr"/><path d="M325,124 C325,145 400,150 420,154" class="arr"/><path d="M530,124 C530,145 470,150 470,154" class="arr"/><path d="M735,124 C735,150 600,165 532,170" class="arr"/>
+    <text x="600" y="150" class="d s">không ai đụng biến của ai → không tranh chấp</text>
+  </svg>
+  <p><b>Năm cách cộng dồn trong vòng song song, vì sao chọn cách 5:</b></p>
+  <table>
+    <tr><th>Cách</th><th>Code</th><th>Đúng?</th><th>Nhanh?</th></tr>
+    <tr><td>1. Cộng thẳng vào biến chung</td><td><code>sum += a[i]*b[i];</code> không thêm gì</td><td class="bad">Sai</td><td>—</td></tr>
+    <tr><td colspan="4" class="d">Tranh chấp dữ liệu (race): hai luồng cùng đọc <code>sum</code> = 5, cùng cộng, cùng ghi; một lần cộng bị mất.</td></tr>
+    <tr><td>2. <code>#pragma omp atomic</code> trước mỗi lần cộng</td><td>mỗi phép cộng là một thao tác nguyên tử</td><td>Đúng</td><td>Chậm hơn cả tuần tự</td></tr>
+    <tr><td colspan="4" class="d">40 triệu lần các luồng giành nhau một ô nhớ; ô nhớ đó phải chạy qua lại giữa cache các nhân.</td></tr>
+    <tr><td>3. <code>#pragma omp critical</code></td><td>khóa quanh phép cộng</td><td>Đúng</td><td>Còn chậm hơn atomic</td></tr>
+    <tr><td>4. Mảng <code>partial[luồng]</code> rồi cộng mảng</td><td>mỗi luồng cộng vào ô của mình</td><td>Đúng</td><td>Chậm nếu không đệm</td></tr>
+    <tr><td colspan="4" class="d">4 ô <code>double</code> liền nhau nằm chung 1 dòng cache 64 byte: false sharing (mục 12). Phải đệm mỗi ô ra 64 byte.</td></tr>
+    <tr><td><b>5. <code>reduction(+:sum)</code></b></td><td>dòng 12</td><td>Đúng</td><td><b>Nhanh</b></td></tr>
+    <tr><td colspan="4" class="d">Biến riêng nằm trong thanh ghi của từng luồng, chỉ gộp 1 lần cuối. OpenMP lo hết, code ngắn nhất.</td></tr>
+  </table>
+  <p class="d">Cột "Nhanh?" của cách 2–4 là hiểu biết chung về OpenMP; sim không đo các cách này.</p>
+  <p><b>Vì sao kết quả seq và omp lệch ở chữ số cuối.</b> Số thực máy tính làm tròn sau mỗi phép cộng, nên thứ tự cộng đổi thì kết quả đổi: <code>(1e16 + 1) − 1e16 = 0</code> nhưng <code>(1e16 − 1e16) + 1 = 1</code>. Bản seq cộng từ đầu tới cuối; bản omp cộng 4 đoạn riêng rồi gộp. Cả hai đều "đúng", chỉ khác sai số làm tròn. Vì vậy test so bằng ngưỡng chứ không so bằng nhau:</p>
+  <pre class="code"><span class="cap">release/tests/test_a1.cpp · dòng 6–8</span><span class="l"><span class="ln">6</span>static bool close_enough(double got, double expected, double atol = 1e-9, double rtol = 1e-12) {</span><span class="l"><span class="ln">7</span>    return std::fabs(got - expected) &lt;= atol + rtol * std::fabs(expected);</span><span class="l"><span class="ln">8</span>}</span></pre>
+  <pre class="code"><span class="cap">release/tests/test_a1.cpp · dòng 23–29</span><span class="l"><span class="ln">23</span>    // Near-zero cancellation test</span><span class="l"><span class="ln">24</span>    std::vector&lt;double&gt; a2(2000), b2(2000, 1.0);</span><span class="l"><span class="ln">25</span>    for (std::size_t i = 0; i &lt; a2.size(); ++i) a2[i] = (i % 2 == 0) ? 1000.0 : -1000.0;</span><span class="l"><span class="ln">26</span>    if (!close_enough(dot_seq(a2.data(), b2.data(), a2.size()), 0.0)) return 4;</span><span class="l"><span class="ln">27</span>    for (int t : {1, 2, 4}) {</span><span class="l"><span class="ln">28</span>        if (!close_enough(dot_omp(a2.data(), b2.data(), a2.size(), t), 0.0)) return 5;</span><span class="l"><span class="ln">29</span>    }</span></pre>
+  <p>Dòng 7: chấp nhận lệch tới <code>1e-9 + 1e-12·|kỳ vọng|</code>. Dòng 23–29 là ca khó nhất: 2000 số +1000 và −1000 xen kẽ, tổng đúng bằng 0, mọi sai số làm tròn đều lộ ra. <code>run_bench.py</code> cũng so kết quả mọi lượt với lượt seq đầu tiên, bằng ngưỡng rộng hơn <code>1e-6 + 1e-9·|kỳ vọng|</code> (dòng 120 của file đó).</p>
+
+  <h3 id="c4">15.4 · Vì sao A1 chỉ nhanh 1,8–2,7× ở phần tính, và gần như không nhanh cả chương trình</h3>
+  <p><b>Mỗi phần tử: đọc 16 byte (<code>a[i]</code> và <code>b[i]</code>, mỗi số 8 byte), làm 1 phép nhân + 1 phép cộng.</b> Tỷ lệ tính trên dữ liệu chỉ 2 phép tính / 16 byte = 0,125 phép tính mỗi byte: rất ít việc cho mỗi byte phải chở từ RAM. Đổi thời gian ra "băng thông hiệu dụng" = 16·n byte / <code>t_compute</code>:</p>
+  <table>
+    <tr><th>40 triệu phần tử</th><th class="n">1 luồng</th><th class="n">4 luồng</th><th class="n">speedup@4</th></tr>
+    <tr><td>17/12</td><td class="n">12,2 GB/s</td><td class="n">21,4 GB/s</td><td class="n">1,76</td></tr>
+    <tr><td>19/12</td><td class="n">10,8 GB/s</td><td class="n">28,9 GB/s</td><td class="n">2,67</td></tr>
+  </table>
+  <div class="analogy">🚰 <b>Hình dung:</b> 4 người rửa rau chung một vòi nước. Một người rửa đã dùng gần nửa sức vòi; thêm người thứ hai còn nhanh lên, tới người thứ tư thì ai cũng đứng chờ nước. Vòi nước là đường từ RAM lên CPU, dùng chung cho mọi nhân.</div>
+  <p>Hai giới hạn chồng nhau: mỗi luồng bị chặn bởi chuỗi phép cộng chờ nhau (15.1), cả máy bị chặn bởi băng thông RAM (~21–29 GB/s tổng). Thêm luồng quá 4 còn tệ hơn: 8 luồng 2,34×, 16 luồng 2,35× (đo 19/12, 4 CPU), vì các luồng phải chia lượt nhau trên 4 CPU mà vẫn tranh một đường RAM.</p>
+  <p><b>Cả chương trình:</b> thời gian thật người dùng chờ (17/12, 40 triệu phần tử, median):</p>
+  <svg class="fig" viewBox="0 0 900 130" role="img" aria-label="Thời gian A1 40M: sinh dữ liệu chiếm 93%">
+    <text x="10" y="34">seq</text><rect x="70" y="18" width="742" height="24" class="bx"/><rect x="812" y="18" width="59" height="24" class="ac"/>
+    <text x="80" y="35" class="s">sinh dữ liệu (t_init) 0,664 s</text><text x="700" y="60" class="d s">tính 0,053 s ↑</text>
+    <text x="10" y="94">omp 4</text><rect x="70" y="78" width="731" height="24" class="bx"/><rect x="801" y="78" width="34" height="24" class="ok"/>
+    <text x="80" y="95" class="s">sinh dữ liệu 0,654 s (vẫn 1 luồng)</text><text x="700" y="120" class="d s">tính 0,030 s ↑</text>
+  </svg>
+  <p>Phần được song song chỉ chiếm 7% thời gian; phần tuần tự <code>s</code> ≈ 0,93. Theo Amdahl, dù vô hạn luồng cả chương trình cũng chỉ nhanh tối đa 1/0,93 ≈ 1,08×. Đo được 1,05× (17/12). Hôm 19/12 đo được 1,09×, nhỉnh hơn mức trần 1,07× của chính hôm đó, vì <code>t_init</code> của bản omp tình cờ ngắn hơn 4% (0,825 so với 0,859 s) dù phần này không hề song song: đó là nhiễu của máy, cùng loại nhiễu bàn ở 17.2.</p>
+  <p><b>Kết quả A1, phần tính, 4 luồng</b> (median; 17/12 đo 5 lượt chạy lần lượt, 19/12 đo 10 lượt xen kẽ):</p>
+  <table>
+    <tr><th>N</th><th class="n">speedup 17/12</th><th class="n">hiệu suất 17/12</th><th class="n">speedup 19/12</th><th class="n">hiệu suất 19/12</th></tr>
+    <tr><td>2 triệu</td><td class="n">1,94</td><td class="n">0,49</td><td class="n">2,29</td><td class="n">0,57</td></tr>
+    <tr><td>10 triệu</td><td class="n">1,81</td><td class="n">0,45</td><td class="n">2,44</td><td class="n">0,61</td></tr>
+    <tr><td>40 triệu</td><td class="n">1,76</td><td class="n">0,44</td><td class="n">2,67</td><td class="n">0,67</td></tr>
+  </table>
+  <p><b>Vì sao hai ngày ra số khác nhau.</b> Cùng code, cùng máy: hôm 19/12 bản 1 luồng chậm hơn 12% còn bản 4 luồng nhanh hơn 26%, nên speedup nhảy từ 1,76 lên 2,67. Một nửa nguyên nhân là mốc so sánh (1 luồng) chậm đi; nửa kia là băng thông 4 luồng đạt cao hơn. Giả thuyết hợp lý nhất là mức tăng xung (turbo) của CPU khác nhau giữa hai ngày; chưa đo được vì máy ảo WSL không đọc được xung nhịp thật. Bài học: báo cáo ghi <b>khoảng</b> và ngày đo, và khi so speedup phải nhìn cả hai vế của phép chia.</p>
+
+  <h3 id="c5">15.5 · Test của A1 bắt được gì</h3>
+  <table>
+    <tr><th>Test</th><th>Ca</th><th>Bắt lỗi gì nếu code sai</th></tr>
+    <tr><td><code>test_a1</code> dòng 11–13</td><td>Mảng rỗng, n = 0</td><td>Vòng lặp hoặc reduction xử lý sai khi không có phần tử.</td></tr>
+    <tr><td><code>test_a1</code> dòng 15–21</td><td>[1,2,3,4]·[5,6,7,8] = 70, với 1/2/4 luồng</td><td>Chia việc bỏ sót/trùng phần tử; 4 phần tử cho 4 luồng là ca biên mỗi luồng 1 phần tử.</td></tr>
+    <tr><td><code>test_a1</code> dòng 23–29</td><td>Tổng đúng bằng 0</td><td>Mất cập nhật (race), sai ngưỡng so sánh.</td></tr>
+    <tr><td><code>test_a1_cli.py</code></td><td><code>100abc</code>, seed âm, <code>OMP_THREAD_LIMIT</code></td><td>Lỗi đọc tham số ở 15.2 khối 1–2.</td></tr>
+  </table>
+
+  <h2 class="sec" id="s16">16 · A2 — dò từ điển, từ dòng lệnh tới con số</h2>
+
+  <h3 id="c6">16.0 · Toàn cảnh chương trình</h3>
+  <svg class="fig" viewBox="0 0 900 230" role="img" aria-label="Sơ đồ chạy của a2">
+    <rect x="10" y="20" width="130" height="50" rx="8" class="bx"/><text x="20" y="40">Đọc tham số</text><text x="20" y="58" class="d s">dòng 70–88</text>
+    <rect x="160" y="20" width="130" height="50" rx="8" class="bx"/><text x="170" y="40">Kiểm hợp lệ</text><text x="170" y="58" class="d s">dòng 89–105</text>
+    <rect x="310" y="20" width="130" height="50" rx="8" class="bx"/><text x="320" y="40">Kiểm số luồng</text><text x="320" y="58" class="d s">dòng 106–115</text>
+    <rect x="460" y="20" width="130" height="50" rx="8" class="bx"/><text x="470" y="40">Mở file, đặt</text><text x="470" y="58" class="d s">lịch · dòng 116–137</text>
+    <rect x="560" y="110" width="335" height="100" rx="10" class="bx"/><text x="572" y="130">Vòng lô (dòng 138–189)</text>
+    <text x="575" y="152" class="s">① đọc lô: memory = cả file; stream = ≤50.000 từ</text>
+    <text x="575" y="170" class="s">② băm song song cả lô (omp parallel for)</text>
+    <text x="575" y="188" class="s">③ cộng dồn số từ đã xét, gom trace</text>
+    <text x="575" y="204" class="d s">dừng khi: hết file · tìm thấy (nếu dừng sớm) · hết giờ</text>
+    <rect x="310" y="140" width="200" height="50" rx="8" class="bx"/><text x="320" y="160">In key=value</text><text x="320" y="178" class="d s">dòng 190–205</text>
+    <rect x="10" y="140" width="200" height="50" rx="8" class="bx"/><text x="20" y="160" class="bdt">Lỗi → "error: …", mã 2</text><text x="20" y="178" class="d s">dòng 206–209</text>
+    <path d="M140,45 H158" class="arr"/><path d="M290,45 H308" class="arr"/><path d="M440,45 H458" class="arr"/><path d="M590,45 C700,45 745,60 745,108" class="arr"/>
+    <path d="M558,165 H512" class="arr"/><path d="M225,70 C225,110 120,110 110,138" class="arr"/>
+  </svg>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 18–24</span><span class="l"><span class="ln">18</span>struct Options {</span><span class="l"><span class="ln">19</span>    std::string file, target, algo = &quot;sha1&quot;, variant = &quot;omp&quot;, sched = &quot;static&quot;;</span><span class="l"><span class="ln">20</span>    std::string mode = &quot;stream&quot;, trace;</span><span class="l"><span class="ln">21</span>    int threads = 1, chunk = 1;</span><span class="l"><span class="ln">22</span>    bool early = true;</span><span class="l"><span class="ln">23</span>    double timeout = 0;</span><span class="l"><span class="ln">24</span>};</span></pre>
+  <p>Giá trị mặc định khi chạy tay: SHA-1, bản <code>omp</code>, lịch <code>static</code>, chế độ <code>stream</code>, 1 luồng, chunk 1, dừng sớm bật, không giới hạn giờ. <b>Runner đo dùng mặc định khác</b>: <code>memory</code>, chunk 64, dừng sớm tắt. So số chạy tay với số trong báo cáo phải ghi rõ các cờ này.</p>
+
+  <h3 id="c7">16.1 · Đọc tham số và kiểm hợp lệ</h3>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 26–39</span><span class="l"><span class="ln">26</span>int parse_integer(const std::string&amp; value) {</span><span class="l"><span class="ln">27</span>    std::size_t used = 0;</span><span class="l"><span class="ln">28</span>    int parsed = std::stoi(value, &amp;used);</span><span class="l"><span class="ln">29</span>    if (used != value.size()) throw std::invalid_argument(&quot;invalid integer: &quot; + value);</span><span class="l"><span class="ln">30</span>    return parsed;</span><span class="l"><span class="ln">31</span>}</span><span class="l"><span class="ln">32</span></span><span class="l"><span class="ln">33</span>double parse_timeout(const std::string&amp; value) {</span><span class="l"><span class="ln">34</span>    std::size_t used = 0;</span><span class="l"><span class="ln">35</span>    double parsed = std::stod(value, &amp;used);</span><span class="l"><span class="ln">36</span>    if (used != value.size() || !std::isfinite(parsed) || parsed &lt; 0)</span><span class="l"><span class="ln">37</span>        throw std::invalid_argument(&quot;invalid timeout: &quot; + value);</span><span class="l"><span class="ln">38</span>    return parsed;</span><span class="l"><span class="ln">39</span>}</span></pre>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 89–105</span><span class="l"><span class="ln">89</span>        if (opt.file.empty() || (opt.algo != &quot;sha1&quot; &amp;&amp; opt.algo != &quot;md5&quot;) ||</span><span class="l"><span class="ln">90</span>            (opt.variant != &quot;seq&quot; &amp;&amp; opt.variant != &quot;omp&quot;) || (opt.mode != &quot;memory&quot; &amp;&amp; opt.mode != &quot;stream&quot;) ||</span><span class="l"><span class="ln">91</span>            opt.threads &lt; 1 || opt.chunk &lt; 1 || !(opt.timeout &gt;= 0))</span><span class="l"><span class="ln">92</span>            throw std::invalid_argument(&quot;invalid file, algorithm, variant, thread count or chunk&quot;);</span><span class="l"><span class="ln">93</span>        const std::size_t hex_len = opt.algo == &quot;sha1&quot; ? 40 : 32;</span><span class="l"><span class="ln">94</span>        if (opt.target.size() != hex_len || !std::all_of(opt.target.begin(), opt.target.end(),</span><span class="l"><span class="ln">95</span>                [](unsigned char c) { return std::isxdigit(c); })) throw std::invalid_argument(&quot;invalid target hex&quot;);</span><span class="l"><span class="ln">96</span>        // Refuse before scanning, not after: an existing trace must not cost a full run to report.</span><span class="l"><span class="ln">97</span>        if (!opt.trace.empty() &amp;&amp; std::filesystem::exists(opt.trace)) throw std::runtime_error(&quot;trace output already exists&quot;);</span><span class="l"><span class="ln">98</span>        std::vector&lt;unsigned char&gt; target;</span><span class="l"><span class="ln">99</span>        for (std::size_t i = 0; i &lt; hex_len; i += 2)</span><span class="l"><span class="ln">100</span>            target.push_back(static_cast&lt;unsigned char&gt;(std::stoul(opt.target.substr(i, 2), nullptr, 16)));</span><span class="l"><span class="ln">101</span>        omp_sched_t policy;</span><span class="l"><span class="ln">102</span>        if (opt.sched == &quot;static&quot;) policy = omp_sched_static;</span><span class="l"><span class="ln">103</span>        else if (opt.sched == &quot;dynamic&quot;) policy = omp_sched_dynamic;</span><span class="l"><span class="ln">104</span>        else if (opt.sched == &quot;guided&quot;) policy = omp_sched_guided;</span><span class="l"><span class="ln">105</span>        else throw std::invalid_argument(&quot;invalid scheduler&quot;);</span></pre>
+  <table>
+    <tr><th>Gõ vào</th><th>Chuyện gì xảy ra</th><th>Dòng chặn</th></tr>
+    <tr><td><code>--threads 4x</code></td><td><code>stoi</code> đọc được 1 ký tự trên 2 → <code>used</code> ≠ độ dài</td><td>29</td></tr>
+    <tr><td><code>--timeout nan</code></td><td><code>stod</code> đọc được "nan" (Not a Number). NaN so sánh gì cũng ra sai, nên <code>nan &lt; 0</code> là sai và lọt qua kiểm "âm". Chặn bằng <code>isfinite</code></td><td>36 (thêm lớp 91: <code>!(timeout &gt;= 0)</code> cũng đúng với NaN)</td></tr>
+    <tr><td><code>--timeout inf</code></td><td>"vô cùng": không bao giờ hết giờ, vô nghĩa</td><td>36</td></tr>
+    <tr><td><code>--timeout 1.5s</code></td><td><code>stod</code> đọc "1.5", bỏ "s"</td><td>36</td></tr>
+    <tr><td><code>--target</code> dài 39 ký tự hoặc có chữ <code>z</code></td><td>Mã SHA-1 phải đúng 40 chữ số hệ 16 (MD5: 32)</td><td>93–95</td></tr>
+    <tr><td><code>--trace</code> trỏ vào file đã có</td><td>Từ chối <b>trước</b> khi quét (bản trước v1.0.1 quét xong mới báo, mất trắng cả lượt)</td><td>97</td></tr>
+    <tr><td><code>--sched auto</code></td><td>Chỉ nhận static/dynamic/guided</td><td>105</td></tr>
+  </table>
+  <p>Dòng 95: tham số của <code>isxdigit</code> là <code>int</code> nhưng phải nằm trong khoảng giá trị của <code>unsigned char</code> (hoặc bằng <code>EOF</code>). <code>char</code> có dấu nên byte ≥ 0x80 thành số âm; đưa số âm vào <code>isxdigit</code> là hành vi không xác định, vì vậy phải ép sang <code>unsigned char</code> trước. Cùng loại lỗi với 16.3.</p>
+  <p>Dòng 98–100 đổi chuỗi hex thành 20 byte (SHA-1) để so trực tiếp với kết quả băm, không phải đổi kết quả băm ra chuỗi cho mỗi từ.</p>
+
+  <h3 id="c8">16.2 · <code>read_line</code> — đọc một dòng nhưng không bao giờ quá 1 MiB</h3>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 41–56</span><span class="l"><span class="ln">41</span>constexpr std::size_t kMaxLine = 1024 * 1024;</span><span class="l"><span class="ln">42</span></span><span class="l"><span class="ln">43</span>// Like std::getline, but never buffers more than kMaxLine + 2 bytes of one line (content plus a possible CR) before rejecting it.</span><span class="l"><span class="ln">44</span>bool read_line(std::istream&amp; in, std::string&amp; line, std::vector&lt;char&gt;&amp; buffer) {</span><span class="l"><span class="ln">45</span>    in.getline(buffer.data(), static_cast&lt;std::streamsize&gt;(buffer.size()));</span><span class="l"><span class="ln">46</span>    const auto got = static_cast&lt;std::size_t&gt;(in.gcount());</span><span class="l"><span class="ln">47</span>    if (in.bad()) throw std::runtime_error(&quot;wordlist read error&quot;);</span><span class="l"><span class="ln">48</span>    if (in.fail()) {</span><span class="l"><span class="ln">49</span>        if (got == 0) return false;</span><span class="l"><span class="ln">50</span>        throw std::runtime_error(&quot;wordlist line exceeds 1 MiB&quot;);</span><span class="l"><span class="ln">51</span>    }</span><span class="l"><span class="ln">52</span>    const std::size_t length = in.eof() ? got : got - 1;  // got counts the newline unless the file ended</span><span class="l"><span class="ln">53</span>    if (length &gt; kMaxLine + 1) throw std::runtime_error(&quot;wordlist line exceeds 1 MiB&quot;);</span><span class="l"><span class="ln">54</span>    line.assign(buffer.data(), length);</span><span class="l"><span class="ln">55</span>    return true;</span><span class="l"><span class="ln">56</span>}</span></pre>
+  <p>Dùng <code>std::string</code> với <code>std::getline</code> thì một file có một dòng dài 10 GB (không có ký tự xuống dòng) sẽ bị đọc trọn vào RAM. <code>read_line</code> đọc vào một bộ đệm cố định <code>kMaxLine + 3</code> byte cấp một lần ở dòng 135: đủ cho 1 MiB nội dung, một <code>\r</code> có thể có ở cuối, và ký tự kết thúc chuỗi, cộng 1 byte dư để dòng dài hơn một chút vẫn đọc được rồi bị đo độ dài mà từ chối. Dòng quá chỗ chứa làm <code>getline</code> báo <code>fail</code> → dòng 50 ném lỗi; các ca sát mốc bị dòng 53 và dòng 150 chặn. Dòng 49: <code>fail</code> mà chưa đọc được ký tự nào nghĩa là hết file, trả về <code>false</code>.</p>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 143–153</span><span class="l"><span class="ln">143</span>            while (opt.mode == &quot;memory&quot; || (words.size() &lt; 50000 &amp;&amp; bytes &lt; 16 * 1024 * 1024)) {</span><span class="l"><span class="ln">144</span>                if (expired()) { timed_out = true; break; }</span><span class="l"><span class="ln">145</span>                if (!read_line(input, line, line_buffer)) {</span><span class="l"><span class="ln">146</span>                    exhausted = true;</span><span class="l"><span class="ln">147</span>                    break;</span><span class="l"><span class="ln">148</span>                }</span><span class="l hl"><span class="ln">149</span>                if (!line.empty() &amp;&amp; line.back() == &#x27;\r&#x27; &amp;&amp; !input.eof()) line.pop_back();</span><span class="l"><span class="ln">150</span>                if (line.size() &gt; kMaxLine) throw std::runtime_error(&quot;wordlist line exceeds 1 MiB&quot;);</span><span class="l"><span class="ln">151</span>                bytes += line.size() + 1;</span><span class="l"><span class="ln">152</span>                words.push_back(line);</span><span class="l"><span class="ln">153</span>            }</span></pre>
+  <p><b>Dòng 149 — ký tự <code>\r</code>.</b> File soạn trên Windows kết thúc dòng bằng <code>\r\n</code>; cắt <code>\r</code> thì từ <code>abc\r</code> mới khớp <code>abc</code>. Nhưng chỉ cắt khi <b>chưa</b> hết file: một <code>\r</code> đứng cuối file mà không có <code>\n</code> theo sau không phải dấu xuống dòng, nó là một byte của từ cuối cùng. Bản P04 cắt cả trường hợp đó (test <code>test_standalone_cr_at_eof_and_bad_timeout</code> bắt được).</p>
+  <p>Dòng 143: chế độ <code>memory</code> đọc đến hết file trong một lô; <code>stream</code> dừng lô ở 50.000 từ hoặc 16 MiB. Dòng 152: mỗi từ được chép vào một <code>std::string</code> riêng. Từ dài 21 ký tự, quá mức 15 ký tự mà <code>std::string</code> giữ được ngay trong thân nó (SSO), nên mỗi từ tốn thêm một lần xin bộ nhớ heap: đây là một phần của thời gian đọc (<code>t_io</code>).</p>
+
+  <h3 id="c9">16.3 · <code>matches</code> — băm một từ, và lỗi byte ≥ 0x80</h3>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 58–66</span><span class="l"><span class="ln">58</span>template&lt;class Hash&gt;</span><span class="l"><span class="ln">59</span>bool matches(const std::string&amp; word, const std::vector&lt;unsigned char&gt;&amp; target) {</span><span class="l"><span class="ln">60</span>    Hash ctx;</span><span class="l"><span class="ln">61</span>    // unsigned: hashlib sign-extends `char` bytes &gt;= 0x80 when it reads full 64-byte blocks directly.</span><span class="l hl"><span class="ln">62</span>    const auto* bytes = reinterpret_cast&lt;const unsigned char*&gt;(word.data());</span><span class="l"><span class="ln">63</span>    ctx.update(bytes, bytes + word.size());</span><span class="l"><span class="ln">64</span>    const auto value = ctx.digest();</span><span class="l"><span class="ln">65</span>    return std::equal(value.begin(), value.end(), target.begin());</span><span class="l"><span class="ln">66</span>}</span></pre>
+  <p>Hàm mẫu (<code>template</code>) dùng chung cho SHA-1 và MD5: tạo bộ băm, nạp các byte của từ, lấy kết quả, so từng byte với đích. Dòng 62 là bản vá của P07.</p>
+  <p><b>Lỗi đã có ở P03–P04.</b> Bản cũ nạp <code>word.data()</code>, kiểu <code>const char*</code>. Trên x86, <code>char</code> là số <b>có dấu</b>: byte 0xC3 (một nửa của chữ "é" trong UTF-8) đọc ra là −61. Khi thư viện ghép 4 byte thành một số 32 bit, −61 bị "kéo dấu" thành 0xFFFFFFC3 thay vì 0x000000C3, ba byte 0xFF đè lên byte bên cạnh → mã băm sai.</p>
+  <p>Lỗi chỉ xảy ra khi từ <b>dài từ 64 byte</b> và có byte ≥ 0x80, vì thư viện chỉ đọc thẳng từ con trỏ của người gọi khi có đủ một khối 64 byte; phần lẻ cuối được chép sang bộ đệm riêng kiểu <code>unsigned char</code> nên không sai. Wordlist của sim toàn chữ ASCII dài 21 ký tự nên đo benchmark không bao giờ gặp; test với 17 độ dài quanh mốc khối mới lộ ra.</p>
+  <svg class="fig" viewBox="0 0 900 170" role="img" aria-label="Khối 64 byte của SHA-1 và phần đệm">
+    <text x="10" y="20" class="d s">SHA-1/MD5 cắt thông điệp thành khối 64 byte; cuối thông điệp luôn thêm 1 byte 0x80 + các byte 0 + 8 byte ghi độ dài</text>
+    <text x="10" y="50">55 byte</text><rect x="90" y="36" width="440" height="22" class="ac" opacity=".8"/><rect x="530" y="36" width="8" height="22" class="wn"/><rect x="538" y="36" width="64" height="22" class="pu"/><text x="612" y="52" class="s">= 64 byte → 1 khối</text>
+    <text x="10" y="90">56 byte</text><rect x="90" y="76" width="448" height="22" class="ac" opacity=".8"/><rect x="538" y="76" width="8" height="22" class="wn"/><rect x="546" y="76" width="8" height="22" class="bx"/><text x="565" y="92" class="s">không đủ chỗ cho 8 byte độ dài → khối thứ 2</text>
+    <text x="10" y="130">64 byte</text><rect x="90" y="116" width="512" height="22" class="ac" opacity=".8"/><text x="612" y="132" class="s">khối đầy đọc thẳng (chỗ lỗi) + khối đệm</text>
+    <text x="90" y="160" class="d s">xanh = dữ liệu · vàng = 0x80 · tím = 8 byte độ dài · test dùng 0, 1, 2, 54, 55, 56, 57, 62, 63, 64, 65, 66, 119, 120, 127, 128, 129 byte</text>
+  </svg>
+  <pre class="code"><span class="cap">release/tests/test_a2.py · dòng 134–146</span><span class="l"><span class="ln">134</span>    def test_utf8_block_boundaries(self):</span><span class="l"><span class="ln">135</span>        &quot;&quot;&quot;Regression test: 17 block-boundary byte lengths containing bytes &gt;= 0x80.&quot;&quot;&quot;</span><span class="l"><span class="ln">136</span>        lengths = [0, 1, 2, 54, 55, 56, 57, 62, 63, 64, 65, 66, 119, 120, 127, 128, 129]</span><span class="l"><span class="ln">137</span>        with tempfile.TemporaryDirectory() as tmp:</span><span class="l"><span class="ln">138</span>            for algo in (&quot;sha1&quot;, &quot;md5&quot;):</span><span class="l"><span class="ln">139</span>                for n in lengths:</span><span class="l"><span class="ln">140</span>                    raw = (b&quot;\xc3\xa9&quot; * ((n // 2) + 1))[:n]</span><span class="l"><span class="ln">141</span>                    wl = Path(tmp) / f&quot;{algo}_{n}.txt&quot;</span><span class="l"><span class="ln">142</span>                    wl.write_bytes(raw + b&quot;\n&quot;)</span><span class="l"><span class="ln">143</span>                    target = hashlib.new(algo, raw).hexdigest()</span><span class="l"><span class="ln">144</span>                    res = self.run_a2([&quot;--wordlist&quot;, str(wl), &quot;--target&quot;, target, &quot;--algo&quot;, algo, &quot;--variant&quot;, &quot;omp&quot;, &quot;--threads&quot;, &quot;2&quot;])</span><span class="l"><span class="ln">145</span>                    self.assertEqual(res[&quot;status&quot;], &quot;found&quot;, f&quot;Failed {algo} len={n} with UTF-8 &gt;= 0x80&quot;)</span><span class="l"><span class="ln">146</span>                    self.assertEqual(bytes.fromhex(res[&quot;result_hex&quot;]), raw)</span></pre>
+
+  <h3 id="c10">16.4 · Vòng song song — trái tim của A2</h3>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 136–137</span><span class="l"><span class="ln">136</span>        omp_set_schedule(policy, opt.chunk);</span><span class="l"><span class="ln">137</span>        const int nthreads = opt.variant == &quot;seq&quot; ? 1 : opt.threads;</span></pre>
+  <p>Dòng 136: <code>omp_set_schedule</code> đặt lịch chia việc lúc chạy, từ <code>--sched</code> và <code>--chunk</code>. Vòng song song ghi <code>schedule(runtime)</code> nghĩa là "dùng lịch đã đặt lúc chạy", nhờ đó một binary thử được cả 3 lịch mà không phải dịch lại.</p>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 156–189</span><span class="l"><span class="ln">156</span>            std::vector&lt;Trace&gt; local(static_cast&lt;std::size_t&gt;(nthreads));</span><span class="l"><span class="ln">157</span>            const std::size_t base_index = lines_read;</span><span class="l"><span class="ln">158</span>            lines_read += words.size();</span><span class="l"><span class="ln">159</span>            for (int t = 0; t &lt; nthreads; ++t) local[t] = {batch_id, t, -1, -1, 0, 0, 0};</span><span class="l"><span class="ln">160</span>            unsigned long long batch_checked = 0;</span><span class="l"><span class="ln">161</span>            phase_start = elapsed();</span><span class="l hl"><span class="ln">162</span>            auto process = [&amp;](std::size_t i, unsigned long long&amp; count) {</span><span class="l hl"><span class="ln">163</span>                if (timed_out.load(std::memory_order_relaxed) || (opt.early &amp;&amp; found.load(std::memory_order_relaxed))) return;</span><span class="l"><span class="ln">164</span>                if (expired()) { timed_out.store(true, std::memory_order_relaxed); return; }</span><span class="l"><span class="ln">165</span>                Trace* trace = opt.trace.empty() ? nullptr : &amp;local[omp_get_thread_num()];</span><span class="l"><span class="ln">166</span>                if (trace &amp;&amp; trace-&gt;count == 0) { trace-&gt;begin = elapsed(); trace-&gt;first = base_index + i; trace-&gt;last = base_index + i; }</span><span class="l"><span class="ln">167</span>                ++count;</span><span class="l"><span class="ln">168</span>                const bool hit = opt.algo == &quot;sha1&quot; ? matches&lt;hashlib::sha1&gt;(words[i], target) : matches&lt;hashlib::md5&gt;(words[i], target);</span><span class="l"><span class="ln">169</span>                if (trace) { ++trace-&gt;count; trace-&gt;end = elapsed(); trace-&gt;first = std::min(trace-&gt;first, base_index + i); trace-&gt;last = std::max(trace-&gt;last, base_index + i); }</span><span class="l"><span class="ln">170</span>                if (expired()) { timed_out.store(true, std::memory_order_relaxed); return; }</span><span class="l"><span class="ln">171</span>                if (hit) {</span><span class="l hl"><span class="ln">172</span>                    #pragma omp critical(a2_result)</span><span class="l hl"><span class="ln">173</span>                    { if (!found.load(std::memory_order_relaxed)) { result = words[i]; found.store(true, std::memory_order_relaxed); } }</span><span class="l"><span class="ln">174</span>                }</span><span class="l"><span class="ln">175</span>            };</span><span class="l"><span class="ln">176</span>            if (opt.variant == &quot;seq&quot;) {</span><span class="l"><span class="ln">177</span>                for (std::size_t i = 0; i &lt; words.size(); ++i) {</span><span class="l"><span class="ln">178</span>                    if (timed_out || (opt.early &amp;&amp; found)) break;</span><span class="l"><span class="ln">179</span>                    process(i, batch_checked);</span><span class="l"><span class="ln">180</span>                }</span><span class="l"><span class="ln">181</span>            } else {</span><span class="l hl"><span class="ln">182</span>                #pragma omp parallel for schedule(runtime) num_threads(nthreads) reduction(+:batch_checked)</span><span class="l"><span class="ln">183</span>                for (std::size_t i = 0; i &lt; words.size(); ++i) process(i, batch_checked);</span><span class="l"><span class="ln">184</span>            }</span><span class="l"><span class="ln">185</span>            t_compute += elapsed() - phase_start;</span><span class="l"><span class="ln">186</span>            checked += batch_checked;</span><span class="l"><span class="ln">187</span>            if (!opt.trace.empty()) for (const auto&amp; row : local) if (row.count) traces.push_back(row);</span><span class="l"><span class="ln">188</span>            ++batch_id;</span><span class="l"><span class="ln">189</span>        }</span></pre>
+  <table class="lines">
+    <tr><th>Dòng</th><th>Làm gì</th><th>Vì sao</th></tr>
+    <tr><td>156</td><td>Mỗi lô cấp một mảng <code>Trace</code>, mỗi luồng một ô</td><td>Ghi nhật ký luồng nào xử lý dòng nào, chỉ dùng khi <code>--trace</code> (16.6).</td></tr>
+    <tr><td>157–158</td><td><code>base_index</code> = số dòng đã đọc ở các lô trước</td><td>Để trace ghi chỉ số dòng trong cả file, không phải trong lô.</td></tr>
+    <tr><td>160</td><td><code>batch_checked</code> đếm số từ đã băm trong lô</td><td>Biến của <code>reduction</code> ở dòng 182.</td></tr>
+    <tr><td>162</td><td>Hàm <code>process(i, count)</code> xử lý từ thứ i</td><td>Viết một lần, dùng cho cả bản seq (dòng 179) và omp (dòng 183): hai bản chắc chắn làm đúng cùng một việc.</td></tr>
+    <tr><td>163</td><td>Đã tìm thấy (khi dừng sớm) hoặc hết giờ → bỏ qua từ này</td><td>Trong vòng <code>omp for</code> không được <code>break</code> (số vòng đã chia sẵn cho các luồng), nên mỗi vòng còn lại chỉ tốn một lần đọc cờ rồi <code>return</code>.</td></tr>
+    <tr><td>164, 170</td><td>Kiểm hết giờ trước và sau khi băm</td><td>Hàm <code>expired</code> (dòng 119) trả về sai ngay nếu không đặt <code>--timeout</code>, không tốn lần đọc đồng hồ nào.</td></tr>
+    <tr><td>167</td><td><code>++count</code></td><td>Đếm trước khi băm: từ đã bắt đầu băm là "đã xét".</td></tr>
+    <tr><td>168</td><td>Băm và so</td><td>Phần nặng: ~180–450 ns mỗi từ ở 1 luồng, tùy thuật toán và ngày đo (MD5 nhanh hơn SHA-1 khoảng 2 lần).</td></tr>
+    <tr><td>171–174</td><td>Trúng thì vào vùng <code>critical(a2_result)</code>, ghi kết quả nếu chưa ai ghi, bật cờ <code>found</code></td><td>Chỉ một luồng được ghi <code>result</code> (một <code>std::string</code>, ghi đồng thời sẽ hỏng). Đặt tên <code>a2_result</code> để không khóa chung với các vùng critical không tên khác.</td></tr>
+    <tr><td>176–180</td><td>Bản seq: vòng <code>for</code> thường, được <code>break</code></td><td>Tuần tự dừng đúng ở từ trúng.</td></tr>
+    <tr><td>182–183</td><td>Bản omp: <code>parallel for schedule(runtime) num_threads(nthreads) reduction(+:batch_checked)</code></td><td>Mỗi lô mở và đóng đội luồng một lần (fork–join theo lô). Cuối vòng có rào chắn ngầm: mọi luồng xong mới đi tiếp.</td></tr>
+    <tr><td>185–188</td><td>Cộng thời gian tính, cộng số từ, gom trace</td><td>Chạy sau rào chắn, chỉ còn một luồng.</td></tr>
+  </table>
+  <div class="box"><b>Chi tiết tinh tế 1 — vì sao truyền <code>batch_checked</code> làm tham số.</b> Hàm <code>process</code> được tạo ở dòng 162, <b>bên ngoài</b> vùng song song, và bắt mọi biến bằng tham chiếu (<code>[&amp;]</code>), tức là trỏ vào biến gốc. Nếu <code>process</code> tự cộng vào <code>batch_checked</code> bắt được, mọi luồng sẽ cùng cộng vào biến gốc: tranh chấp, đúng lỗi cách 1 ở 15.3. Ở dòng 183, tên <code>batch_checked</code> nằm <b>bên trong</b> vòng <code>omp for</code> nên chỉ vào bản riêng mà <code>reduction</code> cấp cho luồng đó; truyền nó làm tham số <code>count</code> thì mỗi luồng cộng vào bản của mình.</div>
+  <div class="box"><b>Chi tiết tinh tế 2 — vì sao đọc cờ bằng <code>memory_order_relaxed</code>.</b> <code>std::atomic&lt;bool&gt;</code> bảo đảm đọc/ghi cờ không bị xé đôi. "relaxed" là mức yếu nhất, không bảo đảm thứ tự với các biến khác. Đủ an toàn vì cờ chỉ là gợi ý "có thể dừng": đọc muộn một chút thì băm thêm vài từ, không sai. Biến thật sự quan trọng là <code>result</code>, được ghi bên trong <code>critical</code> (vào/ra critical có đồng bộ bộ nhớ), và luồng chính chỉ đọc nó sau rào chắn cuối vòng song song (cũng đồng bộ toàn bộ).</div>
+  <p><b>Kết quả của vòng này, quét hết (<code>none</code>, tắt dừng sớm), 4 luồng, <code>static,64</code>:</b></p>
+  <table>
+    <tr><th>Cấu hình</th><th class="n">speedup 17/12</th><th class="n">speedup 19/12</th><th class="n">hiệu suất</th></tr>
+    <tr><td>100k · MD5 · memory</td><td class="n">3,72</td><td class="n">3,93</td><td class="n">0,93–0,98</td></tr>
+    <tr><td>100k · SHA-1 · memory</td><td class="n">3,34</td><td class="n">3,90</td><td class="n">0,84–0,98</td></tr>
+    <tr><td>100k · SHA-1 · stream</td><td class="n">3,37</td><td class="n">3,92</td><td class="n">0,84–0,98</td></tr>
+    <tr><td>1 triệu · SHA-1 · memory</td><td class="n">3,09</td><td class="n">3,44</td><td class="n">0,77–0,86</td></tr>
+  </table>
+  <p>Gần 4× vì mỗi luồng chỉ đọc từ của mình (21 byte) rồi băm hàng trăm phép tính trên đó: rất nhiều việc cho mỗi byte, ngược hẳn A1. Bản stream nhanh ngang memory vì speedup chỉ tính <code>t_compute</code>, không tính lúc đọc lô.</p>
+  <div class="box"><b>Vì sao không dùng <code>#pragma omp cancel for</code>.</b> Lệnh hủy vòng lặp của OpenMP chỉ có tác dụng khi đặt biến môi trường <code>OMP_CANCELLATION=true</code>; không đặt thì lệnh bị bỏ qua, chương trình vẫn đúng nhưng không dừng sớm. Cờ <code>atomic</code> chạy như nhau ở mọi môi trường. Quyết định này có ghi trong <code>AI_USAGE.md</code> (P04: bác gợi ý <code>omp cancel</code> của AI).</div>
+
+  <h3 id="c11">16.5 · Thử tay: các luồng chia việc thế nào</h3>
+  <p>Mô hình nhỏ: 96 vòng lặp, mỗi ô là một vòng, độ dài ô = thời gian vòng đó. Dải trên cùng cho biết vòng nào giao cho luồng nào. Mô hình bỏ qua chi phí mở luồng, chi phí phát việc và chi phí đi qua các vòng bị bỏ, nên ca đích ở dòng 0 ra tỷ số 1,00 trong khi đo thật là 0,01× (16.6).</p>
+  <div class="box viz" id="viz">
+    <div class="vctl">
+      <label>Kiểu chia <select id="vzK"><option value="static">static (khối liền, kiểu A1)</option><option value="staticc">static,chunk (vòng tròn, kiểu runner A2)</option><option value="dynamic">dynamic,chunk</option><option value="guided">guided,chunk</option></select></label>
+      <label>Luồng <select id="vzP"><option>2</option><option selected>4</option><option>8</option></select></label>
+      <label>chunk <select id="vzC"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+      <label>Chi phí mỗi vòng <select id="vzW"><option value="flat">đều nhau (như A2)</option><option value="ramp">tăng dần</option><option value="rand">ngẫu nhiên</option></select></label>
+      <label>Dừng sớm <select id="vzE"><option value="none">tắt (quét hết)</option><option value="first">đích ở vòng đầu</option><option value="mid">đích ở giữa</option><option value="last">đích ở vòng cuối</option></select></label>
+    </div>
+    <div class="vpre">Cấu hình mẫu: <button class="btn ghost" data-p="a1">A1</button> <button class="btn ghost" data-p="a2">runner A2</button> <button class="btn ghost" data-p="midblk">dừng sớm, khối liền</button> <button class="btn ghost" data-p="midrr">dừng sớm, vòng tròn</button> <button class="btn ghost" data-p="skew">tải lệch, static</button> <button class="btn ghost" data-p="skewdyn">tải lệch, dynamic</button></div>
+    <svg id="vzS" class="fig" viewBox="0 0 900 200" role="img" aria-label="Mô phỏng chia vòng lặp cho các luồng"></svg>
+    <div id="vzT"></div>
+  </div>
+  <ul>
+    <li><b>static (khối liền):</b> chia trước, mỗi luồng một đoạn liền ~N/p vòng. Không tốn công phát việc. Tốt khi mọi vòng tốn như nhau (A1). Tệ khi tải lệch: luồng nhận đoạn nặng về sau cùng.</li>
+    <li><b>static,c:</b> chia trước theo khối c vòng, phát vòng tròn T0, T1, T2, T3, T0… Vẫn không tốn công phát việc, nhưng mỗi luồng có mặt ở khắp file.</li>
+    <li><b>dynamic,c:</b> luồng nào rảnh thì lấy khối c vòng tiếp theo. Tự cân tải, nhưng mỗi lần lấy phải giành một bộ đếm chung (tốn thêm một chút mỗi khối; c quá nhỏ thì phí này đáng kể).</li>
+    <li><b>guided,c:</b> như dynamic nhưng khối đầu to (phần còn lại / số luồng), nhỏ dần, không nhỏ hơn c. Ít lần lấy việc hơn dynamic mà vẫn cân được phần đuôi.</li>
+  </ul>
+  <p><b>Số đo thật (A2, 100.000 từ SHA-1, quét hết, 19/12):</b></p>
+  <table>
+    <tr><th>lịch</th><th class="n">4 luồng</th><th class="n">8 luồng</th><th class="n">16 luồng</th></tr>
+    <tr><td>static,64</td><td class="n">3,76</td><td class="n">2,90</td><td class="n">3,09</td></tr>
+    <tr><td>dynamic,64</td><td class="n">3,93</td><td class="n">3,86</td><td class="n">—</td></tr>
+    <tr><td>guided,64</td><td class="n">3,99</td><td class="n">3,51</td><td class="n">—</td></tr>
+  </table>
+  <p>Ở 4 luồng ba lịch sát nhau (mọi từ dài 21 byte, tốn như nhau; chênh lệch nằm trong độ dao động giữa các lượt). Ở 8 luồng trên 4 CPU, hệ điều hành phải cho các luồng thay phiên: với static, luồng nào đang bị tạm dừng vẫn giữ nguyên phần việc của nó và cả đội phải chờ; với dynamic, luồng bị tạm dừng chỉ lấy ít khối hơn. Đó là lý do static tụt còn dynamic gần như giữ nguyên.</p>
+
+  <h3 id="c12">16.6 · Dừng sớm: vì sao không gọi là speedup</h3>
+  <p>Khi bật dừng sớm, bản tuần tự dừng đúng ở từ trúng, còn bản song song dừng ở một chỗ phụ thuộc cách chia việc. Hai bên <b>không làm cùng một lượng việc</b>, nên tỷ số thời gian không phải speedup. Số đo 19/12, 100.000 từ, 4 luồng:</p>
+  <table>
+    <tr><th>Đích ở</th><th>Lịch</th><th class="n">"speedup"</th><th>Số từ đã xét (bản 4 luồng)</th></tr>
+    <tr><td>dòng 0</td><td>static,64</td><td class="n">0,01</td><td>9–43 (tuần tự: 1)</td></tr>
+    <tr><td>dòng 49.999</td><td>static,64</td><td class="n">3,88</td><td>49.900–50.541 (tuần tự: 50.000)</td></tr>
+    <tr><td>dòng 49.999</td><td>static,25000 (khối liền)</td><td class="n">1,97</td><td>98.008–100.000</td></tr>
+    <tr><td>dòng 99.999</td><td>static,64</td><td class="n">3,77</td><td>99.194–100.000</td></tr>
+  </table>
+  <ul>
+    <li><b>Đích ở dòng 0:</b> bản tuần tự băm 1 từ rồi <code>break</code>: 2,4 µs. Bản omp không <code>break</code> được, nên 99.999 vòng còn lại vẫn được phát cho các luồng, mỗi vòng đọc cờ rồi <code>return</code>. Ngay ở 1 luồng việc đó đã tốn 145 µs (~1,4 ns mỗi vòng bỏ qua); 4 luồng tốn 170 µs và băm thừa 9–43 từ trước khi thấy cờ. Chưa tách được vì sao 4 luồng không nhanh hơn 1 luồng ở ca này (có thể do đánh thức các luồng).</li>
+    <li><b>Cùng đích ở giữa, chỉ đổi cách chia mà "speedup" đổi từ 1,97 lên 3,88.</b> Khối liền: luồng T1 giữ dòng 25.000–49.999, đích là dòng <b>cuối</b> khối của nó, nên mọi luồng đều làm gần hết phần mình (~25.000 từ mỗi luồng, tổng ~100.000) mới xong. Vòng tròn khối 64: đích nằm ở khối thứ ~781, cả 4 luồng tiến song song nên chạm tới đó sau khi mỗi luồng làm ~12.500 từ. Bấm hai cấu hình mẫu "dừng sớm" ở trên để thấy.</li>
+    <li>Vì vậy speedup trong báo cáo chỉ đo ở ca <b>không có đích</b> (<code>none</code>) và tắt dừng sớm: hai bên băm đúng 100% số từ, runner kiểm <code>checked</code> = số dòng.</li>
+    <li>Trường <code>scan_complete</code> (dòng 200) bằng 0 khi dừng vì tìm thấy, kể cả lúc đích ở dòng cuối và thực tế đã xét hết. Nó nghĩa là "dừng vì hết file", không phải "đã xét hết".</li>
+  </ul>
+
+  <h3 id="c13">16.7 · <code>--trace</code> và <code>alignas(64)</code></h3>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 129–132</span><span class="l"><span class="ln">129</span>        // alignas(64): one Trace per thread lives in a contiguous vector; padding each to a full</span><span class="l"><span class="ln">130</span>        // cache line stops two threads&#x27; records sharing a line (false sharing) under --trace.</span><span class="l"><span class="ln">131</span>        struct alignas(64) Trace { std::size_t batch; int thread; double begin, end; unsigned long long count; std::size_t first, last; };</span><span class="l"><span class="ln">132</span>        std::vector&lt;Trace&gt; traces;</span></pre>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 165–169</span><span class="l"><span class="ln">165</span>                Trace* trace = opt.trace.empty() ? nullptr : &amp;local[omp_get_thread_num()];</span><span class="l"><span class="ln">166</span>                if (trace &amp;&amp; trace-&gt;count == 0) { trace-&gt;begin = elapsed(); trace-&gt;first = base_index + i; trace-&gt;last = base_index + i; }</span><span class="l"><span class="ln">167</span>                ++count;</span><span class="l"><span class="ln">168</span>                const bool hit = opt.algo == &quot;sha1&quot; ? matches&lt;hashlib::sha1&gt;(words[i], target) : matches&lt;hashlib::md5&gt;(words[i], target);</span><span class="l"><span class="ln">169</span>                if (trace) { ++trace-&gt;count; trace-&gt;end = elapsed(); trace-&gt;first = std::min(trace-&gt;first, base_index + i); trace-&gt;last = std::max(trace-&gt;last, base_index + i); }</span></pre>
+  <p>Mỗi luồng ghi vào ô <code>local[số hiệu luồng]</code> của mình sau <b>mỗi</b> từ: tăng <code>count</code>, cập nhật <code>end</code>, <code>first</code>, <code>last</code>. Không ai ghi ô của ai, nên không có tranh chấp dữ liệu. Nhưng có thể có <b>false sharing</b>: các ô nằm liền nhau trong <code>std::vector</code>, mà CPU đồng bộ bộ nhớ theo từng dòng cache 64 byte, không theo từng biến.</p>
+  <svg class="fig" viewBox="0 0 900 175" role="img" aria-label="Bản ghi Trace 56 byte và 64 byte trên các dòng cache">
+    <text x="10" y="18" class="d s">dòng cache 64 byte (vạch dọc) · không alignas: mỗi bản ghi 56 byte</text>
+    <rect x="20" y="26" width="196" height="26" class="ac" opacity=".8"/><rect x="216" y="26" width="196" height="26" class="ok" opacity=".8"/><rect x="412" y="26" width="196" height="26" class="wn" opacity=".8"/><rect x="608" y="26" width="196" height="26" class="bd" opacity=".8"/>
+    <text x="100" y="44" class="on">T0</text><text x="296" y="44" class="on">T1</text><text x="492" y="44" class="on">T2</text><text x="688" y="44" class="on">T3</text>
+    <path d="M20,22 V58 M244,22 V58 M468,22 V58 M692,22 V58" class="grid"/>
+    <text x="20" y="74" class="s">T0+T1 chung dòng 0 · T1+T2 chung dòng 1 · T2+T3 chung dòng 2 → mỗi lần ghi, dòng đó bị giành qua lại giữa 2 nhân</text>
+    <text x="10" y="104" class="d s">có alignas(64): mỗi bản ghi 64 byte (56 dữ liệu + 8 byte đệm), đúng một dòng</text>
+    <rect x="20" y="112" width="196" height="26" class="ac" opacity=".8"/><rect x="216" y="112" width="28" height="26" class="bx"/><rect x="244" y="112" width="196" height="26" class="ok" opacity=".8"/><rect x="440" y="112" width="28" height="26" class="bx"/><rect x="468" y="112" width="196" height="26" class="wn" opacity=".8"/><rect x="664" y="112" width="28" height="26" class="bx"/><rect x="692" y="112" width="196" height="26" class="bd" opacity=".8"/>
+    <text x="100" y="130" class="on">T0</text><text x="324" y="130" class="on">T1</text><text x="548" y="130" class="on">T2</text><text x="772" y="130" class="on">T3</text>
+    <path d="M20,108 V144 M244,108 V144 M468,108 V144 M692,108 V144" class="grid"/>
+    <text x="20" y="162" class="s">không dòng nào có 2 chủ → không false sharing (vị trí thật phụ thuộc chỗ cấp phát; hình minh họa từ địa chỉ 0)</text>
+  </svg>
+  <p><b>Đo thật, 1 triệu từ, 4 luồng, bật trace:</b> lượt 7 vòng đầu tiên cho bản không đệm chậm hơn 16%, nhưng hai lượt sau chỉ chênh 1–3%, nhỏ hơn độ dao động giữa các vòng. 20 vòng đảo thứ tự: lấy trung vị riêng từng bản thì gần bằng nhau (0,158 s có đệm, 0,155 s không đệm); nhưng so từng cặp trong <b>cùng một vòng</b> thì bản không đệm chậm hơn ở 14/20 vòng, tỷ số trung vị 1,03 (chậm hơn ~3%). Bật trace tự nó tốn ~7% (0,158 s so với 0,147 s khi tắt). <b>Kết luận trung thực:</b> ở bài này false sharing trên trace có ảnh hưởng nhỏ, chưa tách được khỏi nhiễu. Hợp lý vì mỗi từ tốn ~400 ns để băm, còn phần ghi trace chỉ vài lệnh: thời gian hai nhân giành nhau một dòng cache là phần rất nhỏ. <code>alignas(64)</code> vẫn giữ vì đúng nguyên tắc và không tốn gì; chỉ không được kể như một cải thiện tốc độ đã chứng minh. Bật trace tự nó tốn thêm ~7%.</p>
+  <div class="analogy">📒 <b>Hình dung:</b> 4 người ghi sổ, mỗi người một cột, nhưng cả 4 cột in trên cùng một tờ giấy chỉ một người cầm được một lúc. Nếu mỗi người ghi một dòng mỗi giờ thì giành giấy chẳng đáng kể; nếu ghi liên tục thì gần như chỉ đứng chờ giấy. A2 thuộc loại "mỗi giờ một dòng".</div>
+
+  <h3 id="c14">16.8 · In kết quả</h3>
+  <pre class="code"><span class="cap">release/src/a2_dict/main.cpp · dòng 198–205</span><span class="l"><span class="ln">198</span>        std::cout &lt;&lt; std::setprecision(17) &lt;&lt; &quot;status=&quot; &lt;&lt; (found ? &quot;found&quot; : timed_out ? &quot;timeout&quot; : &quot;not_found&quot;)</span><span class="l"><span class="ln">199</span>                  &lt;&lt; &quot;\nchecked=&quot; &lt;&lt; checked &lt;&lt; &quot;\ntimed_out=&quot; &lt;&lt; (timed_out ? 1 : 0)</span><span class="l"><span class="ln">200</span>                  &lt;&lt; &quot;\nscan_complete=&quot; &lt;&lt; ((exhausted &amp;&amp; !timed_out &amp;&amp; !(opt.early &amp;&amp; found)) ? 1 : 0)</span><span class="l"><span class="ln">201</span>                  &lt;&lt; &quot;\nt_init=&quot; &lt;&lt; t_init &lt;&lt; &quot;\nt_io=&quot; &lt;&lt; t_io</span><span class="l"><span class="ln">202</span>                  &lt;&lt; &quot;\nt_compute=&quot; &lt;&lt; t_compute &lt;&lt; &quot;\nt_total=&quot; &lt;&lt; total &lt;&lt; &quot;\nresult_hex=&quot;;</span><span class="l"><span class="ln">203</span>        for (unsigned char c : result) std::cout &lt;&lt; std::hex &lt;&lt; std::setw(2) &lt;&lt; std::setfill(&#x27;0&#x27;) &lt;&lt; static_cast&lt;int&gt;(c);</span><span class="l"><span class="ln">204</span>        std::cout &lt;&lt; &#x27;\n&#x27;;</span><span class="l"><span class="ln">205</span>        return 0;</span></pre>
+  <table class="lines">
+    <tr><th>Khóa</th><th>Nghĩa</th></tr>
+    <tr><td><code>status</code></td><td><code>found</code> / <code>timeout</code> / <code>not_found</code>. Tìm thấy được ưu tiên báo trước hết giờ.</td></tr>
+    <tr><td><code>checked</code></td><td>Số từ đã bắt đầu băm. Tắt dừng sớm thì bằng số dòng, runner kiểm điều này.</td></tr>
+    <tr><td><code>scan_complete</code></td><td>1 nếu dừng vì hết file (không do hết giờ, không do dừng sớm).</td></tr>
+    <tr><td><code>t_init</code>, <code>t_io</code>, <code>t_compute</code>, <code>t_total</code></td><td>Mở file · đọc lô · băm · tổng. Speedup tính trên <code>t_compute</code>; <code>sp(total)</code> trên <code>t_total</code>.</td></tr>
+    <tr><td><code>result_hex</code></td><td>Từ tìm được, in ra dạng hex từng byte: từ có ký tự lạ hoặc UTF-8 vẫn in ra an toàn, runner băm lại bằng Python để kiểm.</td></tr>
+  </table>
+  <p>In <code>key=value</code> thay vì CSV: người đọc được, script tách được, thêm khóa mới không làm vỡ chỗ đọc cũ. <code>AI_USAGE.md</code> ghi P05 đã bác gợi ý đổi đầu ra <code>a2</code> sang CSV.</p>
+
+  <h3 id="c15">16.9 · Giới hạn đã biết của mã (không phải lỗi, nhưng phải nói được)</h3>
+  <ul>
+    <li><b>Chế độ stream không chồng đọc và tính:</b> đọc xong lô mới băm; lúc đọc thì mọi luồng khác ngồi chờ. Cải tiến khả dĩ: một luồng đọc lô sau trong khi các luồng khác băm lô trước (đệm đôi).</li>
+    <li><b>Đọc file là phần tuần tự lớn nhất:</b> 52–55% thời gian bản 1 luồng, nên cả chương trình chỉ nhanh 1,4–1,5×. Đọc 1 triệu dòng (22 MB) mất 0,45 s (~49 MB/s) ngày 17/12 và 0,53 s (~42 MB/s) ngày 19/12; repo nằm trên ổ Windows nhìn qua WSL (<code>/mnt/c</code>), nghi là chậm hơn ổ Linux thật, nhưng <b>chưa đo đối chứng</b>.</li>
+    <li><b>Có hai từ khác nhau cùng mã băm</b> (va chạm), bản omp giữ từ nào vào <code>critical</code> trước, không nhất thiết từ đứng trước trong file. Với SHA-1/MD5 trên wordlist sinh ra, chuyện này không xảy ra.</li>
+    <li><b><code>checked</code> khi bật dừng sớm không cố định</b> giữa các lần chạy (9–43 ở ca đích ở đầu): phụ thuộc luồng nào chạy trước.</li>
+    <li><b><code>--timeout</code> tốn thêm 3 lần đọc đồng hồ mỗi từ</b> (dòng 144 lúc đọc, 164 và 170 lúc băm) khi được đặt; benchmark không đặt nên không ảnh hưởng số đo.</li>
+  </ul>
+
+  <h2 class="sec" id="s17">17 · Đo sao cho trung thực: từ wordlist tới bảng số</h2>
+
+  <h3 id="c16">17.1 · <code>gen_data.py</code> — dữ liệu ai cũng sinh lại được</h3>
+  <pre class="code"><span class="cap">release/scripts/gen_data.py · dòng 22–43</span><span class="l"><span class="ln">22</span>    target_hash = hashlib.new(algo, TARGET_WORD.encode(&quot;ascii&quot;)).hexdigest()</span><span class="l"><span class="ln">23</span>    rng = random.Random(seed)</span><span class="l"><span class="ln">24</span>    words = []</span><span class="l"><span class="ln">25</span>    idx = 0</span><span class="l"><span class="ln">26</span>    needed_bg = size if position == &quot;none&quot; else size - 1</span><span class="l"><span class="ln">27</span>    while len(words) &lt; needed_bg:</span><span class="l"><span class="ln">28</span>        cand = f&quot;SynthPass_{idx:08d}!{rng.randint(10, 99)}&quot;</span><span class="l"><span class="ln">29</span>        idx += 1</span><span class="l"><span class="ln">30</span>        if cand != TARGET_WORD:</span><span class="l"><span class="ln">31</span>            words.append(cand)</span><span class="l"><span class="ln">32</span>    rng.shuffle(words)</span><span class="l"><span class="ln">33</span></span><span class="l"><span class="ln">34</span>    if position == &quot;first&quot;:</span><span class="l"><span class="ln">35</span>        words.insert(0, TARGET_WORD)</span><span class="l"><span class="ln">36</span>    elif position == &quot;mid&quot;:</span><span class="l"><span class="ln">37</span>        words.insert(len(words) // 2, TARGET_WORD)</span><span class="l"><span class="ln">38</span>    elif position == &quot;last&quot;:</span><span class="l"><span class="ln">39</span>        words.append(TARGET_WORD)</span><span class="l"><span class="ln">40</span></span><span class="l"><span class="ln">41</span>    matches = sum(1 for w in words if hashlib.new(algo, w.encode(&quot;ascii&quot;)).hexdigest() == target_hash)</span><span class="l"><span class="ln">42</span>    expected = 0 if position == &quot;none&quot; else 1</span><span class="l"><span class="ln">43</span>    if matches != expected:</span></pre>
+  <ul>
+    <li>Từ nền dạng <code>SynthPass_00012345!67</code>: số thứ tự 8 chữ số bảo đảm không trùng nhau, 2 chữ số cuối ngẫu nhiên theo seed, đúng 21 ký tự.</li>
+    <li><code>random.Random(seed)</code> riêng: cùng seed thì cùng thứ tự xáo, cùng file từng byte. Kiểm 19/12: sinh lại 100k và 1M với seed 42 ra đúng SHA-256 ghi trong cột <code>dataset_id</code> của CSV.</li>
+    <li>Đích "giữa" chèn vào vị trí <code>len(words)//2</code> của danh sách N−1 từ nền: với 100.000 từ là dòng 49.999.</li>
+    <li>Dòng 41–44: đếm lại số từ khớp mã đích, phải đúng 1 (hoặc 0 với <code>none</code>), sai thì không ghi file. Dòng 19–20 ở đầu hàm: file đã có thì từ chối ghi đè.</li>
+    <li>Không dùng mật khẩu thật bị lộ: đề là bài học thuật, dữ liệu tổng hợp vừa đúng đạo đức vừa tái lập được.</li>
+  </ul>
+
+  <h3 id="c17">17.2 · <code>run_bench.py</code> — chạy đo và không tin chương trình được đo</h3>
+  <pre class="code"><span class="cap">release/scripts/run_bench.py · dòng 60–85</span><span class="l"><span class="ln">60</span>def verify_wordlist(path: Path, algo: str, target_hash: str, target_pos: str) -&gt; tuple[int, str]:</span><span class="l"><span class="ln">61</span>    &quot;&quot;&quot;Stream-read wordlist with 1 MiB line limit and independently verify target_pos label.&quot;&quot;&quot;</span><span class="l"><span class="ln">62</span>    digest_id = sha256_file(path)</span><span class="l"><span class="ln">63</span>    n = 0</span><span class="l"><span class="ln">64</span>    matches = []</span><span class="l"><span class="ln">65</span>    target_l = target_hash.lower()</span><span class="l"><span class="ln">66</span>    for idx, raw in enumerate(iter_bounded_lines(path)):</span><span class="l"><span class="ln">67</span>        n += 1</span><span class="l"><span class="ln">68</span>        if target_pos != &quot;unknown&quot; and hashlib.new(algo, raw).hexdigest() == target_l:</span><span class="l"><span class="ln">69</span>            matches.append(idx)</span><span class="l"><span class="ln">70</span>    if target_pos == &quot;unknown&quot;:</span><span class="l"><span class="ln">71</span>        return n, digest_id</span><span class="l"><span class="ln">72</span>    if target_pos == &quot;none&quot;:</span><span class="l"><span class="ln">73</span>        if matches:</span><span class="l"><span class="ln">74</span>            raise ValueError(f&quot;target_pos=none but found {len(matches)} match(es)&quot;)</span><span class="l"><span class="ln">75</span>    else:</span><span class="l"><span class="ln">76</span>        if len(matches) != 1:</span><span class="l"><span class="ln">77</span>            raise ValueError(f&quot;target_pos={target_pos} requires exactly 1 match, got {len(matches)}&quot;)</span><span class="l"><span class="ln">78</span>        idx = matches[0]</span><span class="l"><span class="ln">79</span>        if target_pos == &quot;first&quot; and idx != 0:</span><span class="l"><span class="ln">80</span>            raise ValueError(f&quot;Expected first (0), got {idx}&quot;)</span><span class="l"><span class="ln">81</span>        if target_pos == &quot;last&quot; and idx != n - 1:</span><span class="l"><span class="ln">82</span>            raise ValueError(f&quot;Expected last ({n - 1}), got {idx}&quot;)</span><span class="l"><span class="ln">83</span>        if target_pos == &quot;mid&quot; and not (n // 4 &lt;= idx &lt;= 3 * n // 4):</span><span class="l"><span class="ln">84</span>            raise ValueError(f&quot;Expected mid, got {idx}/{n}&quot;)</span><span class="l"><span class="ln">85</span>    return n, digest_id</span></pre>
+  <p>Runner băm lại toàn bộ wordlist bằng thư viện <code>hashlib</code> của Python (độc lập với C++) để kiểm nhãn <code>--target-pos</code>: "first" phải đúng dòng 0, "last" đúng dòng cuối, "mid" phải nằm trong khoảng ¼–¾ file, "none" không được có; sai nhãn thì từ chối đo. Cột <code>dataset_id</code> là SHA-256 của file, để biết hai CSV có đo trên cùng dữ liệu không.</p>
+  <pre class="code"><span class="cap">release/scripts/run_bench.py · dòng 104–111</span><span class="l"><span class="ln">104</span>    rows = []</span><span class="l"><span class="ln">105</span>    for n in sizes:</span><span class="l"><span class="ln">106</span>        baseline = None</span><span class="l"><span class="ln">107</span>        # Run index outermost: seq and every omp config alternate, so slow drift in machine</span><span class="l"><span class="ln">108</span>        # state (turbo, heat, background load) cannot bias whichever variant ran last.</span><span class="l"><span class="ln">109</span>        for r in range(1, runs + 1):</span><span class="l"><span class="ln">110</span>            for variant, t_list in ((&quot;seq&quot;, [1]), (&quot;omp&quot;, threads_list)):</span><span class="l"><span class="ln">111</span>                for t in t_list:</span></pre>
+  <p><b>Chạy xen kẽ</b> (sửa ở v1.0.1): vòng ngoài cùng là số lượt, nên thứ tự là seq, omp@1, omp@2, omp@4, rồi lượt 2… Bản cũ chạy hết 5 lượt seq rồi mới tới omp. Đợt 17/12 thấy <code>t_init</code> của A1 2M bản omp ngắn hơn bản seq ~10% dù phần đó không hề song song. Đo lại 20 vòng xen kẽ, đảo thứ tự mỗi vòng: không chênh (0,0394 / 0,0400 s). Nghĩa là chênh cũ do trạng thái máy trôi theo thời gian, cấu hình nào chạy sau thì gặp trạng thái khác.</p>
+  <pre class="code"><span class="cap">release/scripts/run_bench.py · dòng 162–173</span><span class="l"><span class="ln">162</span>                if int(kv[&quot;timed_out&quot;]) != 0:</span><span class="l"><span class="ln">163</span>                    raise RuntimeError(&quot;Timeout run excluded from benchmark CSV&quot;)</span><span class="l"><span class="ln">164</span>                if expected_status is None:</span><span class="l"><span class="ln">165</span>                    expected_status = kv[&quot;status&quot;]</span><span class="l"><span class="ln">166</span>                elif kv[&quot;status&quot;] != expected_status:</span><span class="l"><span class="ln">167</span>                    raise RuntimeError(f&quot;Inconsistent status across runs: {expected_status} vs {kv[&#x27;status&#x27;]}&quot;)</span><span class="l"><span class="ln">168</span>                if early_exit == &quot;off&quot; and int(kv[&quot;checked&quot;]) != n_lines:</span><span class="l"><span class="ln">169</span>                    raise RuntimeError(f&quot;Full scan checked={kv[&#x27;checked&#x27;]} != lines={n_lines}&quot;)</span><span class="l"><span class="ln">170</span>                if kv[&quot;status&quot;] == &quot;found&quot;:</span><span class="l"><span class="ln">171</span>                    found_hash = hashlib.new(algo, bytes.fromhex(kv[&quot;result_hex&quot;])).hexdigest()</span><span class="l"><span class="ln">172</span>                    if found_hash != target.lower():</span><span class="l"><span class="ln">173</span>                        raise RuntimeError(&quot;Returned candidate does not hash to target&quot;)</span></pre>
+  <p>Mỗi lượt A2 còn bị kiểm: mọi lượt cùng <code>status</code>; tắt dừng sớm thì <code>checked</code> phải bằng số dòng; tìm thấy thì từ trả về phải băm ra đúng đích. Lượt bị hết giờ bị loại. Mọi lượt chạy với <code>OMP_PROC_BIND=true OMP_PLACES=cores</code> (ghim luồng, không cho hệ điều hành chuyển luồng qua lại giữa các CPU). Kiểm 19/12: trên WSL <code>cores</code> chỉ tạo 2 chỗ <code>{0,1}</code>, <code>{2,3}</code> theo nhãn "2 nhân × 2 luồng" của máy ảo, nhưng đổi sang <code>threads</code> (4 chỗ) không khác đáng kể.</p>
+
+  <h3 id="c18">17.3 · <code>summarize.py</code> — từ CSV ra bảng</h3>
+  <pre class="code"><span class="cap">release/scripts/summarize.py · dòng 55–60</span><span class="l"><span class="ln">55</span>def amdahl_serial_fraction(speedup: float, p: int) -&gt; float | None:</span><span class="l"><span class="ln">56</span>    &quot;&quot;&quot;Invert Amdahl&#x27;s law S = 1/(f + (1-f)/p) for f. None if p &lt;= 1.&quot;&quot;&quot;</span><span class="l"><span class="ln">57</span>    if p &lt;= 1:</span><span class="l"><span class="ln">58</span>        return None</span><span class="l"><span class="ln">59</span>    return (p / speedup - 1.0) / (p - 1.0)</span><span class="l"><span class="ln">60</span></span></pre>
+  <p><b>Median</b> (trung vị) thay vì trung bình: một lượt bị hệ điều hành làm phiền chậm gấp đôi sẽ kéo trung bình lên, còn trung vị gần như không đổi. <b>IQR</b> = khoảng giữa phân vị 25% và 75%: nửa số lượt nằm trong khoảng này, đo độ phân tán mà không bị lượt dị thường chi phối.</p>
+  <p><b>Ước lượng f (Karp–Flatt).</b> Amdahl nói <code>S = 1 / (f + (1−f)/p)</code>. Biết S đo được ở p luồng, giải ngược ra f:</p>
+  <div class="fml">1/S = f + (1−f)/p = f·(1 − 1/p) + 1/p<br>⇒ f = (1/S − 1/p) / (1 − 1/p) = (p/S − 1) / (p − 1)</div>
+  <p>Ví dụ A2 1M, 19/12: S = 3,44 ở p = 4 → f = (4/3,44 − 1)/3 = 0,054. Đây là phần tuần tự <b>hiệu dụng</b>: gom cả phần tuần tự thật lẫn mọi chi phí khiến song song kém lý tưởng (mở luồng, chờ nhau, tranh băng thông). Với A1, f ≈ 0,17–0,42 không có nghĩa là 17–43% code tuần tự; đó là cái giá của việc tranh RAM. Tham số <code>--max-p 4</code> bỏ các điểm 8/16 luồng khi tính f, vì quá số CPU thì công thức không còn đúng nghĩa. Ở ca dừng sớm, f vô nghĩa (ra 93 ở ca đích ở đầu).</p>
+
+  <h3 id="c19">17.4 · Lịch sử lỗi: bản P04 (v0.3.0) → bản P07 (v1.0.0)</h3>
+  <p>AI viết bản P03–P04; P06 viết test cạnh biên làm lộ 4 lỗi thật; P07 vá. Code "trước" trích từ gói P04, "sau" từ release.</p>
+  <table>
+    <tr><th>Lỗi</th><th>Trước (P04)</th><th>Sau (P07)</th><th>Test bắt</th></tr>
+    <tr><td>Byte ≥ 0x80 trong khối 64 byte băm sai</td><td><code>ctx.update(word.data(), …)</code> — con trỏ <code>char</code> có dấu</td><td>ép sang <code>const unsigned char*</code> (dòng 62)</td><td><code>test_utf8_block_boundaries</code></td></tr>
+    <tr><td><code>--timeout nan</code>, <code>inf</code>, <code>1.5s</code> lọt qua</td><td><code>std::stod(value)</code> rồi chỉ kiểm <code>&lt; 0</code></td><td><code>parse_timeout</code>: <code>used</code>, <code>isfinite</code>, <code>&lt; 0</code> (dòng 33–39)</td><td><code>test_standalone_cr_at_eof_and_bad_timeout</code></td></tr>
+    <tr><td>Một dòng dài vô hạn bị đọc trọn vào RAM</td><td><code>std::getline(input, line)</code></td><td><code>read_line</code> bộ đệm cố định 1 MiB (dòng 41–56)</td><td><code>test_reject_line_over_1mib</code></td></tr>
+    <tr><td><code>\r</code> đứng cuối file bị cắt nhầm</td><td>cắt <code>\r</code> mọi lúc</td><td>chỉ cắt khi <code>!input.eof()</code> (dòng 149)</td><td><code>test_standalone_cr_at_eof_and_bad_timeout</code></td></tr>
+  </table>
+  <pre class="code"><span class="cap">packages/wave-3_v0.3.0/P04_an_a2-omp/files/src/a2_dict/main.cpp (bản P04, trước khi vá) · dòng 113–117</span><span class="l hl"><span class="ln">113</span>                if (!std::getline(input, line)) {</span><span class="l"><span class="ln">114</span>                    exhausted = true;</span><span class="l"><span class="ln">115</span>                    break;</span><span class="l"><span class="ln">116</span>                }</span><span class="l hl"><span class="ln">117</span>                if (!line.empty() &amp;&amp; line.back() == &#x27;\r&#x27;) line.pop_back();</span></pre>
+  <p>Bài học: cả 4 lỗi đều không lộ khi chạy benchmark (dữ liệu ASCII, dòng ngắn, không đặt timeout). Chỉ test viết riêng cho ca biên mới bắt được. Sau v1.0.0, đợt rà soát 17–19/12 thêm một lỗi nhỏ (trace đã có bị báo muộn) và một lỗi đo (runner chạy lần lượt), cả hai vá ở P10.</p>
+
+  <h3 id="c20">17.5 · Bảng quyết định: vì sao chọn X, không chọn Y</h3>
+  <table>
+    <tr><th>Chỗ</th><th>Chọn</th><th>Không chọn</th><th>Vì sao</th></tr>
+    <tr><td>A1 kiểu số</td><td><code>double</code></td><td><code>float</code></td><td>Cộng 40 triệu số, <code>float</code> chỉ ~7 chữ số có nghĩa.</td></tr>
+    <tr><td>A1 dữ liệu</td><td>Sinh trong RAM theo seed</td><td>Đọc file</td><td>File ~1,4 GB, đọc sẽ lấn át phần tính.</td></tr>
+    <tr><td>A1 cộng dồn</td><td><code>reduction</code></td><td>atomic, critical, mảng partial</td><td>Đúng và nhanh nhất, code ngắn nhất (15.3).</td></tr>
+    <tr><td>A1 lịch</td><td>static mặc định</td><td>dynamic</td><td>Mọi phần tử tốn như nhau, không cần cân tải, không tốn công phát việc.</td></tr>
+    <tr><td>Số luồng</td><td>Kiểm bằng vùng song song thử</td><td>Tin <code>num_threads</code></td><td>OpenMP được phép cho ít luồng hơn; CSV sẽ ghi sai mà không ai biết.</td></tr>
+    <tr><td>Đồng hồ</td><td><code>omp_get_wtime</code>, <code>steady_clock</code></td><td><code>clock()</code></td><td><code>clock()</code> cộng thời gian mọi luồng.</td></tr>
+    <tr><td>Thời gian</td><td>Tách init/io/compute/total</td><td>Chỉ đo tổng</td><td>Thấy được phần tuần tự, áp Amdahl được.</td></tr>
+    <tr><td>Thư viện băm</td><td><code>hashlib</code> header-only, MIT</td><td>OpenSSL <code>-lcrypto</code></td><td>Chỉ cần g++, không phụ thuộc gói hệ thống; giấy phép ghi rõ.</td></tr>
+    <tr><td>Dừng sớm</td><td><code>atomic&lt;bool&gt;</code> + <code>return</code></td><td><code>omp cancel</code></td><td><code>cancel</code> cần <code>OMP_CANCELLATION=true</code>, thiếu thì im lặng không dừng.</td></tr>
+    <tr><td>Ghi kết quả</td><td><code>critical(a2_result)</code> có tên</td><td>critical không tên</td><td>Không khóa chung với vùng critical khác.</td></tr>
+    <tr><td>Lịch A2</td><td><code>schedule(runtime)</code></td><td>Ghi cứng trong code</td><td>Một binary thử 3 lịch.</td></tr>
+    <tr><td>Chunk runner</td><td>64</td><td>1</td><td>Đủ nhỏ để cân tải, đủ lớn để phí phát việc của dynamic không đáng kể.</td></tr>
+    <tr><td>Chế độ đọc</td><td>memory để đo, stream để tiết kiệm RAM</td><td>Chỉ một chế độ</td><td>Đo sạch cần dữ liệu sẵn trong RAM; file lớn cần đọc theo lô.</td></tr>
+    <tr><td>Đọc dòng</td><td><code>read_line</code> bộ đệm 1 MiB</td><td><code>std::getline</code></td><td>Không để file lạ làm tràn RAM.</td></tr>
+    <tr><td>Byte của từ</td><td><code>unsigned char*</code></td><td><code>char*</code></td><td>Tránh kéo dấu byte ≥ 0x80.</td></tr>
+    <tr><td>Đầu ra a2</td><td><code>key=value</code></td><td>CSV</td><td>Người đọc được, thêm khóa không vỡ script.</td></tr>
+    <tr><td>Dữ liệu A2</td><td>Wordlist tổng hợp theo seed</td><td>Mật khẩu thật bị lộ</td><td>Đạo đức + tái lập.</td></tr>
+    <tr><td>Thống kê</td><td>Median + IQR</td><td>Trung bình</td><td>Không bị lượt dị thường kéo.</td></tr>
+    <tr><td>Thứ tự đo</td><td>Xen kẽ từng lượt</td><td>Hết cấu hình này tới cấu hình khác</td><td>Trạng thái máy trôi (17.2).</td></tr>
+    <tr><td>Speedup chuẩn</td><td>Ca <code>none</code>, tắt dừng sớm</td><td>Ca có đích</td><td>Hai bên làm đúng cùng lượng việc (16.6).</td></tr>
+    <tr><td>Ghim luồng</td><td><code>OMP_PROC_BIND=true</code></td><td>Để hệ điều hành tự xếp</td><td>Luồng không bị chuyển CPU giữa chừng (mục đích; sim chưa đo đối chứng có/không ghim).</td></tr>
+    <tr><td>File đầu ra</td><td>Từ chối ghi đè</td><td>Ghi đè</td><td>Không lặng lẽ mất số đo cũ.</td></tr>
+  </table>
+
+  <h3 id="c21">17.6 · Bản đồ: khái niệm ↔ dòng code ↔ số đo</h3>
+  <table>
+    <tr><th>Khái niệm (mục)</th><th>Nằm ở dòng code</th><th>Thấy ở số đo</th></tr>
+    <tr><td>Song song dữ liệu, PCAM (10)</td><td><code>dot.cpp:12–13</code>; <code>a2 main.cpp:182–183</code></td><td>Mọi bảng speedup</td></tr>
+    <tr><td>Reduction (11)</td><td><code>dot.cpp:12</code>; <code>a2 main.cpp:182</code> (<code>batch_checked</code>)</td><td>Kết quả A1 seq/omp khớp trong ngưỡng</td></tr>
+    <tr><td>Tranh chấp dữ liệu, atomic, critical (11)</td><td><code>a2 main.cpp:123, 163, 172–173</code></td><td>Test <code>seq==omp</code> với 3 lịch</td></tr>
+    <tr><td>Lịch chia việc, cân tải (11)</td><td><code>a2 main.cpp:101–105, 136, 182</code></td><td>16.5: static tụt ở 8 luồng, dynamic giữ</td></tr>
+    <tr><td>Fork–join, chi phí mở luồng (8)</td><td><code>a2 main.cpp:182</code> (mỗi lô một lần)</td><td>Đích ở dòng 0: 0,01×</td></tr>
+    <tr><td>False sharing (12)</td><td><code>a2 main.cpp:131</code></td><td>16.7: chênh 1–3%, chưa tách khỏi nhiễu</td></tr>
+    <tr><td>Memory-bound (9)</td><td>A1 <code>dot.cpp:13</code></td><td>A1 hiệu suất @4 0,44–0,67; ~21–29 GB/s</td></tr>
+    <tr><td>Compute-bound (9)</td><td>A2 <code>main.cpp:168</code></td><td>A2 hiệu suất @4 0,77–0,98</td></tr>
+    <tr><td>Amdahl (7)</td><td><code>t_init</code> A1 (<code>main.cpp:39–43</code>), <code>t_io</code> A2 (<code>main.cpp:143–154</code>)</td><td><code>sp(total)</code> 1,05–1,5×</td></tr>
+    <tr><td>Karp–Flatt (7)</td><td><code>summarize.py:55–60</code></td><td>Cột f</td></tr>
+    <tr><td>Nhân thật vs luồng logic, ghim luồng (13)</td><td><code>run_bench.py</code> đặt <code>OMP_PROC_BIND/PLACES</code></td><td>4 CPU ảo = 4 nhân thật; places không đổi kết quả</td></tr>
+    <tr><td>Quá số CPU (13)</td><td>—</td><td>8/16 luồng chậm hơn 4</td></tr>
+    <tr><td>Số thực không kết hợp</td><td><code>test_a1.cpp:6–8, 23–29</code></td><td>A1 seq/omp lệch chữ số cuối</td></tr>
+  </table>
+
+  <script>
+  (()=>{
+    const N=96, TC=['#60a5fa','#34d399','#fbbf24','#f87171','#a78bfa','#f472b6','#22d3ee','#a3e635'];
+    const $=i=>document.getElementById(i), f=(x,d)=>x.toFixed(d).replace('.',',');
+    const cost=(i,w)=>w==='flat'?1:w==='ramp'?0.25+1.75*i/(N-1):(x=>0.3+1.7*(x-Math.floor(x)))(Math.sin(i*12.9898+1)*43758.5453);
+    function chunks(k,p,c){const o=[];
+      if(k==='static'){const q=Math.floor(N/p),r=N%p;let s=0;for(let t=0;t<p;t++){const n=q+(t<r?1:0);o.push({s,n,t});s+=n}}
+      else if(k==='staticc'){for(let s=0,j=0;s<N;s+=c,j++)o.push({s,n:Math.min(c,N-s),t:j%p})}
+      else if(k==='dynamic'){for(let s=0;s<N;s+=c)o.push({s,n:Math.min(c,N-s),t:-1})}
+      else{for(let s=0;s<N;){const n=Math.min(N-s,Math.max(c,Math.ceil((N-s)/p)));o.push({s,n,t:-1});s+=n}}
+      return o}
+    function sim(k,p,c,w,tg){
+      const ch=chunks(k,p,c), pre=(k==='static'||k==='staticc'), q=Array.from({length:p},()=>[]), cur=Array.from({length:p},()=>[]);
+      if(pre) ch.forEach(x=>{for(let i=x.s;i<x.s+x.n;i++)q[x.t].push(i)});
+      const time=new Array(p).fill(0), done=new Array(p).fill(false), segs=[], own=new Array(N).fill(-1), seen=new Array(N).fill(false);
+      let next=0, found=Infinity, checked=0;
+      for(;;){
+        let t=-1; for(let j=0;j<p;j++) if(!done[j]&&(t<0||time[j]<time[t])) t=j;
+        if(t<0) break;
+        if(tg>=0&&time[t]>=found){done[t]=true;continue}
+        let i;
+        if(pre){ if(!q[t].length){done[t]=true;continue} i=q[t].shift(); }
+        else{ if(!cur[t].length){ if(next>=ch.length){done[t]=true;continue} const x=ch[next++]; for(let m=x.s;m<x.s+x.n;m++)cur[t].push(m);} i=cur[t].shift(); }
+        const a=time[t], b=a+cost(i,w); segs.push({t,i,a,b}); own[i]=t; seen[i]=true; time[t]=b; checked++;
+        if(i===tg) found=Math.min(found,b);
+      }
+      if(pre) ch.forEach(x=>{for(let i=x.s;i<x.s+x.n;i++)own[i]=x.t});
+      let work=0; for(let i=0;i<N;i++) work+=cost(i,w);
+      let seq=0; if(tg>=0){for(let i=0;i<=tg;i++)seq+=cost(i,w)} else seq=work;
+      return {segs,own,seen,span:Math.max(...time),work,seq,checked};
+    }
+    function draw(){
+      const k=$('vzK').value,p=+$('vzP').value,c=+$('vzC').value,w=$('vzW').value,e=$('vzE').value;
+      $('vzC').disabled=(k==='static');
+      const tg=e==='none'?-1:e==='first'?0:e==='mid'?Math.floor((N-1)/2):N-1;
+      const r=sim(k,p,c,w,tg), W=850, x0=40, cw=W/N, rh=p>4?14:22, y0=56, H=y0+p*(rh+4)+12, sc=W/Math.max(r.span,1e-9);
+      const S=$('vzS'); S.setAttribute('viewBox',`0 0 900 ${H}`);
+      let h=`<text x="${x0}" y="12" class="d s">vòng 0 → ${N-1}: màu = luồng được giao vòng đó${tg>=0?' · ô viền trắng = vòng có đích · màu nhạt/xám = chưa xét':''}</text>`;
+      for(let i=0;i<N;i++) h+=`<rect x="${(x0+i*cw).toFixed(1)}" y="17" width="${(cw-1).toFixed(1)}" height="11" fill="${r.own[i]<0?'#4b5563':TC[r.own[i]]}"${r.seen[i]?'':' opacity=".3"'}${i===tg?' stroke="#fff" stroke-width="1.5"':''}/>`;
+      h+=`<text x="${x0}" y="${y0-7}" class="d s">thời gian → (mỗi khối = 1 vòng; dài = chi phí vòng đó)</text>`;
+      for(let t=0;t<p;t++){const y=y0+t*(rh+4); h+=`<rect x="${x0}" y="${y}" width="${W}" height="${rh}" class="bx"/><text x="8" y="${y+rh*0.72}" class="s">T${t}</text>`;}
+      for(const g of r.segs){const y=y0+g.t*(rh+4); h+=`<rect x="${(x0+g.a*sc).toFixed(1)}" y="${y+1}" width="${Math.max(1,(g.b-g.a)*sc-0.8).toFixed(1)}" height="${rh-2}" fill="${TC[g.t]}"${g.i===tg?' stroke="#fff" stroke-width="2"':''}/>`;}
+      S.innerHTML=h;
+      const sp=r.seq/r.span;
+      $('vzT').innerHTML=`Xong sau <b>${f(r.span,1)}</b> đơn vị · 1 luồng cần <b>${f(r.seq,1)}</b> → tỷ số <b>${f(sp,2)}</b>${tg<0?` (tối đa ${p})`:''} · đã xét <b>${r.checked}</b>/${N} vòng`+
+        (tg<0?` · hiệu suất <b>${f(r.work/p/r.span,2)}</b>`:` (1 luồng xét ${tg+1}) · có đích nên tỷ số này <b>không</b> phải speedup`);
+    }
+    const P={a1:['static',4,4,'flat','none'],a2:['staticc',4,4,'flat','none'],midblk:['static',4,4,'flat','mid'],midrr:['staticc',4,4,'flat','mid'],skew:['static',4,4,'ramp','none'],skewdyn:['dynamic',4,4,'ramp','none']};
+    document.querySelectorAll('#viz [data-p]').forEach(b=>b.onclick=()=>{const v=P[b.dataset.p];['vzK','vzP','vzC','vzW','vzE'].forEach((id,j)=>$(id).value=String(v[j]));draw();});
+    ['vzK','vzP','vzC','vzW','vzE'].forEach(id=>$(id).onchange=draw);
+    draw();
+  })();
+  </script>
+
+  <!-- ============ PHẦN F ============ -->
+  <h2 class="part">Phần F — Bài tập đề thi (tự làm rồi mở lời giải)</h2>
+
+  <h2 class="sec" id="e1">Bài 1 · Amdahl (đề 2024.1 & 2025.2)</h2>
+  <div class="box">Ứng dụng tuần tự T₁=100 s: 20% là I/O tuần tự (không song song hóa), 80% song song hóa hoàn toàn.
+    <br>(a) Tính S và E với 4 và 16 lõi. (b) Trần khi p→∞? (c) Nếu I/O nhanh gấp đôi, S với 16 lõi?</div>
+  <details><summary>Lời giải chi tiết</summary><div class="ans">
+    <b>(a)</b> s=0,2; 1−s=0,8.<br>
+    p=4: S₄ = 1/(0,2 + 0,8/4) = 1/0,4 = <b>2,5</b>; E₄ = 2,5/4 = <b>0,625</b>.<br>
+    p=16: S₁₆ = 1/(0,2 + 0,8/16) = 1/0,25 = <b>4,0</b>; E₁₆ = 4/16 = <b>0,25</b>.<br>
+    <b>(b)</b> S∞ = 1/s = 1/0,2 = <b>5,0</b>.<br>
+    <b>(c)</b> I/O 20 s → 10 s; song song vẫn 80 s. T₁'=90 s. Chạy 16 lõi: T₁₆'=10 + 80/16 = 15 s. So với T₁=100 s: S = 100/15 ≈ <b>6,67</b>. (Giảm phần tuần tự nâng trần là bài học chính.)
+  </div></details>
+
+  <h2 class="sec" id="e2">Bài 2 · Ba lỗi OpenMP kinh điển</h2>
+  <details><summary>Lỗi 1 — phụ thuộc dữ liệu, thiếu barrier (đề 2024.1)</summary><div class="ans">
+    <pre class="bad">#pragma omp parallel for
+for (i=0;i&lt;N-1;i++){ y[i]=compute(x[i]); z[i]=y[i]+y[i+1]; } // RACE</pre>
+    <b>Lỗi:</b> z[i] cần y[i+1] do luồng khác tính ở bước i+1; luồng chạy lệch tốc độ → đọc y[i+1] trước khi ghi xong.<br>
+    <b>Sửa:</b> tách 2 vòng, barrier ngầm cuối vòng <code>for</code> đầu đảm bảo y[] xong trước khi tính z[].
+    <pre class="good">#pragma omp parallel
+{
+  #pragma omp for
+  for(i=0;i&lt;N;i++) y[i]=compute(x[i]);   // barrier ngầm ở đây
+  #pragma omp for
+  for(i=0;i&lt;N-1;i++) z[i]=y[i]+y[i+1];
+}</pre>
+  </div></details>
+  <details><summary>Lỗi 2 — race trên biến tổng (đề 2025.1)</summary><div class="ans">
+    <pre class="bad">double total=0;
+#pragma omp parallel for
+for(i=0;i&lt;N;i++) total += a[i]*b[i];   // LOST UPDATE</pre>
+    <b>Lỗi:</b> <code>total</code> là shared; nhiều luồng đọc-sửa-ghi đồng thời → mất cập nhật.<br>
+    <b>Sửa:</b> <code>reduction(+:total)</code> — đây đúng là bài A1 của sim.
+    <pre class="good">#pragma omp parallel for reduction(+:total)
+for(i=0;i&lt;N;i++) total += a[i]*b[i];</pre>
+  </div></details>
+  <details><summary>Lỗi 3 — lạm dụng nowait (đề 2025.2)</summary><div class="ans">
+    <pre class="bad">#pragma omp for nowait
+for(i=0;i&lt;N;i++) a[i]=heavy_calc(i);
+printf("xong a[]\n");
+#pragma omp for
+for(i=0;i&lt;N;i++) b[i]=a[i]*2;</pre>
+    <b>Lỗi:</b> <code>nowait</code> bỏ barrier cuối vòng; luồng xong sớm nhảy xuống tính b[i] khi a[i] chưa tính xong → đọc dữ liệu rác.<br>
+    <b>Sửa:</b> bỏ <code>nowait</code> để khôi phục barrier.
+  </div></details>
+
+  <h2 class="sec" id="e3">Bài 3 · PCAM cho y = A·x (nhân ma trận–vector)</h2>
+  <details><summary>Lời giải 4 bước</summary><div class="ans">
+    <b>P:</b> chia theo hàng; tác vụ T_i tính y[i]=Σⱼ A[i][j]·x[j] → N tác vụ độc lập.<br>
+    <b>C:</b> mỗi T_i cần cả vector x và hàng i của A → broadcast x tới mọi BXL.<br>
+    <b>A:</b> nếu p&lt;N, gom K=N/p hàng kề nhau cho mỗi BXL (tăng granularity, tận dụng cache).<br>
+    <b>M:</b> ánh xạ khối k vào BXL k; mỗi hàng cùng khối lượng tính → cân bằng tải tĩnh hoàn hảo.
+  </div></details>
+
+  <!-- ============ CÂU HỎI THẬT ============ -->
+  <h2 class="sec" id="real">★ Câu hỏi THẬT thầy Nam (TTSS) sẽ hỏi</h2>
+  <div class="banner">📌 Trích nguyên khối ghi chú <b>"thầy nam ttss hỏi"</b> của bạn (ghi chú cá nhân ngày 16/12). Đây là câu hỏi <b>thực hành, cụ thể</b> — quan trọng hơn câu lý thuyết. Đáp án bám A1/A2 và số đo sim.</div>
+
+  <div class="box"><b>Sợi chỉ xuyên suốt 12 câu.</b> Gần như mọi câu thầy hỏi đều là một câu: <i>"Dữ liệu đi đường nào, đoạn nào chia được cho nhiều luồng, đoạn nào phải xếp hàng, và cái gì chặn tốc độ?"</i> Đi theo đường dữ liệu thì câu nào cũng có chỗ đứng:
+    <table>
+      <tr><th>Chặng</th><th>Sinh / đọc dữ liệu</th><th>Nạp vào RAM</th><th>Chia cho luồng</th><th>Mỗi luồng tính (cache, nhân)</th><th>Gộp kết quả</th><th>Đo, báo cáo</th></tr>
+      <tr><td>Câu liên quan</td><td>R2, R7</td><td>R7, R12</td><td>R1, R3, R4</td><td>R5, R8, R9, R12</td><td>R5, R6</td><td>R2, R10, R11</td></tr>
+      <tr><td>Chạy kiểu gì</td><td><b>tuần tự</b></td><td><b>tuần tự</b></td><td>tính sẵn chỉ số</td><td><b>song song</b></td><td>rất ngắn</td><td>tuần tự</td></tr>
+    </table>
+    Nhóm câu đi đôi: <b>R1 ↔ R9</b> (việc nằm đâu) · <b>R3 ↔ R4</b> (chia thế nào) · <b>R7 ↔ R12</b> (bộ nhớ) · <b>R8 ↔ R10</b> (luồng, tiến trình, ngôn ngữ) · <b>R5 ↔ R6</b> (viết đúng, kết quả đúng).
+  </div>
+  <div class="box warnbox"><b>Nhớ trước khi vào phòng: luôn có HAI con số speedup.</b> Speedup phần tính (<code>t_compute</code>) cho biết song song hóa có hiệu quả không; speedup cả chương trình (<code>t_total</code>) cho biết người dùng chờ ít đi bao nhiêu. Số đo thật của sim, 4 luồng:
+    <table>
+      <tr><th>Cấu hình</th><th class="n">Phần tuần tự chiếm</th><th class="n">Speedup phần tính</th><th class="n">Speedup cả chương trình</th><th class="n">Trần Amdahl (1/s)</th></tr>
+      <tr><td>A1, 40 triệu phần tử</td><td class="n">sinh dữ liệu 93%</td><td class="n">1,76</td><td class="n"><b>1,05</b></td><td class="n">≈ 1,08</td></tr>
+      <tr><td>A2, 100 nghìn từ, sha1</td><td class="n">đọc file 53%</td><td class="n">3,34</td><td class="n"><b>1,38</b></td><td class="n">≈ 1,9</td></tr>
+      <tr><td>A2, 1 triệu từ, sha1</td><td class="n">đọc file 55%</td><td class="n">3,09</td><td class="n"><b>1,38</b></td><td class="n">≈ 1,8</td></tr>
+    </table>
+    Dự án thật cũng đo đúng hiện tượng này (A1 sinh dữ liệu 93,3%, trần 1,05×; A2 đọc file 51%, đo được 1,392×). Bị hỏi "chương trình nhanh lên mấy lần" thì đưa cột <b>cả chương trình</b>, rồi giải thích bằng Amdahl.
+  </div>
+
+  <details open><summary>R1. Bài toán được phân chia công việc như thế nào?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> Chia theo dữ liệu (domain decomposition). A1 chia dải chỉ số của hai vector thành p đoạn liền nhau, mỗi luồng tính tổng tích của đoạn mình, cuối cùng cộng các tổng lại. A2 chia danh sách từ thành p phần, mỗi luồng băm phần mình và so với mã đích. Các phần làm cùng một việc trên dữ liệu khác nhau, không cần chờ nhau.</div>
+    <span class="k">🎯 Thầy đang dò</span>Bạn có thấy các phần <b>độc lập</b> (bước lặp này không cần kết quả bước lặp khác) không, và biết chính xác chỗ nào các luồng phải "gặp nhau".
+    <span class="k">💡 Hiểu sâu</span>
+    • <b>A1</b>: mỗi luồng giữ một biến tổng riêng, khởi tạo 0, tự cộng phần của mình. Điểm gặp nhau duy nhất là cuối vùng song song, khi OpenMP cộng p tổng riêng thành một (<code>reduction</code>). Đây là mẫu "cây nhị phân/gom tụ" của giáo trình, chỉ khác là mỗi lá đã gom sẵn N/p phần tử trước (đúng ý tưởng định lý Brent: ít bộ xử lý, mỗi cái làm tuần tự một đoạn rồi mới gom).<br>
+    • <b>A2</b>: mỗi từ băm hoàn toàn độc lập, gọi là <i>song song dễ dàng</i> (embarrassingly parallel). Chỉ có hai thứ dùng chung: cờ <code>found</code> để dừng sớm và biến <code>result</code> giữ từ tìm được.<br>
+    • <b>Theo PCAM</b>: P = mỗi phần tử/mỗi từ là một tác vụ. C = gần như không giao tiếp, chỉ có gộp tổng (A1) hoặc bật cờ (A2). A = gom hàng triệu tác vụ nhỏ thành p khối lớn, mỗi luồng một khối, để chi phí điều phối không lớn hơn việc. M = <code>schedule</code> của OpenMP gán khối cho luồng.<br>
+    • <b>Hình dung</b>: chấm 1.000 bài thi với 4 giám khảo: mỗi người 250 bài, chấm xong cộng điểm. Không ai phải chờ ai cho tới lúc cộng.
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"Nếu bước i cần kết quả bước i−1 thì sao?"</i> → Đó là phụ thuộc giữa các vòng lặp (loop-carried dependency), không chia thẳng được. Phải đổi thuật toán (ví dụ tổng tiền tố dùng mẫu nhân đôi) hoặc tách thành hai vòng có barrier ở giữa (đúng Lỗi 1, đề 2024.1).
+    <span class="k trap">⚠️ Bẫy</span>Chỉ nói "chia đôi mảng" mà quên bước gộp; hoặc ngầm hiểu là cả chương trình được chia. Thực tế phần sinh dữ liệu (A1) và đọc file (A2) <b>không</b> chia (xem R9).
+  </div></details>
+
+  <details><summary>R2. "Mô phỏng" ở đây nghĩa là gì, làm như thế nào?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> Có hai nghĩa, nên trả lời cả hai. (a) <b>Mô phỏng dữ liệu</b>: tự sinh dữ liệu giả có kiểm soát bằng seed cố định. (b) <b>Thực nghiệm song song</b>: chạy chương trình thật với số luồng, kích thước, cách chia khác nhau, mỗi cấu hình ≥5 lần, đo riêng thời gian từng pha. Không giả lập phần cứng: luồng thật chạy trên CPU thật.</div>
+    <span class="k">🎯 Thầy đang dò</span>Dữ liệu ở đâu ra, có tái lập được không, và số đo có đáng tin không.
+    <span class="k">💡 Hiểu sâu</span>
+    • <b>Dữ liệu A1</b>: hai vector <code>double</code> ngẫu nhiên đều trong [−1, 1], sinh bằng <code>std::mt19937(seed)</code> ngay trong RAM. Cùng seed → cùng dữ liệu, nên bản tuần tự và bản song song tính trên đúng một đầu vào.<br>
+    • <b>Dữ liệu A2</b>: <code>gen_data.py</code> sinh từ kiểu mật khẩu giả <code>SynthPass_00000123!57</code>. Số thứ tự 8 chữ số nên không có hai từ trùng. Danh sách được xáo trộn theo seed, rồi chèn đúng một từ đích <code>MayTim!73_BienXanh#2049</code> ở đầu / giữa / cuối, hoặc không chèn (ca <code>none</code>). Cuối cùng script tự băm lại toàn bộ, đếm số từ khớp đích; khác 1 (hoặc khác 0 với <code>none</code>) là báo lỗi, không ghi file.<br>
+    • <b>Thực nghiệm</b>: <code>run_bench.py</code> gọi chương trình nhiều lần, ghi CSV thô 23 cột (<code>t_init, t_io, t_compute, t_total, items_checked</code>…), kèm manifest SHA-256 để biết chính xác đã đo trên file dữ liệu nào.<br>
+    • <b>Giữ điều kiện đo ổn định</b>: ghim luồng (<code>OMP_PROC_BIND=true</code>, <code>OMP_PLACES=cores</code>); tắt việc OpenMP tự giảm số luồng (<code>omp_set_dynamic(0)</code>), rồi kiểm OpenMP thật sự cấp đúng số luồng yêu cầu, sai là dừng chương trình.<br>
+    • <b>Thống kê</b>: báo median (ít bị một lượt nhiễu kéo lệch), min–max, IQR (độ phân tán), rồi mới tính speedup và efficiency.
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"Sao không dùng wordlist mật khẩu thật?"</i> → Đề chủ đề 10 là học thuật. Dữ liệu tự sinh cho phép đặt từ đích đúng vị trí cần đo (đầu/giữa/cuối/không có), tái lập được bằng seed, và không đụng dữ liệu mật khẩu thật bị lộ.
+    <span class="k trap">⚠️ Bẫy</span>Nói "mô phỏng bằng phần mềm X" (không có phần mềm mô phỏng nào). Hoặc không giải thích được seed và cách kiểm dữ liệu sinh ra là đúng.
+  </div></details>
+
+  <details><summary>R3. Chia việc cho 4/8/16 luồng ra sao? Có nhiều cách chia không? static hay dynamic?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> Số luồng đặt bằng <code>num_threads(p)</code> (runner truyền <code>--threads 1,2,4</code>; mệnh đề này thắng biến môi trường <code>OMP_NUM_THREADS</code>, nên đặt biến đó không đổi được gì ở bài này). Cách chia do <code>schedule</code> quyết định: static, dynamic, guided. A1 không ghi <code>schedule</code> nên dùng mặc định (GCC: static, khối liền nhau); A2 đã đo với <b>static, chunk 64</b> (runner mặc định <code>--chunk 64</code>). Cả hai dùng static vì mỗi vòng lặp nặng như nhau. Sim mới đo 1/2/4 luồng; 8 và 16 luồng chưa đo vì máy đo chỉ có 4 CPU logic.</div>
+    <span class="k">🎯 Thầy đang dò</span>Bạn hiểu cân bằng tải, và biết số luồng tốt nhất phụ thuộc phần cứng chứ không phải "càng nhiều càng nhanh".
+    <span class="k">💡 Hiểu sâu</span>
+    • <b>static không ghi chunk</b> (kiểu của A1): N vòng chia thành p khối liền nhau, mỗi khối ~N/p. Ví dụ 40 triệu phần tử, 4 luồng: luồng 0 nhận [0, 10 triệu), luồng 1 nhận [10 triệu, 20 triệu)… Mỗi luồng tự tính ra khối của mình bằng công thức, không cần hỏi ai.<br>
+    • <b>static, chunk = c</b> (kiểu A2 đã đo, c = 64): khối 64 vòng được phát vòng tròn. Với 4 luồng: luồng 0 nhận từ 0–63, 256–319, 512–575…; luồng 1 nhận 64–127, 320–383… Vẫn tính sẵn bằng công thức, không cần hàng đợi.<br>
+    • <b>Vì sao static thắng ở bài này</b>: mỗi phần tử A1 là một phép nhân và một phép cộng; mỗi từ A2 dài gần như nhau (21–23 ký tự) nên băm tốn ngang nhau. Không luồng nào xong sớm hơn hẳn, nên dynamic chỉ thêm chi phí lấy việc từ hàng đợi chung.<br>
+    • <b>8 và 16 luồng trên máy 4 CPU logic</b>: vì <code>omp_set_dynamic(0)</code>, OpenMP vẫn tạo đủ 16 luồng, nhưng hệ điều hành phải xoay vòng 16 luồng trên 4 CPU (chuyển ngữ cảnh), các luồng tranh cache của nhau. Dự đoán: không nhanh hơn 4 luồng, có thể chậm hơn. <i>(Suy luận, sim chưa đo.)</i> Trên máy 8–16 nhân thật: A2 tính toán nặng sẽ còn tăng; A1 vẫn dừng sớm vì băng thông RAM (R12).
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"Vậy chọn bao nhiêu luồng?"</i> → Bài nặng tính toán: khoảng bằng số nhân vật lý, thêm siêu phân luồng có thể lợi thêm một ít. Bài nặng bộ nhớ: dừng ở chỗ băng thông bão hòa (A1 từ 2 lên 4 luồng chỉ thêm 1,59 → 1,94× ở cỡ 2 triệu). Phải đo, không đoán.
+    <span class="k trap">⚠️ Bẫy</span>Nói "16 luồng nhanh gấp 16". Hoặc khẳng định "static nhanh hơn dynamic" như số đo: sim <b>chưa đo</b> dynamic/guided, nên nói "theo lập luận tải đều thì static tối ưu; em chưa đo đối chứng".
+  </div></details>
+
+  <details><summary>R4. Các cách chia khác nhau ở điểm gì?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> Khác ở <b>lúc nào</b> và <b>bằng cách nào</b> việc được giao: static giao hết ngay từ đầu, dynamic giao dần theo ai rảnh, guided giao dần với khối nhỏ dần. Đánh đổi chung: chi phí điều phối ↔ độ cân bằng tải.</div>
+    <span class="k">🎯 Thầy đang dò</span>Bạn hiểu cơ chế bên trong từng kiểu, không chỉ thuộc tên.
+    <span class="k">💡 Hiểu sâu</span>
+    <table>
+      <tr><th>Kiểu</th><th>Hình dung</th><th>Cơ chế</th><th>Chi phí</th><th>Rủi ro</th></tr>
+      <tr><td><b>static</b></td><td>chia bánh xong mới ăn</td><td>mỗi luồng tự tính khối của mình bằng công thức chỉ số</td><td>gần 0</td><td>ai ôm phần nặng thì người khác ngồi chờ ở barrier cuối vòng (T_idle)</td></tr>
+      <tr><td><b>dynamic, c</b></td><td>đĩa bánh giữa bàn, ai ăn xong lấy thêm c miếng</td><td>mỗi lần lấy là một thao tác nguyên tử trên bộ đếm chung</td><td>mỗi lần lấy một ít; các luồng tranh bộ đếm</td><td>c nhỏ: lấy quá nhiều lần; c lớn: cuối vòng dễ lệch</td></tr>
+      <tr><td><b>guided, c</b></td><td>đầu bữa lấy miếng to, cuối bữa lấy miếng nhỏ</td><td>khối ≈ phần còn lại / số luồng, nhỏ dần nhưng không dưới c</td><td>ít lần lấy hơn dynamic</td><td>vẫn có chi phí hàng đợi</td></tr>
+      <tr><td><b>runtime</b></td><td>chọn món lúc ngồi vào bàn</td><td>kiểu chia được chọn khi chạy</td><td>—</td><td>—</td></tr>
+    </table>
+    • <b>Trong code A2</b>: tham số <code>--sched static|dynamic|guided --chunk c</code> được đổi thành <code>omp_set_schedule(policy, c)</code>, và vòng lặp viết <code>schedule(runtime)</code>, nên đổi kiểu chia không cần biên dịch lại. (Ngoài ra <code>schedule(runtime)</code> còn đọc được biến môi trường <code>OMP_SCHEDULE</code>.)<br>
+    • <b>Trong code A1</b>: không ghi <code>schedule</code>, nên dùng kiểu mặc định của trình biên dịch (GCC dùng static).<br>
+    • <b>Ví dụ dynamic thắng</b>: đếm số nguyên tố trong [1..N]. Số càng lớn kiểm càng lâu, nên với static luồng cuối ôm phần nặng nhất, ba luồng kia xong sớm rồi chờ.
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"chunk ảnh hưởng gì tới cache?"</i> → Khối liền nhau lớn giúp mỗi luồng đọc dữ liệu liên tiếp, bộ tiền nạp phần cứng đoán trước được (tốt). A2 dùng chunk 64: trong mỗi khối vẫn đọc liên tiếp 64 từ, và vòng lặp A2 chỉ <b>đọc</b> mảng từ, không ghi mảng chung, nên chia xen kẽ không gây false sharing. Static với chunk = 1 làm các luồng xen kẽ phần tử kề nhau; nếu vòng lặp <b>ghi</b> vào mảng kết quả thì nhiều luồng ghi chung một cache line, gây false sharing (R12).
+    <span class="k trap">⚠️ Bẫy</span>Nói guided là "chia ngẫu nhiên", hoặc "dynamic luôn tốt hơn vì linh hoạt". Với tải đều, dynamic chỉ tốn thêm.
+  </div></details>
+
+  <details><summary>R5. Giả mã phần song song như thế nào?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> A1 là một vòng <code>parallel for</code> có <code>reduction</code>. A2 là vòng đọc theo lô chạy tuần tự, bên trong mỗi lô có một vòng <code>parallel for</code>, dùng cờ nguyên tử để dừng sớm và <code>critical</code> để ghi kết quả. Viết theo đúng cấu trúc mã thật:</div>
+    <b>A1, tích vô hướng</b> (<code>src/a1_dotproduct/dot.cpp</code>):
+    <pre class="good">sum = 0
+#pragma omp parallel for reduction(+:sum) num_threads(p)   // không ghi schedule → mặc định (GCC: static)
+for i = 0 .. N-1:
+    sum += a[i] * b[i]
+// cuối vùng song song: OpenMP cộng các bản sum riêng của từng luồng vào sum chung</pre>
+    <b>A2, dò từ điển</b> (<code>src/a2_dict/main.cpp</code>):
+    <pre class="good">found = atomic(false);  checked = 0
+while (chưa hết file) and not (early_exit and found):     // vòng NGOÀI, tuần tự
+    words = đọc một lô                                    // 1 luồng; memory: cả file; stream: ≤50.000 từ hoặc ≤16 MiB
+    batch_checked = 0
+    #pragma omp parallel for schedule(runtime) reduction(+:batch_checked)
+    for i = 0 .. len(words)-1:
+        if early_exit and found: return                   // trong omp for KHÔNG được break
+        batch_checked += 1
+        if hash(words[i]) == target:                      // so 20 byte (sha1) hoặc 16 byte (md5)
+            #pragma omp critical(a2_result)
+            if not found: result = words[i]; found = true // chỉ giữ lần khớp đầu tiên
+    checked += batch_checked</pre>
+    <span class="k">🎯 Thầy đang dò</span>Giả mã chính là bài kiểm <b>biến nào chung, biến nào riêng, chỗ nào phải đồng bộ</b>.
+    <span class="k">💡 Hiểu sâu</span>
+    • <b>Phân loại biến</b>: <code>i</code> riêng (biến vòng lặp tự động private). <code>a, b, words, target</code> chung nhưng chỉ đọc, nên an toàn. <code>sum</code>, <code>batch_checked</code> là reduction. <code>found</code> chung, đọc/ghi nguyên tử. <code>result</code> chung, chỉ ghi bên trong critical.<br>
+    • <b>Vì sao không <code>break</code></b>: số vòng đã được chia sẵn cho các luồng từ trước, nên OpenMP cấm nhảy ra khỏi <code>omp for</code> (giáo trình mục 5.2). Mỗi vòng phải tự nhìn cờ <code>found</code> rồi bỏ qua phần việc. Bản tuần tự thì <code>break</code> được ngay.<br>
+    • <b>Hệ quả đo đạc</b>: khi bật dừng sớm, bản tuần tự dừng đúng tại từ đích, còn bản song song có các luồng khác vẫn đang băm phần mình cho đến lúc thấy cờ. Vì vậy <code>items_checked</code> của hai bản khác nhau, và khác cả giữa các lần chạy. Speedup thuần phải đo ở ca <code>none</code> với dừng sớm tắt, khi cả hai bản quét hết.<br>
+    • <b>Vì sao không dùng <code>#pragma omp cancel</code></b>: lệnh này chỉ có hiệu lực khi đặt <code>OMP_CANCELLATION=true</code>. Quên đặt thì nó bị bỏ qua mà không báo lỗi, kết quả phụ thuộc môi trường. Cờ nguyên tử thì luôn chạy.<br>
+    • <b>Vì sao đếm bằng reduction, không phải <code>atomic ++</code></b>: nếu mỗi vòng đều tăng nguyên tử một ô nhớ chung, các luồng sẽ tranh nhau ô đó và cache line của nó bị chuyền qua lại giữa các nhân. Reduction đếm riêng rồi cộng một lần ở cuối.<br>
+    • <b>Đọc cờ kiểu "relaxed" có an toàn không</b>: có, vì <code>found</code> chỉ là cờ báo dừng. Dữ liệu thật (<code>result</code>) được ghi trong critical và chỉ được đọc sau khi vùng song song kết thúc; lúc đó có barrier và bộ nhớ đã đồng bộ.
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"Bỏ <code>reduction</code> ở A1 thì sao?"</i> → Nhiều luồng cùng đọc–sửa–ghi <code>sum</code>, mất cập nhật (race condition), kết quả sai và khác nhau mỗi lần chạy. Đúng Lỗi 2, đề 2025.1.
+    <span class="k trap">⚠️ Bẫy</span>Viết <code>parallel for</code> mà quên <code>reduction</code>; viết <code>break</code> trong vòng omp; hoặc vẽ A2 như một vòng duy nhất mà không thấy vòng đọc lô tuần tự bên ngoài.
+  </div></details>
+
+  <details><summary>R6. Băm có bị trùng giá trị (collision) không? Nếu có xử lý thế nào?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> "Trùng" có hai nghĩa. (1) <b>Va chạm băm</b>: hai từ khác nhau cho cùng mã băm. Về lý thuyết có thể, nhưng với dữ liệu cỡ này xác suất coi như 0, và nếu xảy ra thì bộ sinh dữ liệu đã tự phát hiện. (2) <b>Từ trùng trong danh sách</b>: dữ liệu sinh ra không có từ trùng, và có đúng một từ đích.</div>
+    <span class="k">🎯 Thầy đang dò</span>Bạn hiểu băm là gì, và chương trình vẫn đúng khi nhiều luồng cùng tìm thấy kết quả.
+    <span class="k">💡 Hiểu sâu</span>
+    • <b>Băm là gì</b>: hàm biến một chuỗi bất kỳ thành một "dấu vân tay" độ dài cố định (MD5: 128 bit, SHA-1: 160 bit). Cùng đầu vào luôn cho cùng đầu ra; khác đầu vào thì gần như chắc chắn khác đầu ra. Không đảo ngược được, nên muốn tìm từ gốc phải thử từng từ: đó là lý do A2 tốn tính toán.<br>
+    • <b>Xác suất trùng tình cờ</b> (nghịch lý ngày sinh): k từ, không gian 2<sup>b</sup> → xác suất có ít nhất một cặp trùng ≈ k² / 2<sup>b+1</sup>. Với k = 10⁶, b = 128: ≈ 10¹² / 6,8·10³⁸ ≈ 1,5·10⁻²⁷. Xác suất một từ nào đó trùng đúng mã đích còn nhỏ hơn: ≈ k / 2<sup>b</sup> ≈ 3·10⁻³³.<br>
+    • <b>Nhưng MD5 và SHA-1 đã bị phá</b> về mặt chống va chạm: người ta <i>cố ý</i> tạo được hai dữ liệu khác nhau cùng mã băm (MD5 năm 2004; SHA-1 "SHAttered" năm 2017). Đó là tấn công tốn rất nhiều tính toán, không xảy ra tình cờ trong một wordlist. Bài dùng MD5/SHA-1 vì đề học thuật; hệ thống thật dùng SHA-256 trở lên, và mật khẩu phải băm chậm có muối (bcrypt, scrypt, Argon2) để chính kiểu dò như A2 trở nên quá tốn kém.<br>
+    • <b>Cơ chế trong code</b>: (a) <code>gen_data.py</code> băm lại toàn bộ danh sách và đếm số từ khớp đích; khác 1 (hoặc khác 0 với <code>none</code>) thì báo lỗi, nên một va chạm tình cờ với đích sẽ bị chặn ngay khi sinh dữ liệu. (b) Khi nhiều luồng cùng thấy khớp, <code>critical</code> chỉ cho một luồng vào mỗi lúc, và chỉ ghi khi <code>found</code> còn false, nên giữ lần khớp đầu tiên, không ai ghi đè ai.<br>
+    • <b>Muốn chắc tuyệt đối khi có thể có va chạm</b>: lưu tất cả từ khớp thay vì chỉ từ đầu tiên, rồi kiểm lại từng từ.
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"Nếu danh sách có 2 từ cùng khớp thì trả về từ nào?"</i> → Bản tuần tự: từ đứng trước. Bản song song: từ của luồng vào critical trước, không xác định trước được. Cả hai đáp án đều đúng mã băm, nhưng vị trí báo cáo có thể khác giữa các lần chạy.
+    <span class="k trap">⚠️ Bẫy</span>Nhầm va chạm băm với "bảng băm (hash table) bị đụng ô"; bài này không dùng bảng băm. Hoặc nói "SHA-1 không bao giờ trùng".
+  </div></details>
+
+  <details><summary>R7. Nạp dữ liệu lên RAM thế nào — full rồi lấy theo index/partition, hay đọc tuần tự?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> Là <b>cả hai</b>: đọc file luôn tuần tự (một luồng đọc từng dòng), đọc vào RAM theo <b>lô</b>, rồi chia lô đó cho các luồng <b>theo chỉ số</b>. Chế độ <code>memory</code>: một lô duy nhất là cả file. Chế độ <code>stream</code>: nhiều lô, mỗi lô ≤50.000 từ hoặc ≤16 MiB. A1 không đọc file mà sinh dữ liệu thẳng trong RAM.</div>
+    <span class="k">🎯 Thầy đang dò</span>Đường đi của dữ liệu: ai đọc, đọc lúc nào, tốn bao lâu, và phần đó có song song được không.
+    <span class="k">💡 Hiểu sâu</span>
+    • <b>Đọc</b>: một luồng đọc tuần tự từng dòng vào <code>vector&lt;string&gt; words</code>. Mỗi dòng tối đa 1 MiB, quá thì báo lỗi (chặn file hỏng làm tràn bộ nhớ). Trong lúc đọc, các luồng khác chưa làm gì.<br>
+    • <b>Chia</b>: khi lô đã nằm trong RAM, vòng <code>omp for</code> chia theo chỉ số i; mỗi luồng truy cập thẳng <code>words[i]</code>. Đây chính là "nạp full rồi lấy theo index/partition".<br>
+    • <b>memory vs stream</b>: memory giữ cả file trong RAM (mỗi từ là một <code>std::string</code>: đối tượng 32 byte cộng một vùng nhớ riêng cho chữ vì từ dài hơn 15 ký tự, nên ước tính tốn 2–3 lần cỡ file; suy luận, chưa đo), đọc một lần, chia một lần, đơn giản nhất. Stream chỉ giữ một lô mỗi lúc (≤50.000 từ hoặc ≤16 MiB dữ liệu), nên RAM không tăng theo cỡ file và chạy được wordlist hàng chục GB; cái giá là xen kẽ nhiều lần "đọc lô → tính lô", mỗi lô dựng và đồng bộ lại vùng song song một lần. Khi bật dừng sớm và đã tìm thấy, stream không đọc các lô sau nữa, tiết kiệm I/O.<br>
+    • <b>Số đo thật</b> (100 nghìn từ, sha1): đọc file ~0,044 s, băm 1 luồng ~0,036 s. Đọc file chiếm 53% thời gian khi chạy 1 luồng và 75% khi 4 luồng, vì phần băm nhanh lên còn phần đọc thì không. Hai chế độ có thời gian đọc gần như nhau vì đều phải đọc hết file; chúng khác nhau ở lượng RAM tối đa.<br>
+    • <b>Vì sao speedup của stream và memory gần bằng nhau (3,37 vs 3,34)</b>: con số đó tính trên <code>t_compute</code>, tức đã loại phần đọc file ngay từ cách đo. Nó không chứng minh I/O "không quan trọng"; ngược lại, I/O chiếm hơn nửa thời gian (xem bảng hai con số ở đầu mục).<br>
+    • <b>Vì sao đọc chậm</b>: file nằm trên ổ Windows, được WSL truy cập qua <code>/mnt/c</code> (thêm một lớp chuyển đổi hệ tệp), và mỗi dòng tạo một <code>std::string</code> riêng (cấp phát bộ nhớ). <i>Nguyên nhân <code>/mnt/c</code> là suy luận, khớp với dự án thật; sim chưa đo đối chứng trên ổ Linux.</i><br>
+    • <b>Cải tiến nâng cao (chưa làm)</b>: đọc lô kế tiếp trong khi các luồng đang băm lô hiện tại (double buffering, đúng mẫu đường ống trong giáo trình); hoặc ánh xạ file vào bộ nhớ (mmap) để hệ điều hành nạp theo trang.<br>
+    • <b>A1</b>: không đọc file vì 40 triệu số × 2 vector ghi dạng chữ là hàng GB. Nhưng sinh ngẫu nhiên tuần tự cũng không rẻ: chiếm 92–94% thời gian chạy A1 (bản tuần tự).
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"Dữ liệu 100 GB không vừa RAM thì sao?"</i> → Stream theo lô (đã có), hoặc mmap, hoặc chia file cho nhiều máy chạy MPI, mỗi máy đọc phần của mình. Đó là lúc I/O mới thực sự song song.
+    <span class="k trap">⚠️ Bẫy</span>Nói "đọc file song song bằng nhiều luồng" (code không làm vậy); hoặc nói "stream đọc một dòng thì băm một dòng" (thực ra stream cũng gom lô rồi mới chia).
+  </div></details>
+
+  <details><summary>R8. Chạy bao nhiêu dòng / bao nhiêu luồng / tiến trình / nhân?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> A1: 2 / 10 / 40 triệu phần tử mỗi vector. A2: 100 nghìn và 1 triệu từ. Luồng: tuần tự 1, song song 1 / 2 / 4. Tiến trình: <b>1</b>, vì OpenMP là nhiều luồng trong một tiến trình. Nhân: máy thật i7-10750H có 6 nhân / 12 luồng; WSL2 được cấp 4 CPU logic. WSL tự báo đó là 2 nhân × 2 luồng, nhưng phép đo ngày 18/12 cho thấy 4 CPU này chạy như <b>4 nhân thật riêng</b> (xem bên dưới).</div>
+    <span class="k">🎯 Thầy đang dò</span>Phân biệt luồng, tiến trình, nhân, CPU logic, bốn thứ sinh viên hay lẫn.
+    <span class="k">💡 Hiểu sâu</span>
+    <table>
+      <tr><th>Khái niệm</th><th>Là gì</th><th>Bộ nhớ</th><th>Hình dung</th><th>Trong bài</th></tr>
+      <tr><td>Nhân vật lý</td><td>khối tính toán thật trên chip</td><td>—</td><td>số bếp nấu thật</td><td>máy thật 6; WSL chạy trên 4 (đo 18/12)</td></tr>
+      <tr><td>CPU logic</td><td>một nhân giả làm hai (siêu phân luồng) để lấp lúc chờ</td><td>—</td><td>một đầu bếp trông hai nồi</td><td>WSL thấy 4</td></tr>
+      <tr><td>Tiến trình</td><td>chương trình đang chạy, có vùng nhớ riêng</td><td>riêng</td><td>một căn bếp riêng</td><td>1</td></tr>
+      <tr><td>Luồng</td><td>dòng thực thi bên trong tiến trình</td><td>chung</td><td>các đầu bếp trong cùng căn bếp, chung tủ lạnh</td><td>1–4</td></tr>
+    </table>
+    • <b>OpenMP</b>: 1 tiến trình, nhiều luồng dùng chung RAM, không cần gửi dữ liệu cho nhau. <b>MPI</b>: nhiều tiến trình (có thể trên nhiều máy), RAM riêng, phải gửi thông điệp qua mạng.<br>
+    • <b>Code bảo đảm số luồng là thật</b>: <code>omp_set_dynamic(0)</code> rồi đếm số luồng OpenMP thực sự tạo (<code>omp_get_num_threads()</code> trong một khối <code>single</code>); khác số yêu cầu thì dừng. Nhờ vậy cột <code>threads</code> trong CSV không nói dối.<br>
+    • <b>Đừng tin ngay "2 nhân vật lý"</b>: <code>lscpu</code> trong WSL báo 2 nhân × 2 luồng (CPU 0–1 là "cùng nhân", 2–3 là "cùng nhân"). Đó là nhãn máy ảo tự trình bày; máy thật có 6 nhân và Windows tự xếp 4 CPU ảo lên đâu tùy ý.<br>
+    • <b>Phép đo quyết định (18/12)</b>: một chương trình chỉ nhân–cộng số thực, 12 chuỗi phép tính độc lập, đủ để ép kín 2 cổng số thực của một nhân (đo được ~9 tỷ phép/giây, tức ~2 phép mỗi chu kỳ ở xung 4,5–5 GHz). Hai luồng siêu phân luồng trên cùng một nhân phải chia nhau 2 cổng đó, nên mỗi bên chậm gần gấp đôi. Kết quả 3 lượt:
+    <table>
+      <tr><th>Chạy cùng lúc</th><th>Mỗi tiến trình mất (đo)</th><th>Dự đoán nếu nhãn của WSL đúng</th></tr>
+      <tr><td>1 mình (CPU 0)</td><td class="n">0,79–0,82 s</td><td class="n">—</td></tr>
+      <tr><td>CPU 0 + CPU 1 (WSL nói "cùng nhân")</td><td class="n">0,89–1,04 s</td><td class="n">~1,6 s</td></tr>
+      <tr><td>CPU 0 + CPU 2 (WSL nói "khác nhân")</td><td class="n">0,85–1,01 s</td><td class="n">0,8 s</td></tr>
+      <tr><td>Cả 4 CPU</td><td class="n">0,92–1,12 s</td><td class="n">~1,6 s</td></tr>
+    </table>
+    Cặp "cùng nhân" không chậm hơn cặp "khác nhân" → <b>4 CPU ảo đang chạy trên 4 nhân thật riêng</b>. Phần chậm thêm 10–30% khớp với việc chip hạ xung khi nhiều nhân cùng chạy (1 nhân tối đa 5,0 GHz, mọi nhân ~4,3 GHz: 0,80 × 5,0/4,3 ≈ 0,93 s; suy luận). Điều này giải thích vì sao A2 đạt 3,1–3,7× ở 4 luồng, và cho thấy A1 dừng ở ~1,8× là do băng thông RAM chứ không do thiếu nhân. Lưu ý: đo ngày 18/12, benchmark đo 17/12; Windows có thể xếp khác giữa hai lần, nhưng số A2 khớp với 4 nhân thật.
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"Sao em biết chắc 4 luồng nằm trên 4 nhân?"</i> → Kể phép đo trên: chọn phép tính mà siêu phân luồng không giúp được (ép kín cổng tính toán), rồi so cặp CPU "cùng nhân" với cặp "khác nhân". Nếu cùng nhân thật thì phải chậm gấp đôi; đo ra không chậm. Cách chắc hơn nữa: chạy trên Linux cài thẳng, không qua máy ảo.
+    <span class="k trap">⚠️ Bẫy</span>Nói "chạy 4 tiến trình" (là 4 luồng); coi số CPU logic là số nhân; hoặc tin ngay cấu trúc CPU mà máy ảo tự báo.
+  </div></details>
+
+  <details><summary>R9. Song song nằm ở chỗ nào trong code?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> Mỗi bài chỉ đúng một vòng lặp: vòng nhân–cộng ở A1, vòng băm–so khớp ở A2. Mọi thứ khác chạy tuần tự: sinh dữ liệu (A1), đọc file (A2), kiểm tham số, ghi kết quả. Và phần tuần tự đó chiếm phần lớn thời gian.</div>
+    <span class="k">🎯 Thầy đang dò</span>Bạn có biết phần song song <b>nhỏ cỡ nào</b> so với cả chương trình, và nối được với định luật Amdahl không.
+    <span class="k">💡 Hiểu sâu</span>
+    • <b>A1, 40 triệu phần tử</b>: sinh dữ liệu mất 0,66 s (93% thời gian, tuần tự), tích vô hướng chỉ 0,053 s. Song song hóa làm tích vô hướng nhanh 1,76× nhưng cả chương trình chỉ nhanh 1,05×. Amdahl: s ≈ 0,93, nên trần là 1 / 0,93 ≈ 1,08× dù có vô hạn luồng.<br>
+    • <b>A2, 1 triệu từ</b>: đọc file 0,44 s (55%, tuần tự). Phần băm nhanh 3,09× nhưng cả chương trình 1,38×. Trần ≈ 1 / 0,55 ≈ 1,8×.<br>
+    • <b>Dự án thật đo y hệt</b>: A1 sinh dữ liệu 93,3% (trần 1,05×), A2 đọc file 51% (đo được 1,392×). Sim tái lập được kết quả đó.<br>
+    • <b>Vì sao báo cáo vẫn đưa speedup trên <code>t_compute</code></b>: để đánh giá riêng việc song song hóa có hiệu quả không. Tách pha cho thấy song song hóa làm đúng việc của nó, còn phần tuần tự là một bài toán khác (sinh dữ liệu, I/O). Nhưng câu "chương trình nhanh lên bao nhiêu" phải trả lời bằng <code>t_total</code>.<br>
+    • <b>Muốn cả chương trình nhanh lên</b>: A1 song song hóa luôn phần sinh dữ liệu, mỗi luồng một bộ sinh số riêng với seed riêng. Lưu ý dữ liệu sẽ khác bản tuần tự, nên phải chứng minh lại tính tái lập. A2 giảm I/O: đặt file trên ổ Linux, đọc khối nhị phân lớn, đọc lô sau trong lúc tính lô trước.
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"Vậy song song hóa có đáng không?"</i> → Trong bài toán thật, khi dữ liệu đã sẵn trong bộ nhớ và phần tính là hàng tỷ phép (băm hàng tỷ từ, vector rất lớn được dùng nhiều lần), thì đáng. Trong bài này phần chuẩn bị dữ liệu áp đảo, và chính Amdahl dự báo trước điều đó.
+    <span class="k trap">⚠️ Bẫy</span>Báo "A2 nhanh 3,3 lần" mà không nói đó là riêng phần tính.
+  </div></details>
+
+  <details><summary>R10. Code bằng ngôn ngữ gì? Cài đặt / biên dịch thế nào?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> Phần tính viết bằng C++17 với OpenMP, biên dịch bằng g++ có cờ <code>-fopenmp</code>. Phần sinh dữ liệu, chạy đo, thống kê, vẽ biểu đồ viết bằng Python 3, chỉ dùng thư viện chuẩn. Môi trường: WSL2 Ubuntu 24.04, g++ 13.3, Python 3.12.</div>
+    <span class="k">🎯 Thầy đang dò</span>Bạn có tự cài và chạy được không, và có hiểu OpenMP nằm ở đâu (trình biên dịch + thư viện chạy kèm).
+    <span class="k">💡 Hiểu sâu</span>
+    • <b>OpenMP không phải thư viện cài riêng</b>: nó là một chuẩn chỉ thị <code>#pragma</code> mà trình biên dịch hiểu. Có cờ <code>-fopenmp</code>, GCC biến <code>#pragma omp parallel for</code> thành mã tạo đội luồng và chia vòng lặp, chạy nhờ thư viện <code>libgomp</code> đi kèm GCC. Không có cờ thì pragma bị bỏ qua, chương trình vẫn biên dịch và chạy tuần tự. Đây là điểm mạnh của OpenMP: thêm song song dần dần mà không phá mã tuần tự.<br>
+    • <b>Vì sao không viết phần tính bằng Python</b>: CPython có khóa toàn cục GIL, mỗi thời điểm chỉ một luồng được chạy mã Python, nên dùng <code>threading</code> không làm phép tính nhanh lên. Muốn song song trong Python phải dùng nhiều tiến trình (<code>multiprocessing</code>) hoặc gọi xuống C/C++/NumPy. Vì vậy phần nặng là C++, Python chỉ điều phối.<br>
+    • <b>Thư viện băm</b>: dùng bản header-only chép kèm trong <code>src/vendor/hashlib</code>, không phụ thuộc OpenSSL, nên máy nào có g++ là build được. Trong quá trình làm có vá một lỗi: byte ≥ 0x80 (ký tự UTF-8) bị hiểu thành số âm khi truyền kiểu <code>char</code>, nên phải ép sang <code>unsigned char</code>.<br>
+    • <b>Cài và chạy</b>: <code>bash scripts/build.sh</code> sinh ra <code>build/a1</code>, <code>build/a2</code>, <code>build/test_a1</code> (0 cảnh báo). Sinh dữ liệu <code>python3 scripts/gen_data.py …</code> → đo <code>python3 scripts/run_bench.py --kind a2 … --output results/x.csv</code> → thống kê <code>python3 scripts/summarize.py results/x.csv</code> → vẽ <code>python3 scripts/plot_svg.py …</code>.<br>
+    • <b>Kiểm thử</b>: test_a1, test_a1_cli, test_a2, test_bench, test_plot_bench và <code>summarize.py --self-check</code> đều PASS.
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"OpenMP khác pthread / std::thread chỗ nào?"</i> → Với pthread hay std::thread, bạn tự tạo luồng, tự chia việc, tự chờ luồng xong. Với OpenMP chỉ cần một dòng pragma, trình biên dịch sinh phần đó. Đổi lại OpenMP kém linh hoạt với bài không có dạng vòng lặp hay cấu trúc rõ ràng.
+    <span class="k trap">⚠️ Bẫy</span>Nói "cài OpenMP bằng pip"; không biết cờ <code>-fopenmp</code>; hoặc nói phần tính chạy bằng Python.
+  </div></details>
+
+  <details><summary>R11. Về sau ứng dụng kỹ năng này cho công việc gì?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> Mẫu "chia dữ liệu → mỗi phần làm độc lập → gộp kết quả" là nền của gần như mọi hệ xử lý dữ liệu lớn: MapReduce/Spark, GPU, huấn luyện mô hình ML. Kỹ năng đo đúng (tách pha, tìm nút cổ chai) dùng cho mọi việc tối ưu hiệu năng.</div>
+    <span class="k">🎯 Thầy đang dò</span>Bạn thấy bài tập nối với thực tế, không học thuộc.
+    <span class="k">💡 Hiểu sâu</span> Gắn từng mảnh của BTL với một việc thật:
+    <table>
+      <tr><th>Mảnh trong BTL</th><th>Việc thật tương ứng</th></tr>
+      <tr><td>reduction (A1)</td><td>tổng hợp số liệu trên hàng tỷ dòng: bước "Reduce" của MapReduce, <code>groupBy().sum()</code> trong Spark/pandas</td></tr>
+      <tr><td>song song dễ dàng + dừng sớm (A2)</td><td>quét log tìm mẫu; tìm bản ghi trùng bằng băm; kiểm toàn vẹn file bằng SHA-256 (chính là manifest của bài); kiểm độ mạnh mật khẩu trong hệ thống của mình khi được phép</td></tr>
+      <tr><td>memory-bound vs compute-bound</td><td>biết khi nào thêm nhân/máy không giúp gì (truy vấn quét dữ liệu bị nghẽn băng thông RAM/đĩa), tránh tốn tiền hạ tầng vô ích</td></tr>
+      <tr><td>Amdahl + tách pha</td><td>trước khi tối ưu phải đo xem thời gian thật sự nằm ở đâu (profiling). Bài này: tối ưu phần tính 1,8–3× mà cả chương trình chỉ 1,05–1,38×</td></tr>
+      <tr><td>đo trung thực (median, IQR, tái lập)</td><td>A/B test, benchmark mô hình ML, báo cáo hiệu năng hệ thống</td></tr>
+      <tr><td>luồng vs tiến trình</td><td>Data/ML: <code>n_jobs</code> của scikit-learn (song song tiến trình), <code>DataLoader</code> nhiều worker của PyTorch, NumPy vector hóa (SIMD)</td></tr>
+    </table>
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"Nếu dữ liệu nằm trên nhiều máy?"</i> → MPI hoặc Spark: mỗi máy xử lý phần của mình, gộp kết quả qua mạng. Lúc đó chi phí truyền thông (T_comm) thành nút cổ chai mới.
+    <span class="k trap">⚠️ Bẫy</span>Trả lời chung chung "dùng cho AI" mà không nêu được mẫu cụ thể nào mang sang được.
+  </div></details>
+
+  <details><summary>R12. RAM, cache cụ thể ảnh hưởng ra sao?</summary><div class="ans rich">
+    <div class="short"><b>Trả lời ngắn:</b> Bộ nhớ chia tầng: thanh ghi → L1 → L2 → L3 → RAM → đĩa, càng xa càng chậm. CPU đọc theo khối 64 byte (cache line). A1 chậm vì liên tục phải kéo dữ liệu từ RAM qua một đường băng thông dùng chung; A2 nhanh vì mỗi từ chỉ vài chục byte mà phải tính rất nhiều phép trên đó.</div>
+    <span class="k">🎯 Thầy đang dò</span>Bạn giải thích được <b>bằng phần cứng</b> vì sao A1 bão hòa còn A2 thì không.
+    <span class="k">💡 Hiểu sâu</span>
+    <table>
+      <tr><th>Tầng</th><th>Dung lượng (i7-10750H)</th><th>Độ trễ điển hình</th></tr>
+      <tr><td>L1 dữ liệu</td><td>32 KB mỗi nhân</td><td>~1 ns</td></tr>
+      <tr><td>L2</td><td>256 KB mỗi nhân</td><td>~3–4 ns</td></tr>
+      <tr><td>L3</td><td>12 MB dùng chung</td><td>~10–15 ns</td></tr>
+      <tr><td>RAM</td><td>vài GB</td><td>~60–100 ns</td></tr>
+    </table>
+    <i>(Dung lượng theo thông số chip; độ trễ là cỡ điển hình, không đo trên máy này.)</i><br>
+    • <b>Cường độ tính toán</b> = số phép tính / số byte phải đọc. A1: mỗi phần tử đọc 16 byte (2 số double), làm 2 phép (nhân + cộng) → 0,125 phép/byte, rất thấp, CPU chủ yếu đứng chờ RAM → <b>memory-bound</b>. A2: mỗi từ ~22 byte, SHA-1 chạy 80 vòng trên một khối 64 byte, khoảng một nghìn phép mỗi từ → vài chục phép/byte, cao hơn A1 vài trăm lần → <b>compute-bound</b>. Mô hình Roofline: hiệu năng = min(đỉnh tính toán, băng thông × cường độ). A1 nằm ở phần dốc băng thông, A2 nằm ở phần mái tính toán.<br>
+    • <b>Dữ liệu A1 quá lớn so với cache</b>: 40 triệu phần tử × 2 vector × 8 byte = 640 MB, gấp ~50 lần L3. Ngay cỡ nhỏ nhất (2 triệu → 32 MB) cũng lớn hơn L3. Mọi phần tử đều phải lấy từ RAM; thêm luồng không thêm băng thông, nên speedup phần tính bão hòa ~1,8–1,9×. Tỉ lệ "tuần tự hiệu dụng" f tăng theo cỡ dữ liệu (0,35 → 0,41 → 0,43) cho thấy dữ liệu càng lớn càng bị băng thông giữ lại.<br>
+    • <b>Bộ tiền nạp phần cứng (prefetcher)</b>: A1 đọc mảng tuần tự nên phần cứng đoán trước và kéo dữ liệu về sẵn. Vì vậy bản tuần tự đã khá nhanh, và chia khối liền nhau (static) tốt hơn chia xen kẽ.<br>
+    • <b>False sharing</b>: hai luồng ghi hai biến khác nhau nằm chung một cache line 64 byte. Mỗi lần một nhân ghi, giao thức giữ cache nhất quán (MESI) làm bản sao ở nhân kia mất hiệu lực, nên line bị chuyền qua lại giữa hai nhân. Trong sim, mảng <code>Trace</code> có một phần tử ~56 byte cho mỗi luồng, hai phần tử kề nhau nằm chung line; đã vá bằng <code>alignas(64)</code> (chưa đo trước/sau). <code>reduction</code> của OpenMP tự tránh được vì mỗi luồng giữ bản riêng và chỉ gộp một lần.<br>
+    • <b>Siêu tuyến tính</b>: nếu chia đến mức phần của mỗi luồng vừa cache riêng thì có thể nhanh hơn số luồng. Không xảy ra ở đây vì L3 dùng chung và dữ liệu quá lớn.<br>
+    • <b>NUMA</b>: máy nhiều socket thì RAM gắn với socket nào sẽ nhanh cho nhân socket đó; cần "first touch" (luồng nào khởi tạo dữ liệu thì dữ liệu nằm gần luồng đó). Laptop một socket nên không gặp.
+    <span class="k">↪️ Thầy hỏi tiếp</span><i>"Vậy làm sao A1 nhanh hơn?"</i> → Không phải thêm luồng mà <b>giảm số byte phải đọc</b>: dùng <code>float</code> thay <code>double</code> (một nửa dung lượng, đổi lại kém chính xác hơn), gộp nhiều phép tính vào cùng một lượt đọc, hoặc sinh dữ liệu ngay trong vòng tính thay vì lưu mảng. SIMD (AVX) làm phép tính nhanh hơn nhưng vẫn đụng trần băng thông.
+    <span class="k trap">⚠️ Bẫy</span>Nói "A1 chậm vì phép nhân số thực chậm". Sai: phép tính rất nhanh, chờ RAM mới chậm.
+  </div></details>
+
+  <!-- ============ CÂU HỎI LÝ THUYẾT ============ -->
+  <h2 class="sec" id="viva">Câu hỏi lý thuyết (28)</h2>
+  <p class="lead"><b>A. Bảo vệ BTL</b> (1–12) · <b>B. Lý thuyết môn</b> (13–28). Tự trả lời rồi mở.</p>
+
+  <details><summary>1. Vì sao A1 với N nhỏ chạy 4 luồng lại chậm hơn tuần tự?</summary><div class="ans">Thời gian tính quá ngắn, không bù chi phí dựng vùng song song và gộp reduction.</div></details>
+  <details><summary>2. Vì sao kết quả double của A1 seq và omp lệch chữ số cuối?</summary><div class="ans">Cộng IEEE-754 không kết hợp; reduction cộng thứ tự khác → sai số làm tròn khác. Kiểm bằng ngưỡng atol+rtol·|ref|.</div></details>
+  <details><summary>3. Sao A1 sinh vector trong RAM mà không đọc file?</summary><div class="ans">Text hàng trăm MB làm I/O gấp hàng trăm lần tính; tách t_init và t_compute để đo đúng.</div></details>
+  <details><summary>4. Vì sao A1 speedup chỉ ~1,8 ở 4 luồng?</summary><div class="ans">Memory-bound: băng thông bộ nhớ dùng chung ghì lại (xem R12). Không phải do thiếu nhân: phép đo 18/12 cho thấy 4 luồng nằm trên 4 nhân thật (R8), và A2 cùng máy lên được 3,1–3,7×. Đây là speedup phần tính; cả chương trình A1 chỉ ~1,05× vì sinh dữ liệu chiếm 93%.</div></details>
+  <details><summary>5. Vì sao A2 scale tốt hơn A1 trên cùng máy?</summary><div class="ans">A2 compute-bound: băm là số học nặng, mỗi luồng tự tính, HT lấp khe chờ → speedup ~3,1–3,7, f nhỏ.</div></details>
+  <details><summary>6. Vì sao không dùng <code>#pragma omp cancel</code> để dừng sớm A2?</summary><div class="ans">omc cancel tắt mặc định nếu thiếu OMP_CANCELLATION=true → không ổn định; dùng atomic&lt;bool&gt; chắc hơn, vẫn đếm đúng items_checked.</div></details>
+  <details><summary>7. Vì sao early-exit ở "mid" không gọi là speedup thuần?</summary><div class="ans">seq và omp băm số từ khác nhau (items_checked lệch) → không cùng việc. Đo thuần ở ca none + early-exit off.</div></details>
+  <details><summary>8. Giải thích f Amdahl của A1 bằng lời.</summary><div class="ans">f≈0,43 nghĩa là ~43% công việc hành xử như phần không chia được — nhưng ở đây là phần bị băng thông bộ nhớ chặn, không phải code tuần tự; gọi là "serial hiệu dụng".</div></details>
+  <details><summary>9. Cách đo của nhóm đảm bảo trung thực thế nào?</summary><div class="ans">≥5 lượt, median+min-max+IQR; ≥3 kích thước; tách pha; ghim luồng; ghi số nhân thật; CSV thô + SHA-256; không bịa.</div></details>
+  <details><summary>10. Dùng scheduler nào cho A2, vì sao?</summary><div class="ans">static — mỗi từ nặng gần như nhau nên chia đều là đủ, overhead thấp nhất. Mã hỗ trợ runtime để thử dynamic/guided (sim mới đo static).</div></details>
+  <details><summary>11. False sharing là gì, nhóm phòng ra sao?</summary><div class="ans">Hai luồng ghi hai biến cùng cache line 64B → đồng bộ thừa. Phòng bằng alignas(64) cho struct Trace. Chưa đo trước/sau.</div></details>
+  <details><summary>12. Nếu mở rộng A2 sang cụm MPI thì khó nhất chỗ nào?</summary><div class="ans">Mất biến atomic dùng chung → phải MPI_Iprobe báo dừng sớm; chia dữ liệu cục bộ tránh nghẽn I/O mạng.</div></details>
+  <details><summary>13. Phân biệt Concurrency và Parallelism.</summary><div class="ans">Concurrency = nhiều việc trong một khoảng thời gian, có thể xen kẽ 1 nhân (cấu trúc). Parallelism = chạy thật cùng lúc, cần nhiều nhân. Song song thì luôn đồng thời, ngược lại không.</div></details>
+  <details><summary>14. Kể 4 cấp độ song song.</summary><div class="ans">Bit (độ rộng từ), lệnh/ILP (pipelining, superscalar, VLIW), dữ liệu (SIMD/AVX/GPU), tác vụ (đa luồng, sections, MPI).</div></details>
+  <details><summary>15. Phân loại Flynn, GPU thuộc loại nào?</summary><div class="ans">SISD/SIMD/MISD/MIMD theo số luồng lệnh×dữ liệu. GPU và AVX là SIMD. CPU đa nhân là MIMD. MISD hiếm (dự phòng an toàn).</div></details>
+  <details><summary>16. UMA khác NUMA thế nào?</summary><div class="ans">UMA: mọi CPU truy cập RAM như nhau qua bus chung (khó mở rộng). NUMA: RAM chia vùng theo CPU, truy cập local nhanh, remote chậm; cc-NUMA đồng bộ cache bằng phần cứng.</div></details>
+  <details><summary>17. PRAM CREW và EREW khác gì? CRCW xử lý ghi xung đột ra sao?</summary><div class="ans">EREW: đọc/ghi đều độc quyền. CREW: nhiều đọc, 1 ghi (thực tế nhất). CRCW: cả đọc lẫn ghi đồng thời, giải xung đột bằng Common/Arbitrary/Priority/Reduction.</div></details>
+  <details><summary>18. Ba chỉ số đánh giá topology mạng?</summary><div class="ans">Bậc nút d (chi phí dây), đường kính D (độ trễ xa nhất), băng thông phân đôi B (chống nghẽn). Hypercube: d=D=log₂N, B=N/2.</div></details>
+  <details><summary>19. Speedup siêu tuyến tính xảy ra khi nào?</summary><div class="ans">Khi tổng cache của p nhân gộp lại đủ chứa cả dữ liệu, giảm đột biến thời gian đọc RAM → S_p &gt; p. Hiếm.</div></details>
+  <details><summary>20. Cost-optimal nghĩa là gì?</summary><div class="ans">Chi phí C_p=p·T_p cùng bậc với T₁ (C_p=O(T₁)), tương đương efficiency không tụt về 0 khi tăng quy mô (E=Θ(1)).</div></details>
+  <details><summary>21. Chứng minh công thức Amdahl.</summary><div class="ans">T_p = s·T₁ + (1−s)·T₁/p → S_p = T₁/T_p = 1/(s+(1−s)/p). p→∞ → S∞=1/s.</div></details>
+  <details><summary>22. Phân rã T_p thành các thành phần chi phí.</summary><div class="ans">T_p = T_comp + T_comm + T_sync + T_idle (tính toán + truyền thông + đồng bộ đợi nhau + ngồi chơi do mất cân bằng tải).</div></details>
+  <details><summary>23. Bốn bước PCAM là gì?</summary><div class="ans">Partitioning (chia nhỏ tối đa), Communication (dòng dữ liệu), Agglomeration (gom tăng granularity, giảm truyền thông), Mapping (gán BXL + cân bằng tải).</div></details>
+  <details><summary>24. <code>private</code>, <code>firstprivate</code>, <code>lastprivate</code> khác nhau?</summary><div class="ans">private: bản sao riêng, không khởi tạo. firstprivate: kế thừa giá trị trước khối. lastprivate: ghi ngược giá trị bước lặp cuối ra ngoài.</div></details>
+  <details><summary>25. <code>single</code> và <code>master</code> khác gì về barrier?</summary><div class="ans">single: một luồng bất kỳ chạy, CÓ barrier ngầm cuối khối. master: chỉ luồng 0, KHÔNG có barrier ngầm.</div></details>
+  <details><summary>26. Khi nào static thua dynamic?</summary><div class="ans">Khi các vòng lặp nặng lệch nhau: static chia đều từ đầu gây luồng rảnh chờ luồng bận; dynamic/guided cân tải tốt hơn (bù lại tốn chi phí điều phối).</div></details>
+  <details><summary>27. Mẫu cây nhị phân vì sao hiệu suất kém, Brent sửa thế nào?</summary><div class="ans">Cây dùng n/2 BXL, tầng trên nhiều BXL ngồi chơi → C=O(n log n), E→0. Brent dùng n/log n BXL, mỗi BXL cộng tuần tự log n phần tử trước rồi gom cây → C=O(n), E=Θ(1).</div></details>
+  <details><summary>28. Pointer Jumping giải bài gì, độ phức tạp?</summary><div class="ans">List ranking (khoảng cách tới cuối danh sách) trên PRAM CREW; mỗi bước <code>next[i]=next[next[i]]</code>, khoảng nhảy gấp đôi → O(log n).</div></details>
+
+  <!-- ============ QUIZ ============ -->
+  <h2 class="sec" id="quiz">Trắc nghiệm — trang lưu câu bạn sai</h2>
+  <div class="quizbar">
+    <span>Đúng: <b id="qScore">0</b>/<b id="qTotal">0</b></span>
+    <span>Câu sai còn nợ: <b id="qWrong">0</b></span>
+    <button class="btn ghost" id="qOnlyWrong">Chỉ ôn câu sai</button>
+    <button class="btn ghost" id="qAll">Hiện tất cả</button>
+    <button class="btn" id="qReset">Làm lại từ đầu</button>
+  </div>
+  <div id="quizList"></div>
+
+  <h2 class="sec" id="learnback">Tự kiểm "hiểu từ số 0"</h2>
+  <p class="lead">Nói lại được cho người ngoài ngành bằng lời của bạn (không đọc trang) = đã hiểu:</p>
+  <div class="box"><ul>
+    <li>Concurrency vs parallelism bằng ví dụ đầu bếp.</li>
+    <li>Vì sao thêm người đôi khi không nhanh thêm? (Amdahl + nồi nước dùng); tính nhanh S với s=0,2 ở 4 lõi.</li>
+    <li>Phân biệt memory-bound và compute-bound bằng ví dụ bếp; gắn vào A1 và A2.</li>
+    <li>Vì sao <code>total += a[i]*b[i]</code> trong vòng omp bị sai, sửa bằng gì?</li>
+    <li>single và master khác nhau ở barrier chỗ nào?</li>
+    <li>"4 luồng" trên máy này nằm trên mấy nhân thật, và làm sao biết?</li>
+    <li>Vì sao A2 phần băm nhanh 3× mà cả chương trình chỉ nhanh 1,4×? Nói bằng Amdahl.</li>
+    <li>Vẽ lại giả mã A2 có cả vòng đọc lô bên ngoài, chỉ ra biến nào chung, biến nào riêng.</li>
+    <li>Brent biến cây nhị phân thành cost-optimal bằng cách nào?</li>
+    <li>Đọc 5 dòng của <code>dot_omp</code> và nói dòng <code>#pragma</code> làm 3 việc gì.</li>
+    <li>Vì sao A1 một luồng không nhanh hơn được dù dữ liệu nằm trong cache? (chuỗi phép cộng chờ nhau, <code>-ffast-math</code>)</li>
+    <li>Vẽ tay 16 vòng chia cho 4 luồng theo static, static,2 và dynamic,2; chỉ ra luồng nào giữ vòng nào.</li>
+    <li>Kể 4 lỗi P04 → P07, mỗi lỗi một câu, và test nào bắt nó.</li>
+    <li>Vì sao "speedup" khi bật dừng sớm không phải speedup? Dùng cặp số 1,97 và 3,88.</li>
+  </ul></div>
+  <p><a class="top" href="#intro">↑ Về đầu trang</a></p>
+</main>
+
+<script>
+const QUIZ = [
+  {q:"Khác biệt cốt lõi giữa concurrency và parallelism?", opts:["Không có gì khác","Parallelism cần phần cứng nhiều nhân chạy thật cùng lúc; concurrency chỉ cần xen kẽ","Concurrency nhanh hơn","Parallelism chỉ có trên GPU"], ans:1, why:"Song song cần phần cứng chạy đồng thời thật; đồng thời có thể chỉ là xen kẽ trên 1 nhân."},
+  {q:"GPU và tập lệnh AVX thuộc loại Flynn nào?", opts:["SISD","SIMD","MISD","MIMD"], ans:1, why:"Một lệnh áp lên nhiều dữ liệu = SIMD."},
+  {q:"CPU đa nhân hiện đại (i7/Ryzen) thuộc loại Flynn nào?", opts:["SISD","SIMD","MISD","MIMD"], ans:3, why:"Mỗi nhân nạp lệnh riêng, dữ liệu riêng = MIMD."},
+  {q:"MISD chủ yếu dùng ở đâu?", opts:["Game","Hệ dự phòng an toàn cao (hàng không vũ trụ)","Đào tiền ảo","Trình duyệt web"], ans:1, why:"Nhiều thuật toán khác nhau trên cùng dữ liệu để đối chiếu, dùng cho an toàn."},
+  {q:"PRAM CREW nghĩa là?", opts:["Độc quyền đọc, độc quyền ghi","Đồng thời đọc, độc quyền ghi","Đồng thời đọc và ghi","Không ai được ghi"], ans:1, why:"Concurrent Read, Exclusive Write — nhiều đọc, 1 ghi."},
+  {q:"CRCW cơ chế Priority xử lý ghi xung đột ra sao?", opts:["Chọn ngẫu nhiên","BXL ID nhỏ nhất được ghi","Cộng tất cả lại","Báo lỗi"], ans:1, why:"Priority: BXL ưu tiên cao nhất (ID nhỏ nhất) được ghi."},
+  {q:"Amdahl: s=0,2, p=4 → speedup?", opts:["4,0","2,5","5,0","1,6"], ans:1, why:"S=1/(0,2+0,8/4)=1/0,4=2,5."},
+  {q:"Amdahl: s=0,2, p→∞ → trần speedup?", opts:["∞","10","5","4"], ans:2, why:"S∞=1/s=1/0,2=5."},
+  {q:"Bài A1 (tích vô hướng) bị giới hạn chủ yếu bởi?", opts:["Tốc độ tính CPU","Băng thông bộ nhớ (memory-bound)","Ổ cứng","Số dòng code"], ans:1, why:"Phép nhân-cộng quá nhẹ; thời gian là đọc dữ liệu từ RAM dùng chung."},
+  {q:"Bài A2 (dò từ điển) scale tốt hơn A1 vì?", opts:["Code ngắn hơn","Compute-bound: băm là số học nặng, mỗi luồng tự tính","Ít RAM hơn","Không cần OpenMP"], ans:1, why:"Compute-bound: mỗi luồng tự tính trên dữ liệu của mình, gần như không tranh băng thông; f nhỏ."},
+  {q:"Efficiency 0,45 với 4 luồng nghĩa là?", opts:["Mỗi luồng làm trọn phần","Chỉ ~45% sức mỗi luồng tận dụng, có nút cổ chai","Bài sai","Thiếu RAM"], ans:1, why:"E=speedup/luồng; 0,45 = song song bị ghì."},
+  {q:"reduction(+:sum) giải quyết điều gì?", opts:["Chia file","Mỗi luồng cộng bản riêng rồi gộp an toàn, tránh race","Tăng tốc đọc đĩa","Nén dữ liệu"], ans:1, why:"Tránh nhiều luồng ghi đè biến tổng chung."},
+  {q:"total += a[i]*b[i] trong #pragma omp parallel for (total shared) gây lỗi gì?", opts:["Không lỗi","Race condition / lost update","Tràn bộ nhớ","Sai cú pháp"], ans:1, why:"Nhiều luồng đọc-sửa-ghi total đồng thời → mất cập nhật. Sửa bằng reduction."},
+  {q:"#pragma omp single và master khác nhau điểm nào?", opts:["Giống hệt","single có barrier ngầm cuối khối, master thì không","master chạy nhiều luồng","single chỉ luồng 0"], ans:1, why:"single: 1 luồng bất kỳ + barrier ngầm; master: luồng 0, không barrier."},
+  {q:"firstprivate khác private ở chỗ?", opts:["Không khác","firstprivate kế thừa giá trị trước khối, private thì không khởi tạo","private nhanh hơn","firstprivate là biến chung"], ans:1, why:"firstprivate copy giá trị ban đầu vào bản riêng mỗi luồng."},
+  {q:"Khi các vòng lặp nặng lệch nhau nhiều, nên dùng schedule nào?", opts:["static","dynamic/guided","runtime luôn","không cần"], ans:1, why:"dynamic/guided cân tải tốt hơn khi tải không đều (bù chi phí điều phối)."},
+  {q:"Lạm dụng nowait sau #pragma omp for gây lỗi gì?", opts:["Chạy chậm","Bỏ barrier → luồng xong sớm đọc dữ liệu chưa tính xong (rác)","Tràn stack","Sai kết quả reduction"], ans:1, why:"nowait triệt tiêu barrier ngầm; vòng sau đọc mảng chưa sẵn sàng."},
+  {q:"Mẫu cây nhị phân reduction có hiệu suất thế nào?", opts:["E=1 lý tưởng","E→0 (không cost-optimal) vì tầng trên nhiều BXL ngồi chơi","Luôn tối ưu","Không đo được"], ans:1, why:"C=O(n log n) > O(n) nên efficiency tiến về 0."},
+  {q:"Định lý Brent cải tiến bằng cách?", opts:["Thêm BXL","Dùng n/log n BXL, mỗi BXL cộng tuần tự log n phần tử trước rồi gom cây → cost-optimal","Dùng GPU","Bỏ reduction"], ans:1, why:"C về O(n), E=Θ(1) — 100% tối ưu chi phí."},
+  {q:"Speedup siêu tuyến tính (S>p) chủ yếu do?", opts:["Code tối ưu","Tổng cache nhiều nhân gộp lại đủ chứa dữ liệu, giảm đọc RAM","May mắn","Lỗi đo"], ans:1, why:"Hiệu ứng cache là nguyên nhân kinh điển của superlinear."},
+  {q:"NUMA có đặc điểm gì?", opts:["Mọi truy cập RAM như nhau","Truy cập bộ nhớ remote (của CPU khác) chậm hơn local","Không có cache","Chỉ 1 CPU"], ans:1, why:"Non-Uniform: local nhanh, remote chậm."},
+  {q:"OMP_PROC_BIND=true + OMP_PLACES=cores để làm gì?", opts:["Tăng số luồng","Ghim luồng vào nhân, tránh hệ điều hành nhảy luồng","Tắt OpenMP","Thêm RAM"], ans:1, why:"Giữ luồng cố định để số đo ổn định, tái lập."},
+  {q:'WSL báo 4 CPU là "2 nhân × 2 luồng". Hai tiến trình số học nặng chạy trên CPU 0 và 1 ("cùng nhân") mất 0,9–1,0 s, ngang cặp CPU 0 và 2 ("khác nhân"); chạy một mình 0,8 s. Kết luận?', opts:["CPU 0 và 1 đúng là siêu phân luồng của cùng một nhân","4 CPU ảo đang chạy trên 4 nhân thật riêng; nhãn 2×2 chỉ là cách máy ảo trình bày","Máy chỉ có 1 nhân","Phép đo hỏng"], ans:1, why:"Phép tính ép kín cổng của một nhân thì hai siêu luồng cùng nhân phải chậm gần gấp đôi (~1,6 s). Không chậm → khác nhân thật. Chậm thêm 10–30% là do chip hạ xung khi nhiều nhân cùng chạy."},
+  {q:"A2 (1 triệu từ) nhanh 3,09× ở phần băm nhưng cả chương trình chỉ nhanh ~1,38×. Vì sao?", opts:["Đo sai","Đọc file tuần tự chiếm ~55% thời gian, không nhanh lên khi thêm luồng (Amdahl)","Băm bị trùng","Thiếu reduction"], ans:1, why:"Phần tuần tự s≈0,55 → trần 1/s≈1,8× dù vô hạn luồng. Luôn nói rõ speedup của phần tính hay của cả chương trình."},
+  {q:"Trong #pragma omp for, vì sao A2 không dùng break khi tìm thấy?", opts:["Quên viết","OpenMP cấm nhảy ra khỏi vòng omp for vì số vòng đã chia sẵn cho các luồng","break chậm","break chỉ dùng trong C"], ans:1, why:"Mỗi vòng tự kiểm cờ found rồi bỏ qua; vì vậy items_checked của bản song song khác bản tuần tự khi bật dừng sớm."},
+  {q:"Chế độ stream của A2 đọc dữ liệu thế nào?", opts:["Đọc một dòng băm một dòng","Đọc lô ≤50.000 từ / ≤16 MiB vào RAM, chia lô theo chỉ số cho các luồng, rồi đọc lô tiếp","Mỗi luồng tự đọc file riêng","Không dùng RAM"], ans:1, why:"Cả memory và stream đều nạp theo lô rồi chia theo index; memory là một lô bằng cả file."},
+  {q:"False sharing là?", opts:["Hai luồng đọc chung 1 biến","Hai luồng ghi hai biến khác nhau nhưng cùng một cache line","Thiếu reduction","Ghi quá nhiều"], ans:1, why:"Cùng cache line 64B → mỗi lần ghi đồng bộ cả khối. Vá bằng alignas(64)."},
+  {q:"A2: hàm <code>process</code> tạo ngoài vùng song song, bắt biến bằng <code>[&amp;]</code>. Vì sao <code>batch_checked</code> được truyền làm tham số thay vì để lambda tự cộng?", opts:["Để mỗi luồng cộng vào bản riêng mà reduction cấp; lambda tự cộng sẽ cộng vào biến gốc → tranh chấp","Cho code ngắn hơn","Vì lambda không bắt được biến số nguyên","Để băm nhanh hơn"], ans:0, why:"Ở dòng 183, tên batch_checked nằm trong vòng omp for nên chỉ bản riêng của luồng. Biến lambda bắt bằng tham chiếu lúc tạo ở dòng 162 là biến gốc."},
+  {q:"Bỏ cờ <code>-fopenmp</code> khi dịch A1 thì sao?", opts:["Chạy nhanh hơn","Kết quả sai","Các #pragma omp bị bỏ qua, và lỗi lúc nối vì code có gọi hàm omp_* (như omp_get_wtime)","Không ảnh hưởng gì"], ans:2, why:"Thiếu cờ, trình dịch coi #pragma omp là chú thích; thư viện libgomp không được nối nên hàm omp_* không có."},
+  {q:"Vì sao A1/A2 đo giờ bằng <code>omp_get_wtime</code>/<code>steady_clock</code> mà không dùng <code>clock()</code>?", opts:["clock() không có trong C++","omp_get_wtime chính xác tới từng nano-giây","Không có lý do","clock() cộng thời gian CPU của mọi luồng, 4 luồng chạy 1 s báo 4 s → che mất speedup"], ans:3, why:"Speedup cần thời gian đồng hồ treo tường (người dùng phải chờ bao lâu)."},
+  {q:"A2 bật dừng sớm, đích ở dòng 49.999/100.000, 4 luồng. Khối liền (static,25000) cho 'speedup' 1,97; static,64 cho 3,88. Vì sao?", opts:["Khối liền: đích là dòng cuối khối của T1 nên mọi luồng làm gần hết phần mình; khối 64 vòng tròn: cả 4 luồng tới đích sau ~12.500 từ mỗi luồng","static,64 băm nhanh hơn","Máy nóng lên giữa hai lần đo","Do MD5"], ans:0, why:"Lượng việc phụ thuộc vị trí đích và cách chia, nên tỷ số này không phải speedup. Speedup thuần chỉ đo ở ca none + tắt dừng sớm."},
+  {q:"Vì sao A2 kiểm <code>--timeout</code> bằng <code>isfinite</code> và <code>!(x &gt;= 0)</code> chứ không chỉ <code>x &lt; 0</code>?", opts:["Cho đẹp","Vì timeout là số nguyên","NaN so sánh gì cũng ra sai nên 'nan < 0' sai và lọt qua; 'inf' thì không bao giờ hết giờ","stod không đọc được nan"], ans:2, why:"Bản P04 chỉ kiểm < 0 nên --timeout nan lọt qua; P07 vá bằng parse_timeout."},
+  {q:"Lỗi P04: từ dài ≥ 64 byte có byte ≥ 0x80 cho mã băm sai. Nguyên nhân?", opts:["Thư viện SHA-1 sai thuật toán","OpenMP chia sai","File soạn trên Windows","char có dấu trên x86: 0xC3 đọc ra −61, bị kéo dấu khi ghép 4 byte thành số 32 bit; vá bằng ép sang unsigned char*"], ans:3, why:"Thư viện chỉ đọc thẳng con trỏ của người gọi khi có đủ khối 64 byte, nên từ ngắn không bị."},
+  {q:"Vì sao benchmark của sim không bao giờ gặp lỗi byte ≥ 0x80?", opts:["Vì chạy 1 luồng","Wordlist toàn chữ ASCII dài 21 byte: không có byte ≥ 0x80, không có khối 64 byte đầy","Vì đã vá từ đầu","Vì dùng MD5"], ans:1, why:"Chỉ test viết riêng cho 17 độ dài quanh mốc khối (test_utf8_block_boundaries) mới lộ ra."},
+  {q:"Trace của A2 có <code>alignas(64)</code> (64 byte/bản ghi) hay không (56 byte). Đo 20 vòng đảo thứ tự ra gì?", opts:["Không alignas chậm hơn 16%, chắc chắn","Có alignas chậm hơn","Chênh ~1–3%, chưa tách được khỏi nhiễu; giữ alignas vì đúng nguyên tắc, không tốn gì","Lỗi biên dịch"], ans:2, why:"Lượt 7 vòng đầu cho 16% nhưng không lặp lại được. Mỗi từ tốn ~400 ns để băm, phần ghi trace chỉ vài lệnh, nên giành dòng cache là phần rất nhỏ."},
+  {q:"8 luồng trên 4 CPU: static,64 tụt còn 2,90× còn dynamic,64 giữ 3,86×. Vì sao?", opts:["Các luồng phải thay phiên trên 4 CPU; static cố định phần việc nên luồng bị tạm dừng làm cả đội chờ, dynamic cho luồng đó lấy ít khối hơn","dynamic băm nhanh hơn","Do false sharing","static bị lỗi ở 8 luồng"], ans:0, why:"Đúng bài toán cân tải: tải không đều có thể đến từ chính hệ điều hành chứ không chỉ từ dữ liệu."},
+  {q:"Vì sao A1/A2 mở thử một vùng <code>parallel</code> + <code>single</code> đọc <code>omp_get_num_threads()</code> trước khi đo?", opts:["Để làm nóng CPU","Bắt buộc theo cú pháp OpenMP","Để khởi tạo dữ liệu","OpenMP được phép cho ít luồng hơn số xin (vd OMP_THREAD_LIMIT); không kiểm thì CSV ghi sai số luồng"], ans:3, why:"Thiếu luồng thì chương trình báo lỗi, không chạy tiếp với số luồng ít hơn (test_reject_insufficient_threads, test_thread_limit_error)."},
+  {q:"Runner đo chạy xen kẽ (seq, omp@1, @2, @4, rồi lượt 2…) thay vì chạy hết các lượt seq rồi mới tới omp. Để làm gì?", opts:["Cho nhanh","Trạng thái máy trôi theo thời gian (xung, nhiệt, tải nền); xen kẽ để không cấu hình nào chịu riêng phần trôi","OpenMP yêu cầu","Tiết kiệm RAM"], ans:1, why:"Đợt 17/12 (chạy lần lượt) thấy t_init A1 2M của omp ngắn hơn seq ~10% dù phần đó không song song; đo xen kẽ 20 vòng thì không còn chênh."},
+  {q:"Speedup A1 40M ở 4 luồng: 1,76 (17/12) và 2,67 (19/12), cùng code cùng máy. Đọc thế nào?", opts:["Code 19/12 tốt hơn","Đo 17/12 sai","Nhờ thêm alignas","Bản 1 luồng hôm 19/12 chậm hơn 12% (mẫu số đổi) và 4 luồng đạt băng thông cao hơn; báo cáo ghi khoảng và ngày đo"], ans:3, why:"Speedup là phép chia: phải nhìn cả hai vế. Nguyên nhân máy chậm hơn (nghi turbo) chưa đo được trong WSL."},
+  {q:"Karp–Flatt: A2 1 triệu từ đo S = 3,44 ở p = 4. Phần tuần tự hiệu dụng f ≈ ?", opts:["0,54","0,054","0,16","0,34"], ans:1, why:"f = (p/S − 1)/(p − 1) = (4/3,44 − 1)/3 ≈ 0,054."},
+  {q:"Dòng 149 của A2 chỉ cắt ký tự <code>\\r</code> cuối dòng khi <code>!input.eof()</code>. Vì sao?", opts:["Cho nhanh","\\r đứng cuối file mà không có \\n theo sau không phải dấu xuống dòng; nó là một byte của từ cuối","eof luôn đúng","Để đếm dòng"], ans:1, why:"Bản P04 cắt mọi lúc; test_standalone_cr_at_eof_and_bad_timeout bắt lỗi này."},
+  {q:"Vì sao vòng song song A2 ghi <code>schedule(runtime)</code> rồi gọi <code>omp_set_schedule</code>?", opts:["Để tắt OpenMP","runtime luôn nhanh nhất","Một binary thử được cả static/dynamic/guided và mọi chunk mà không phải dịch lại","Bắt buộc khi có reduction"], ans:2, why:"--sched và --chunk được đọc lúc chạy rồi đặt bằng omp_set_schedule (dòng 136)."},
+  {q:"A2 đọc cờ <code>found</code> (atomic&lt;bool&gt;) bằng <code>memory_order_relaxed</code>. Vì sao đủ an toàn?", opts:["Cờ chỉ là gợi ý dừng: đọc muộn thì băm thêm vài từ, không sai; result được ghi trong critical và đọc sau rào chắn cuối vòng","relaxed là mức mạnh nhất","Không an toàn, đó là lỗi","Vì chỉ có 1 luồng ghi"], ans:0, why:"Vào/ra critical và rào chắn cuối vòng song song đều đồng bộ bộ nhớ, nên result luôn đọc đúng."},
+];
+
+const QKEY='simttss_quiz_v2';
+function load(){try{return JSON.parse(localStorage.getItem(QKEY)||'{}')}catch{return{}}}
+function save(s){try{localStorage.setItem(QKEY,JSON.stringify(s))}catch{}}
+let state=load(); let mode='all';
+function render(){
+  const host=document.getElementById('quizList'); host.innerHTML='';
+  let shown=0,correct=0,wrong=0;
+  QUIZ.forEach((item,i)=>{
+    const st=state[i]||{};
+    if(!st.correct && st.answered) wrong++;
+    if(mode==='wrong' && st.correct) return;
+    shown++;
+    const div=document.createElement('div');
+    div.className='q box'+(st.answered?' done':'');
+    div.innerHTML=`<div><b>Câu ${i+1}.</b> ${item.q}</div>`;
+    const opts=document.createElement('div'); opts.className='opts';
+    item.opts.forEach((o,j)=>{
+      const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+      if(st.answered){ if(j===item.ans) b.classList.add('right'); else if(st.pick===j) b.classList.add('wrong'); }
+      b.onclick=()=>{ if(state[i]&&state[i].answered) return;
+        state[i]={answered:true,correct:j===item.ans,pick:j}; save(state); render(); };
+      opts.appendChild(b);
+    });
+    div.appendChild(opts);
+    const why=document.createElement('div'); why.className='why';
+    why.innerHTML=(st.correct?'✅ Đúng. ':'❌ Chưa đúng. ')+item.why;
+    div.appendChild(why); host.appendChild(div);
+  });
+  Object.values(state).forEach(s=>{if(s.correct)correct++});
+  document.getElementById('qScore').textContent=correct;
+  document.getElementById('qTotal').textContent=QUIZ.length;
+  document.getElementById('qWrong').textContent=wrong;
+  if(mode==='wrong'&&shown===0) host.innerHTML='<div class="box">🎉 Hết câu nợ! Đã đúng tất cả câu từng sai.</div>';
+}
+document.getElementById('qOnlyWrong').onclick=()=>{mode='wrong';render()};
+document.getElementById('qAll').onclick=()=>{mode='all';render()};
+document.getElementById('qReset').onclick=()=>{state={};save(state);mode='all';render()};
+render();
+</script>
+</body>
+</html>

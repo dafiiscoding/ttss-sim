@@ -1,0 +1,29 @@
+# DEVELOPMENT_LOG — Nhật ký trao đổi, review & quyết định kỹ thuật
+
+> **Mô phỏng:** các dòng gán việc, review hay trao đổi cho từng thành viên trong file này là kịch bản dựng sẵn (xem `SIMULATION.md`), **không phải ghi chép việc họ đã làm**. Khi diễn tập, chỉ giữ dòng nào người đó đã làm thật và sửa cho đúng.
+
+> Lưu ý: Nhật ký này ghi lại các mốc quyết định kỹ thuật, bất đồng và review chéo theo từng Wave (xem `SIMULATION.md`).
+
+> Phần “Review” ghi sẵn là kịch bản: chỉ giữ sau khi người review đã đọc và chạy thật, và sửa theo đúng điều đã làm.
+
+## Wave 1 (`v0.1.0`)
+### P01 (Đức) — Khung repo & A1
+- **Bàn kế hoạch với AI & bác bỏ đề xuất:** Bác bỏ lưu file `.txt` 1.6 GB và `float`; chốt sinh vector trong RAM bằng `std::mt19937(seed)`, `double` + ngưỡng hỗn hợp `atol + rtol * |a|`, kiểm `omp_set_dynamic(0)` + probe thread.
+- **Review (An):** Xác nhận `dot.hpp`, `test_a1.cpp` (ca tổng bằng 0) và `test_a1_cli.py` đạt chuẩn.
+
+### P02 (Long) — Script sinh dữ liệu A2 (`gen_data.py`)
+- Dùng chuỗi tổng hợp theo seed cố định, cấm ghi đè file đã có và kiểm tra số hash khớp trước khi ghi.
+- **Review (Đức):** Kiểm tra đủ 4 vị trí (`first|mid|last|none`) x 2 thuật toán (`sha1|md5`) -> chốt đóng **Wave 1 (`v0.1.0`)**.
+
+## Wave 2 (`v0.2.0`) — P03 (An)
+- **Bàn chọn thư viện băm với AI & bác bỏ OpenSSL:**
+  - AI gợi ý link `-lcrypto` (OpenSSL). Nhóm bác bỏ vì dễ lệch phiên bản/lỗi link giữa 3 máy Windows/WSL.
+  - **Chốt:** Dùng `Cra3z/hashlib 1.1.2` (header-only, MIT) kèm `LICENSE` và `SOURCE.md`.
+- **Review chéo (Đức & Long):** Xác nhận output 9 dòng `key=value` đúng hợp đồng và cấu trúc đọc theo lô `words` sẵn sàng cho OpenMP ở Wave 3 -> chốt đóng **Wave 2 (`v0.2.0`)**.
+
+## Wave 3 (`v0.3.0`) — P04 (An)
+- **Bất đồng kỹ thuật #1 (`atomic` vs `omp cancel`):**
+  - AI gợi ý `#pragma omp cancel for` để dừng vòng lặp khi tìm thấy hash.
+  - Thử thực tế cho thấy `omp cancel` tắt mặc định nếu thiếu `OMP_CANCELLATION=true`.
+  - **Chốt (An + Đức):** Dùng `std::atomic<bool> found` bỏ qua bước băm ở các vòng lặp còn lại + `#pragma omp critical(a2_result)` để ghi `result`; ghi rõ ngữ nghĩa trong `ARCHITECTURE.md`.
+- **Review (Đức):** Xác nhận `scan_complete`, `timed_out`, `OMP_THREAD_LIMIT` và tổng `checked` trong `--trace` khớp tổng thực tế.
