@@ -21,7 +21,7 @@ def parse_kv(stdout: str) -> dict[str, str]:
     return out
 
 
-class TestA2Omp(unittest.TestCase):
+class TestA2Full(unittest.TestCase):
     def run_a2(self, args: list[str], env=None) -> dict[str, str]:
         p = subprocess.run([BIN, *args], env=env, capture_output=True, text=True, check=True)
         return parse_kv(p.stdout)
@@ -116,6 +116,45 @@ class TestA2Omp(unittest.TestCase):
                 env=env, capture_output=True, text=True,
             )
             self.assertNotEqual(p.returncode, 0)
+
+    def test_utf8_block_boundaries(self):
+        """Regression test: 17 block-boundary byte lengths containing bytes >= 0x80."""
+        lengths = [0, 1, 2, 54, 55, 56, 57, 62, 63, 64, 65, 66, 119, 120, 127, 128, 129]
+        with tempfile.TemporaryDirectory() as tmp:
+            for algo in ("sha1", "md5"):
+                for n in lengths:
+                    raw = (b"\xc3\xa9" * ((n // 2) + 1))[:n]
+                    wl = Path(tmp) / f"{algo}_{n}.txt"
+                    wl.write_bytes(raw + b"\n")
+                    target = hashlib.new(algo, raw).hexdigest()
+                    res = self.run_a2(["--wordlist", str(wl), "--target", target, "--algo", algo, "--variant", "omp", "--threads", "2"])
+                    self.assertEqual(res["status"], "found", f"Failed {algo} len={n} with UTF-8 >= 0x80")
+                    self.assertEqual(bytes.fromhex(res["result_hex"]), raw)
+
+    def test_reject_line_over_1mib(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            wl = Path(tmp) / "huge.txt"
+            wl.write_bytes(b"a" * (1024 * 1024 + 10) + b"\n")
+            target = hashlib.sha1(b"x").hexdigest()
+            p = subprocess.run([BIN, "--wordlist", str(wl), "--target", target, "--variant", "seq"], capture_output=True, text=True)
+            self.assertNotEqual(p.returncode, 0, "Must reject line > 1 MiB")
+
+    def test_standalone_cr_at_eof_and_bad_timeout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            wl = Path(tmp) / "cr_eof.txt"
+            raw = b"pass_with_cr\r"
+            wl.write_bytes(raw)
+            target = hashlib.sha1(raw).hexdigest()
+            res = self.run_a2(["--wordlist", str(wl), "--target", target, "--variant", "seq"])
+            self.assertEqual(res["status"], "found")
+            self.assertEqual(bytes.fromhex(res["result_hex"]), raw)
+
+            for bad_t in ("nan", "inf", "-1", "1.5s"):
+                p = subprocess.run(
+                    [BIN, "--wordlist", str(wl), "--target", target, "--variant", "seq", "--timeout", bad_t],
+                    capture_output=True, text=True,
+                )
+                self.assertNotEqual(p.returncode, 0, f"Must reject --timeout {bad_t}")
 
 
 if __name__ == "__main__":

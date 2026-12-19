@@ -33,3 +33,11 @@
   - Đề xuất đổi stdout `a2` sang CSV bị bác bỏ vì phá `test_a2.py` và khó đọc khi chạy tay.
   - **Chốt:** Giữ `key=value` ở `a2`; `run_bench.py` chuyển đổi về CSV 23 cột, tự băm xác minh `target_pos`, và tách rõ speedup cùng khối lượng việc (`none` / `early-exit off`) với tỷ số tìm sớm (`early-exit on`).
 - **Đóng Wave 3:** Cả `P04` và `P05` merge vào `main` -> tag **`v0.3.0`**.
+
+## Wave 4 (`v1.0.0`) — P06 (Long, nhánh `fix/a2-edge`)
+- **Phát hiện 4 lỗi thật qua kiểm chứng độc lập (3 test FAIL):**
+  1. `test_utf8_block_boundaries` FAIL trên các chuỗi `>= 64 byte` có byte `>= 0x80` — nguyên nhân do `hashlib::w_table_` đọc `char` có dấu (sign-extend) khi xử lý trực tiếp khối 64 byte.
+  2. `test_reject_line_over_1mib` FAIL — `std::getline` không chặn dòng >1 MiB.
+  3. `test_standalone_cr_at_eof_and_bad_timeout` FAIL — cắt nhầm `\r` ở cuối file không có LF.
+  4. Cùng test trên — `std::stod` chấp nhận `nan`/`inf` cho `--timeout`.
+- Đẩy commit tái hiện lỗi lên nhánh `fix/a2-edge` (chưa merge `main`) bàn giao cho An vá ở `P07`.
