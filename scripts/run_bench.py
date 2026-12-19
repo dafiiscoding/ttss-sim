@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark runner for A1 and A2 (MI4364) — outputs canonical 23-column CSV."""
+"""Benchmark runner for A1 and A2 (MI4364) — canonical 23-column CSV with 1 MiB bounded line check."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+MAX_LINE = 1024 * 1024
 CSV_FIELDS = [
     "bench", "variant", "size", "dataset_id", "seed", "hash", "target_hash", "target_pos",
     "early_exit", "threads", "sched", "chunk", "input_mode", "run", "status", "timed_out",
@@ -40,14 +41,34 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def iter_bounded_lines(path: Path):
+    with path.open("rb") as f:
+        while True:
+            raw = f.readline(MAX_LINE + 3)
+            if not raw:
+                break
+            has_lf = raw.endswith(b"\n")
+            if has_lf:
+                raw = raw[:-1]
+                if raw.endswith(b"\r"):
+                    raw = raw[:-1]
+            if len(raw) > MAX_LINE:
+                raise ValueError("wordlist line exceeds 1 MiB")
+            yield raw
+
+
 def verify_wordlist(path: Path, algo: str, target_hash: str, target_pos: str) -> tuple[int, str]:
-    """Read wordlist, count lines, and independently verify target_pos label."""
+    """Stream-read wordlist with 1 MiB line limit and independently verify target_pos label."""
     digest_id = sha256_file(path)
-    lines = path.read_bytes().splitlines()
-    n = len(lines)
+    n = 0
+    matches = []
+    target_l = target_hash.lower()
+    for idx, raw in enumerate(iter_bounded_lines(path)):
+        n += 1
+        if target_pos != "unknown" and hashlib.new(algo, raw).hexdigest() == target_l:
+            matches.append(idx)
     if target_pos == "unknown":
         return n, digest_id
-    matches = [i for i, raw in enumerate(lines) if hashlib.new(algo, raw).hexdigest() == target_hash.lower()]
     if target_pos == "none":
         if matches:
             raise ValueError(f"target_pos=none but found {len(matches)} match(es)")
