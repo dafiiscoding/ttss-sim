@@ -27,3 +27,9 @@
   - Thử thực tế cho thấy `omp cancel` tắt mặc định nếu thiếu `OMP_CANCELLATION=true`.
   - **Chốt (An + Đức):** Dùng `std::atomic<bool> found` bỏ qua bước băm ở các vòng lặp còn lại + `#pragma omp critical(a2_result)` để ghi `result`; ghi rõ ngữ nghĩa trong `ARCHITECTURE.md`.
 - **Review (Đức):** Xác nhận `scan_complete`, `timed_out`, `OMP_THREAD_LIMIT` và tổng `checked` trong `--trace` khớp tổng thực tế.
+
+## Wave 3 (`v0.3.0`) — P05 (Long)
+- **Bất đồng kỹ thuật #2 (P05 — Long + Đức):**
+  - Đề xuất đổi stdout `a2` sang CSV bị bác bỏ vì phá `test_a2.py` và khó đọc khi chạy tay.
+  - **Chốt:** Giữ `key=value` ở `a2`; `run_bench.py` chuyển đổi về CSV 23 cột, tự băm xác minh `target_pos`, và tách rõ speedup cùng khối lượng việc (`none` / `early-exit off`) với tỷ số tìm sớm (`early-exit on`).
+- **Đóng Wave 3:** Cả `P04` và `P05` merge vào `main` -> tag **`v0.3.0`**.
