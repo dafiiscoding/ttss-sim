@@ -7,4 +7,5 @@ Mọi hoạt động AI hỗ trợ được phân loại theo 3 mức: (1) Trự
 | Wave | Thành viên | Mức độ | Yêu cầu / Gợi ý AI | Phần tiếp nhận / bác bỏ | Cách kiểm chứng |
 |---|---|---|---|---|---|
 | Wave 1 (`P01`) | Đức | Mức 2 → Mức 1 | Gợi ý thiết kế dữ liệu A1 & boilerplate `main.cpp`/`build.sh` | **Bác bỏ** lưu file `.txt` & `float`; chốt `mt19937`, `double`, kiểm CLI & probe thread | `build.sh`, `./build/test_a1`, `tests/test_a1_cli.py` |
-| Wave 1 (`P02`) | Long | Mức 1 | Gợi ý cấu trúc CLI `argparse` cho `scripts/gen_data.py` | Tiếp nhận khung CLI, bổ sung kiểm tra chống ghi đè & xác minh số hash khớp | Sinh thử 4 vị trí x 2 thuật toán = 8/8 ca PASS |
+| Wave 1 (`P02`) | Long | Mức 1 | Gợi ý CLI `argparse` cho `scripts/gen_data.py` | Tiếp nhận khung CLI, bổ sung kiểm tra chống ghi đè & xác minh số hash khớp | Sinh thử 4 vị trí x 2 thuật toán = 8/8 ca PASS |
+| Wave 2 (`P03`) | An | Mức 2 → Mức 1 | Hỏi lựa chọn thư viện SHA-1/MD5 & khung CLI A2 `seq` | **Bác bỏ** OpenSSL `-lcrypto`; chọn `Cra3z/hashlib 1.1.2` header-only (MIT), cài đặt bản `seq` đọc lô `stream/memory` | `build.sh` (0 warning), `tests/test_a2.py` đối chiếu `hashlib` Python |

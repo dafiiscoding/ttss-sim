@@ -14,3 +14,9 @@
 ### P02 (Long) — Script sinh dữ liệu A2 (`gen_data.py`)
 - Dùng chuỗi tổng hợp theo seed cố định, cấm ghi đè file đã có và kiểm tra số hash khớp trước khi ghi.
 - **Review (Đức):** Kiểm tra đủ 4 vị trí (`first|mid|last|none`) x 2 thuật toán (`sha1|md5`) -> chốt đóng **Wave 1 (`v0.1.0`)**.
+
+## Wave 2 (`v0.2.0`) — P03 (An)
+- **Bàn chọn thư viện băm với AI & bác bỏ OpenSSL:**
+  - AI gợi ý link `-lcrypto` (OpenSSL). Nhóm bác bỏ vì dễ lệch phiên bản/lỗi link giữa 3 máy Windows/WSL.
+  - **Chốt:** Dùng `Cra3z/hashlib 1.1.2` (header-only, MIT) kèm `LICENSE` và `SOURCE.md`.
+- **Review chéo (Đức & Long):** Xác nhận output 9 dòng `key=value` đúng hợp đồng và cấu trúc đọc theo lô `words` sẵn sàng cho OpenMP ở Wave 3 -> chốt đóng **Wave 2 (`v0.2.0`)**.
