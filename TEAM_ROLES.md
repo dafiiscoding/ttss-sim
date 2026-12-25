@@ -11,5 +11,3 @@
 ## Quy tắc phối hợp
 - Mỗi thành viên chỉ sửa file trong phạm vi được giao; khi chạm file của người khác (như Long thêm test biên vào `tests/test_a2.py` ở Wave 4) phải trao đổi rõ và mở PR review chéo.
 - Không push thẳng lên `main`; mọi thay đổi đi qua nhánh riêng và merge `--no-ff`.
-
-
