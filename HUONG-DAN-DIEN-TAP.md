@@ -3,6 +3,8 @@
 Dự án bạn sẽ dựng là repo **`ttss-sim-dien-tap`** (Đức làm chủ), bắt đầu rỗng. Repo `ttss-sim` này chỉ là kho
 tài liệu và gói để chép ra. Làm **đúng thứ tự P01 → P11**; gói sau chỉ bắt đầu khi gói trước đã merge.
 
+> **Không muốn cài WSL?** Thành viên dùng Windows thuần (chỉ cần **Git Bash + `gh` CLI**) xem bản tuần tự riêng: [HUONG-DAN-WINDOWS-GH.md](HUONG-DAN-WINDOWS-GH.md).
+
 ## 0 · Ai làm gì
 
 | Gói | Người làm | Review | Nhánh | Tag sau khi merge |

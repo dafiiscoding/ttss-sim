@@ -19,7 +19,8 @@ Kết quả bộ đo chuẩn mới nhất (`results/p12_20261220_194322/`, **12 
 
 | Muốn | Làm |
 |---|---|
-| **Làm lần lượt 11 gói thành một dự án, commit bằng tài khoản của mình** | [HUONG-DAN-DIEN-TAP.md](HUONG-DAN-DIEN-TAP.md) |
+| **Làm lần lượt 11 gói thành một dự án (có WSL — build/test/đo đầy đủ)** | [HUONG-DAN-DIEN-TAP.md](HUONG-DAN-DIEN-TAP.md) |
+| **Windows KHÔNG cài WSL (chỉ dùng Git Bash + `gh` CLI)** | [HUONG-DAN-WINDOWS-GH.md](HUONG-DAN-WINDOWS-GH.md) |
 | Chạy thử bản hoàn chỉnh | mục "Chạy thử" bên dưới |
 | Hiểu dự án và ôn lý thuyết | mục "Đọc theo thứ tự" bên dưới |
 
