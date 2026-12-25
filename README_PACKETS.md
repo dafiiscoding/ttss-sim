@@ -1,6 +1,6 @@
-# BỘ PACKET MÔ PHỎNG VÒNG ĐỜI NHÓM — MI4364 (5 Wave · 10 Packet)
+# BỘ PACKET MÔ PHỎNG VÒNG ĐỜI NHÓM — MI4364 (6 Wave · 11 Packet)
 
-Thư mục này chứa 10 gói bàn giao (`packages/wave-*/Pxx_*/`) chia theo một trình tự phát triển mô phỏng của đề tài **Tính toán song song (`MI4364`)**:
+Thư mục này chứa 11 gói bàn giao (`packages/wave-*/Pxx_*/`) chia theo một trình tự phát triển mô phỏng của đề tài **Tính toán song song (`MI4364`)**:
 - **A1:** Tích vô hướng hai vector `double` (`seq` vs `OpenMP reduction`).
 - **A2:** Tấn công từ điển SHA-1/MD5 học thuật (`seq` → `OpenMP` → vá 4 lỗi biên: UTF-8 64B, đọc dòng 1 MiB, CR cuối file, timeout).
 
@@ -8,7 +8,7 @@ Thư mục này chứa 10 gói bàn giao (`packages/wave-*/Pxx_*/`) chia theo m�
 
 ---
 
-## Bản đồ 5 Wave · 10 Packet
+## Bản đồ 6 Wave · 11 Packet
 
 | Wave / Tag | Packet | Người phụ trách | Phụ thuộc | Nhánh Git | Nội dung cốt lõi |
 |---|---|---|---|---|---|
@@ -22,6 +22,7 @@ Thư mục này chứa 10 gói bàn giao (`packages/wave-*/Pxx_*/`) chia theo m�
 | **Wave 4** (`v1.0.0`) | [P08_long_results](packages/wave-4_v1.0.0/P08_long_results/HUONG_DAN.md) | Long (`20237354`) | `P07` | `perf/results-long` | Đồng bộ 1 MiB trong `run_bench.py`, đo benchmark thật, `results/ENV.md` + manifest SHA-256 |
 | **Wave 4** (`v1.0.0`) | [P09_duc_release-v1](packages/wave-4_v1.0.0/P09_duc_release-v1/HUONG_DAN.md) | Đức (`20237312`) | `P08` | `docs/release-v1` | Clean build, đồng bộ tài liệu, chốt `v1.0.0` (từ đây Đức làm `report/` độc lập khỏi `src/`) |
 | **Wave 5** (`v1.0.1`) | [P10_long_tech-fixes](packages/wave-5_v1.0.1/P10_long_tech-fixes/HUONG_DAN.md) | Long (`20237354`) · An review · Đức tag | `v1.0.0` | `fix/post-release-long` | Vá do AI rà soát tìm ra: `alignas(64)` Trace, `--trace` fail-fast (+test, 9 test), runner chạy xen kẽ, `summarize.py`/`plot_svg.py`/`extra_bench.sh`, tự đo lại |
+| **Wave 6** (`v1.1.0`) | [P11_long_p12-ext4-tools](packages/wave-6_v1.1.0/P11_long_p12-ext4-tools/HUONG_DAN.md) | Long (`20237354`) · An review · Đức tag | `v1.0.1` | `feat/p12-ext4-tools-long` | Bộ đo `p=1..nproc` trên `ext4` (`bench_p12.sh`, `check_p12.sh`), kiểm chứng giả thuyết (`bench_extra.py`, `exp_malloc.cpp`), `demo.sh`, `data/sample/mid_100.txt`, alias `--repeats` & `MAX_P` |
 
 ## Luật ghi nhật ký (áp dụng cho mọi phiên làm việc thật)
 

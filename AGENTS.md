@@ -5,7 +5,7 @@ Luật dự án này **ghi đè** luật chung của người dùng chỉ ở ph
 ## 0. Dự án này là gì (đọc trước khi làm bất cứ gì)
 
 `sim-team-project` là **MÔ PHỎNG CÓ NHÃN** vòng đời làm nhóm của BTL Tính toán song song
-(MI4364): 5 Wave · 10 gói P01–P10 · 3 vai (Đức/An/Long). Mục đích: **thử xem AI dựng được
+(MI4364): 6 Wave · 11 gói P01–P11 · 3 vai (Đức/An/Long). Mục đích: **thử xem AI dựng được
 một dự án hoàn chỉnh tới đâu và thành quả cuối trông thế nào** — KHÔNG phải để nộp.
 
 - **Bản TTSS thật đã nộp** ở một repo riêng khác. Dự án này **không đụng tới** repo đó.
@@ -27,8 +27,8 @@ chứng người thật đã làm. Mô phỏng vẫn phải trung thực ở t�
 
 ## 2. Bố cục
 
-- `release/` — cây nguồn **ráp từ 10 gói P01→P10**, build + test được (bản v1.0.1 "thành quả cuối"). Riêng `TEST_REPORT.md`, `results/ENV.md` và `results/` là số đo thật của máy đo, không nằm trong gói.
-- `packages/` — 10 gói rời (mỗi gói: `HUONG_DAN.md` + `files/`), nguồn để ráp ra `release/`.
+- `release/` — cây nguồn **ráp từ 11 gói P01→P11**, build + test được (bản `v1.1.0` "thành quả cuối"). Riêng `TEST_REPORT.md`, `results/ENV.md` và `results/` là số đo thật của máy đo, không nằm trong gói.
+- `packages/` — 11 gói rời (mỗi gói: `HUONG_DAN.md` + `files/`), nguồn để ráp ra `release/`.
 - `TONG-QUAN.html` — trang điều phối: toàn cảnh wave/gói + số thật + biểu đồ.
 - `TAI-LIEU-THAM-KHAO.html` — kiến thức nền + giới hạn + link tài liệu ngoài.
 - `QUY-TRINH-MO-PHONG.html` — kịch bản từng gói (prompt/chat/quyết định), ô điền phần thật.

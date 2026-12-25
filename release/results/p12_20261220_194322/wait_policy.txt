@@ -1,0 +1,7 @@
+# A1, OMP_WAIT_POLICY default/active/passive, trung vi 20 luot (us). Do sau dot p12_20261220_194322, cung binary.
+default 10000 seq 10 us | p=3 5 (S=1.94) | p=6 6 (S=1.73)
+default 100000 seq 96 us | p=3 115 (S=0.84) | p=6 156 (S=0.61)
+active 10000 seq 9 us | p=3 5 (S=1.88) | p=6 6 (S=1.70)
+active 100000 seq 94 us | p=3 33 (S=2.90) | p=6 19 (S=5.06)
+passive 10000 seq 9 us | p=3 74 (S=0.12) | p=6 148 (S=0.06)
+passive 100000 seq 101 us | p=3 156 (S=0.65) | p=6 220 (S=0.46)

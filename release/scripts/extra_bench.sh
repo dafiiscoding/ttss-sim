@@ -10,6 +10,7 @@ TMP=$(mktemp -d build/extra.XXXXXX)
 WL=data/wordlists
 SHA1=c67107001ddb0dc5c063ada5f61015ef194d8ad4   # sha1 of the fixed target word (gen_data.py)
 MD5=1a0b48be7dee2b35a3b362e331f0026f            # md5 of the same word
+MAX_P=${MAX_P:-$(nproc)}
 export OMP_PROC_BIND=true
 
 gen() {  # position algo size
@@ -79,9 +80,9 @@ for r in $(seq 1 20); do
 done
 
 echo "== 7. Summaries and plots"
-python3 scripts/summarize.py $OUT/a1_interleaved_r10.csv --max-p 4 --out $OUT/repeat_a1_summary.md
-python3 scripts/summarize.py $OUT/a2_*_interleaved_r10.csv --max-p 4 --out $OUT/repeat_a2_summary.md
-python3 scripts/summarize.py $OUT/a1_40M_threads_1-16.csv $OUT/a2_100k_static64_threads_1-16.csv $OUT/a2_*64.csv $OUT/a2_100k_*_early_on*.csv --max-p 4 --out $OUT/extra_summary.md
+python3 scripts/summarize.py $OUT/a1_interleaved_r10.csv --max-p "$MAX_P" --out $OUT/repeat_a1_summary.md
+python3 scripts/summarize.py $OUT/a2_*_interleaved_r10.csv --max-p "$MAX_P" --out $OUT/repeat_a2_summary.md
+python3 scripts/summarize.py $OUT/a1_40M_threads_1-16.csv $OUT/a2_100k_static64_threads_1-16.csv $OUT/a2_*64.csv $OUT/a2_100k_*_early_on*.csv --max-p "$MAX_P" --out $OUT/extra_summary.md
 python3 scripts/plot_svg.py $OUT/a1_interleaved_r10.csv --out $OUT/repeat_a1_scaling.svg --title "A1 scaling (interleaved, 10 runs)"
 python3 scripts/plot_svg.py $OUT/a2_*_interleaved_r10.csv --out $OUT/repeat_a2_scaling.svg --title "A2 scaling (interleaved, 10 runs)"
 python3 scripts/plot_svg.py $OUT/a2_100k_static64_threads_1-16.csv $OUT/a2_100k_dynamic64.csv $OUT/a2_100k_guided64.csv --out $OUT/sched_oversub_a2.svg --title "A2 100k sha1: static/dynamic/guided, 1-16 threads"

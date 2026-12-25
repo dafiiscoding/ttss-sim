@@ -1,7 +1,7 @@
-# Làm dự án: 10 gói, lần lượt, mỗi người commit bằng tài khoản của mình
+# Làm dự án: 11 gói, lần lượt, mỗi người commit bằng tài khoản của mình
 
 Dự án bạn sẽ dựng là repo **`ttss-sim-dien-tap`** (Đức làm chủ), bắt đầu rỗng. Repo `ttss-sim` này chỉ là kho
-tài liệu và gói để chép ra. Làm **đúng thứ tự P01 → P10**; gói sau chỉ bắt đầu khi gói trước đã merge.
+tài liệu và gói để chép ra. Làm **đúng thứ tự P01 → P11**; gói sau chỉ bắt đầu khi gói trước đã merge.
 
 ## 0 · Ai làm gì
 
@@ -17,6 +17,7 @@ tài liệu và gói để chép ra. Làm **đúng thứ tự P01 → P10**; gó
 | P08 đo thật | Long | An, Đức | `perf/results-long` | |
 | P09 phát hành | Đức | An | `docs/release-v1` | `v1.0.0` |
 | P10 vá sau phát hành | Long | An | `fix/post-release-long` | `v1.0.1` |
+| P11 bộ đo 12 CPU ext4 + demo | Long | An | `feat/p12-ext4-tools-long` | `v1.1.0` |
 
 ## 1 · Cài đặt, mỗi người làm một lần (trong WSL Ubuntu)
 
@@ -49,18 +50,34 @@ Thay `TEN_GITHUB_AN`, `TEN_GITHUB_LONG`; giữ nguyên `{owner}/{repo}` (gh tự
 Nên bật bảo vệ nhánh (miễn phí với repo công khai): **Settings → Branches → Add rule** cho `main`, chọn
 *Require a pull request before merging*, *Require approvals: 1*.
 
+**Lưu ý khi bật Branch Protection:** reviewer **bắt buộc** dùng `gh pr review "$PR" --approve` (không chỉ comment) thì `gh pr merge` mới cho gộp.
+
 **An và Long:** bấm chấp nhận lời mời (email, hoặc trang `github.com/TEN_GITHUB_DUC/ttss-sim-dien-tap/invitations`), rồi:
 
 ```bash
 cd ~ && gh repo clone TEN_GITHUB_DUC/ttss-sim-dien-tap
 ```
 
+## 3 · Nhật ký làm việc thật (`nhat-ky/`)
+
+Không sửa đè vào `DEVELOPMENT_LOG.md` vì các gói sau sẽ cập nhật file tích lũy đó. Việc **thật** mỗi người đã làm (hỏi AI gì, bỏ gì, ai phản ứng, lệnh đã chạy) ghi vào file riêng `nhat-ky/Pxx-<ten>.md` theo mẫu ngắn:
+
+```markdown
+# Pxx — <Tên người làm> (<YYYY-MM-DD>)
+- Prompt đã hỏi AI (nguyên văn):
+- Ý chính AI trả lời:
+- Nhận / bỏ / sửa gì và vì sao:
+- Ai phản ứng, nói gì; ai chốt:
+- Lệnh đã chạy và kết quả:
+```
+
+Khi có file `nhat-ky/Pxx-<ten>.md`, nhớ `git add nhat-ky/Pxx-<ten>.md` cùng gói đó.
+
 ## Trước mỗi gói
 
 - `git -C ~/ttss-sim pull` để lấy gói mới nhất.
 - Test không ra như ghi ở gói thì **dừng**, đừng commit; hỏi nhóm.
-- Ghi việc **thật** mình làm (hỏi AI gì, bỏ gì, ai phản ứng) vào file riêng `nhat-ky/Pxx-ten.md` rồi `git add` cùng gói.
-  Đừng ghi vào `DEVELOPMENT_LOG.md`: gói sau chép đè file đó.
+- **Quy ước PR:** luôn dùng `--title "[Pxx] <type>(<scope>): <tóm tắt>"` và `--body` nêu rõ thay đổi + test đã chạy (không dùng `--fill`). Khi review/merge, lấy số `PR` bằng `PR=$(gh pr list --head <nhánh> --json number -q '.[0].number')` để ổn định trên mọi bản `gh`.
 
 ## P01 · Khung repo và bài A1
 
@@ -82,23 +99,28 @@ git commit -m "chore(init): dung khung repo, chot hop dong PCAM va build.sh cho 
 git add src/a1_dotproduct/ tests/test_a1.cpp tests/test_a1_cli.py
 git commit -m "feat(a1): cai dat tich vo huong double seq+omp va bo test A1"
 git push -u origin HEAD
-gh pr create --fill --base main
+gh pr create --base main \
+  --title "[P01] feat(a1): khung repo, hợp đồng PCAM và bài A1 seq+omp" \
+  --body "Khởi tạo khung repo, build.sh (A1), cài đặt A1 double seq+omp và test.\n\nĐã kiểm: build.sh (0 warning), ./build/test_a1, test_a1_cli.py.\nReviewer (An): kiểm src/a1_dotproduct/* và ngưỡng sai số hỗn hợp."
 ```
 
 **An review:**
 
 ```bash
-cd ~/ttss-sim-dien-tap && git fetch && gh pr checkout feat/init-a1-duc
+cd ~/ttss-sim-dien-tap && git fetch
+PR=$(gh pr list --head feat/init-a1-duc --json number -q '.[0].number')
+gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py
-gh pr diff feat/init-a1-duc
-gh pr review feat/init-a1-duc --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr diff "$PR"
+gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 ```
 
 **Đức merge:**
 
 ```bash
 cd ~/ttss-sim-dien-tap
-gh pr merge feat/init-a1-duc --merge --delete-branch
+PR=$(gh pr list --head feat/init-a1-duc --json number -q '.[0].number')
+gh pr merge "$PR" --merge --delete-branch
 git switch main && git pull
 ```
 
@@ -118,31 +140,38 @@ for pos in first mid last none; do
   python3 scripts/gen_data.py --size 11 --seed 42 --position $pos --algo sha1 --output build/test_${pos}.txt
   python3 scripts/gen_data.py --size 11 --seed 42 --position $pos --algo md5 --output build/test_${pos}_md5.txt
 done
-git add scripts/gen_data.py README.md DEVELOPMENT_LOG.md AI_USAGE.md TEST_REPORT.md CHANGELOG.md
+# Nếu muốn ghi kết quả chạy thử vào TEST_REPORT.md thì tự sửa tay file TEST_REPORT.md trước khi git add.
+git add scripts/gen_data.py README.md DEVELOPMENT_LOG.md AI_USAGE.md CHANGELOG.md
+# (Thêm TEST_REPORT.md nếu bạn có sửa tay ở trên; thêm nhat-ky/P02-long.md nếu có ghi nhật ký.)
 git commit -m "feat(data): them script gen_data.py sinh wordlist tong hop theo seed"
 git push -u origin HEAD
-gh pr create --fill --base main
+gh pr create --base main \
+  --title "[P02] feat(data): script gen_data.py sinh wordlist theo seed" \
+  --body "Thêm scripts/gen_data.py sinh dữ liệu tổng hợp (4 vị trí x SHA-1/MD5), kiểm duy nhất hash và chống ghi đè.\n\nĐã kiểm: 8/8 ca size=11, seed=42.\nReviewer (Đức): kiểm vị trí từ đích và đóng Wave 1 (tag v0.1.0)."
 ```
 
 **Đức review:**
 
 ```bash
-cd ~/ttss-sim-dien-tap && git fetch && gh pr checkout feat/gen-data-long
+cd ~/ttss-sim-dien-tap && git fetch
+PR=$(gh pr list --head feat/gen-data-long --json number -q '.[0].number')
+gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1
 for pos in first mid last none; do
   rm -f build/test_${pos}.txt build/test_${pos}_md5.txt
   python3 scripts/gen_data.py --size 11 --seed 42 --position $pos --algo sha1 --output build/test_${pos}.txt
   python3 scripts/gen_data.py --size 11 --seed 42 --position $pos --algo md5 --output build/test_${pos}_md5.txt
 done
-gh pr diff feat/gen-data-long
-gh pr review feat/gen-data-long --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr diff "$PR"
+gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 ```
 
 **Đức merge và gắn tag `v0.1.0`:**
 
 ```bash
 cd ~/ttss-sim-dien-tap
-gh pr merge feat/gen-data-long --merge --delete-branch
+PR=$(gh pr list --head feat/gen-data-long --json number -q '.[0].number')
+gh pr merge "$PR" --merge --delete-branch
 git switch main && git pull
 git tag -a v0.1.0 -m "v0.1.0: A1 va gen_data"
 git push origin v0.1.0
@@ -163,26 +192,33 @@ bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py
 python3 tests/test_a2.py                     # OK
 git add src/vendor/hashlib/
 git commit -m "chore(vendor): tich hop Cra3z/hashlib 1.1.2 (MIT) kem LICENSE va SOURCE"
-git add src/a2_dict/main.cpp scripts/build.sh tests/test_a2.py README.md DEVELOPMENT_LOG.md AI_USAGE.md TEST_REPORT.md CHANGELOG.md
+# Tự cập nhật README.md và TEST_REPORT.md (trạng thái A2 seq, kết quả chạy thật) nếu muốn ghi kèm vào commit.
+git add src/a2_dict/main.cpp scripts/build.sh tests/test_a2.py DEVELOPMENT_LOG.md AI_USAGE.md CHANGELOG.md
+# (Thêm README.md TEST_REPORT.md nếu bạn có sửa tay; thêm nhat-ky/P03-an.md nếu có ghi nhật ký.)
 git commit -m "feat(a2): cai dat loi A2 tuan tu (SHA-1/MD5, stream/memory) va test_a2 seq"
 git push -u origin HEAD
-gh pr create --fill --base main
+gh pr create --base main \
+  --title "[P03] feat(a2): tích hợp hashlib (MIT) và A2 tuần tự" \
+  --body "Nhúng Cra3z/hashlib 1.1.2 (MIT), cài đặt A2 bản seq (SHA-1/MD5, stream/memory) và test_a2.py.\n\nĐã kiểm: build.sh, test_a1, test_a1_cli.py, test_a2.py.\nReviewer (Đức, Long): kiểm giao diện key=value và đọc theo lô."
 ```
 
 **Đức hoặc Long review:**
 
 ```bash
-cd ~/ttss-sim-dien-tap && git fetch && gh pr checkout feat/a2-seq-an
+cd ~/ttss-sim-dien-tap && git fetch
+PR=$(gh pr list --head feat/a2-seq-an --json number -q '.[0].number')
+gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py && python3 tests/test_a2.py
-gh pr diff feat/a2-seq-an
-gh pr review feat/a2-seq-an --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr diff "$PR"
+gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 ```
 
 **Đức merge và gắn tag `v0.2.0`:**
 
 ```bash
 cd ~/ttss-sim-dien-tap
-gh pr merge feat/a2-seq-an --merge --delete-branch
+PR=$(gh pr list --head feat/a2-seq-an --json number -q '.[0].number')
+gh pr merge "$PR" --merge --delete-branch
 git switch main && git pull
 git tag -a v0.2.0 -m "v0.2.0: A2 tuan tu"
 git push origin v0.2.0
@@ -203,23 +239,28 @@ bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py && pyth
 git add src/a2_dict/main.cpp tests/test_a2.py DEVELOPMENT_LOG.md AI_USAGE.md
 git commit -m "feat(a2): song song hoa OpenMP schedule(runtime), atomic early-exit, timeout va trace"
 git push -u origin HEAD
-gh pr create --fill --base main
+gh pr create --base main \
+  --title "[P04] feat(a2): song song hóa A2 với OpenMP, atomic early-exit, timeout và trace" \
+  --body "Thêm OpenMP schedule(runtime), cờ atomic early-exit, critical(a2_result), --timeout, --trace và mở rộng test_a2.py.\n\nĐã kiểm: build.sh, test_a1, test_a1_cli.py, test_a2.py.\nReviewer (Đức): kiểm ngữ nghĩa scan_complete, timed_out và trace."
 ```
 
 **Đức review:**
 
 ```bash
-cd ~/ttss-sim-dien-tap && git fetch && gh pr checkout feat/a2-omp-an
+cd ~/ttss-sim-dien-tap && git fetch
+PR=$(gh pr list --head feat/a2-omp-an --json number -q '.[0].number')
+gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py && python3 tests/test_a2.py
-gh pr diff feat/a2-omp-an
-gh pr review feat/a2-omp-an --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr diff "$PR"
+gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 ```
 
 **Đức merge:**
 
 ```bash
 cd ~/ttss-sim-dien-tap
-gh pr merge feat/a2-omp-an --merge --delete-branch
+PR=$(gh pr list --head feat/a2-omp-an --json number -q '.[0].number')
+gh pr merge "$PR" --merge --delete-branch
 git switch main && git pull
 ```
 
@@ -240,23 +281,28 @@ python3 tests/test_plot_bench.py             # OK
 git add scripts/run_bench.py scripts/plot_bench.py scripts/plot_trace.py tests/test_bench.py tests/test_plot_bench.py DEVELOPMENT_LOG.md AI_USAGE.md CHANGELOG.md
 git commit -m "feat(bench): them run_bench.py 23 cot, plot_bench/trace va bo test_bench"
 git push -u origin HEAD
-gh pr create --fill --base main
+gh pr create --base main \
+  --title "[P05] feat(bench): runner benchmark 23 cột và script vẽ biểu đồ" \
+  --body "Thêm run_bench.py (CSV 23 cột, xác minh target_pos độc lập), plot_bench.py, plot_trace.py và test.\n\nĐã kiểm: build.sh, test_bench.py, test_plot_bench.py.\nReviewer (Đức, An): kiểm schema 23 cột và đóng Wave 3 (tag v0.3.0)."
 ```
 
 **Đức hoặc An review:**
 
 ```bash
-cd ~/ttss-sim-dien-tap && git fetch && gh pr checkout feat/bench-long
+cd ~/ttss-sim-dien-tap && git fetch
+PR=$(gh pr list --head feat/bench-long --json number -q '.[0].number')
+gh pr checkout "$PR"
 bash scripts/build.sh && python3 tests/test_bench.py && python3 tests/test_plot_bench.py
-gh pr diff feat/bench-long
-gh pr review feat/bench-long --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr diff "$PR"
+gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 ```
 
 **Đức merge và gắn tag `v0.3.0`:**
 
 ```bash
 cd ~/ttss-sim-dien-tap
-gh pr merge feat/bench-long --merge --delete-branch
+PR=$(gh pr list --head feat/bench-long --json number -q '.[0].number')
+gh pr merge "$PR" --merge --delete-branch
 git switch main && git pull
 git tag -a v0.3.0 -m "v0.3.0: A2 OpenMP va bo do"
 git push origin v0.3.0
@@ -298,23 +344,28 @@ python3 tests/test_bench.py                  # tất cả OK
 git add src/a2_dict/main.cpp DEVELOPMENT_LOG.md AI_USAGE.md
 git commit -m "fix(a2): ep unsigned char sua loi UTF-8 64B, read_line 1MiB va xu ly CR/timeout"
 git push -u origin HEAD
-gh pr create --fill --base main
+gh pr create --base main \
+  --title "[P06-P07] fix(a2): tái hiện và vá 4 lỗi biên (UTF-8 64B, 1 MiB, CR, timeout)" \
+  --body "Commit 1 (Long): 3 test cạnh biên tái hiện 4 lỗi thật.\nCommit 2 (An): ép const unsigned char*, read_line 1 MiB, xử lý CR EOF và parse_timeout.\n\nĐã kiểm: build.sh, test_a1, test_a1_cli.py, test_a2.py (FAIL -> PASS), test_bench.py.\nReviewer (Long): xác nhận đúng 3 test đỏ trước đó đã xanh."
 ```
 
 **Long review:**
 
 ```bash
-cd ~/ttss-sim-dien-tap && git fetch && gh pr checkout fix/a2-edge
+cd ~/ttss-sim-dien-tap && git fetch
+PR=$(gh pr list --head fix/a2-edge --json number -q '.[0].number')
+gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py && python3 tests/test_a2.py
-gh pr diff fix/a2-edge
-gh pr review fix/a2-edge --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr diff "$PR"
+gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 ```
 
 **Đức merge:**
 
 ```bash
 cd ~/ttss-sim-dien-tap
-gh pr merge fix/a2-edge --merge --delete-branch
+PR=$(gh pr list --head fix/a2-edge --json number -q '.[0].number')
+gh pr merge "$PR" --merge --delete-branch
 git switch main && git pull
 ```
 
@@ -367,29 +418,38 @@ từ các file CSV. Muốn bảng trung vị/speedup tính sẵn:
 git add scripts/run_bench.py results/ TEST_REPORT.md
 git commit -m "perf(results): dong bo runner 1MiB, bo sung benchmark that, ENV.md va manifest SHA-256"
 git push -u origin HEAD
-gh pr create --fill --base main
+gh pr create --base main \
+  --title "[P08] perf(results): đồng bộ runner 1 MiB, đo benchmark thật và manifest SHA-256" \
+  --body "Đồng bộ kiểm tra dòng 1 MiB trong run_bench.py, thêm CSV đo thật trên máy người chạy, ENV.md, manifest SHA-256 và cập nhật TEST_REPORT.md.\n\nĐã kiểm: test_bench.py, sha256sum -c results/run_manifest.sha256.\nReviewer (An, Đức): đối chiếu số TEST_REPORT.md với CSV thô."
 ```
+
+**Lưu ý khi review P08:** `results/run_manifest.sha256` có ghi hash của `build/` và `data/wordlists/` (đều nằm trong `.gitignore`), nên trên máy reviewer không nên chạy thẳng `sha256sum -c` (sẽ báo thiếu file). Muốn kiểm lại: tự build + sinh lại wordlist bằng `gen_data.py --seed 42` rồi so dòng hash source/wordlist.
 
 **An hoặc Đức review:**
 
 ```bash
-cd ~/ttss-sim-dien-tap && git fetch && gh pr checkout perf/results-long
+cd ~/ttss-sim-dien-tap && git fetch
+PR=$(gh pr list --head perf/results-long --json number -q '.[0].number')
+gh pr checkout "$PR"
 column -s, -t results/a1_bench.csv | head       # đối chiếu với TEST_REPORT.md
-gh pr diff perf/results-long
-gh pr review perf/results-long --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr diff "$PR"
+gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 ```
 
 **Đức merge:**
 
 ```bash
 cd ~/ttss-sim-dien-tap
-gh pr merge perf/results-long --merge --delete-branch
+PR=$(gh pr list --head perf/results-long --json number -q '.[0].number')
+gh pr merge "$PR" --merge --delete-branch
 git switch main && git pull
 ```
 
 ## P09 · Phát hành v1.0.0
 
 **Người làm: Đức** · **Review: An** · Đọc trước: `~/ttss-sim/packages/wave-4_v1.0.0/P09_duc_release-v1/HUONG_DAN.md`
+
+`P09/files/` **không chứa** `TEST_REPORT.md` nữa nên không sợ đè mất số đo của `P08`.
 
 **Đức:**
 
@@ -398,14 +458,16 @@ cd ~/ttss-sim-dien-tap && git switch main && git pull
 git switch -c docs/release-v1
 cp -r ~/ttss-sim/packages/wave-4_v1.0.0/P09_duc_release-v1/files/. .
 git status                      # xem file nào đổi; đọc diff trước khi commit
-git restore TEST_REPORT.md                   # BẮT BUỘC: bản trong gói là mẫu trống, giữ số đo thật của P08
 rm -rf build/
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py && python3 tests/test_a2.py
 python3 tests/test_bench.py && python3 tests/test_plot_bench.py
-git add README.md CHANGELOG.md CONTRIBUTIONS.md TEST_REPORT.md
+git add README.md CHANGELOG.md CONTRIBUTIONS.md
+# (Thêm TEST_REPORT.md nếu Đức có bổ sung bảng tổng hợp cuối.)
 git commit -m "docs(release): dong bo tai lieu, cap nhat CONTRIBUTIONS va chot v1.0.0"
 git push -u origin HEAD
-gh pr create --fill --base main
+gh pr create --base main \
+  --title "[P09] docs(release): nghiệm thu clean build và phát hành v1.0.0" \
+  --body "Clean build, chạy lại đủ bộ test, cập nhật README/CHANGELOG/CONTRIBUTIONS và giữ nguyên số đo P08.\n\nĐã kiểm: clean build + 5 bộ test PASS.\nReviewer (An): kiểm đồng bộ tài liệu trước khi gắn tag v1.0.0."
 ```
 
 Trước khi merge: sửa `CONTRIBUTIONS.md` cho đúng việc từng người **đã thật sự làm**.
@@ -413,17 +475,20 @@ Trước khi merge: sửa `CONTRIBUTIONS.md` cho đúng việc từng người *
 **An review:**
 
 ```bash
-cd ~/ttss-sim-dien-tap && git fetch && gh pr checkout docs/release-v1
+cd ~/ttss-sim-dien-tap && git fetch
+PR=$(gh pr list --head docs/release-v1 --json number -q '.[0].number')
+gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py && python3 tests/test_a2.py
-gh pr diff docs/release-v1
-gh pr review docs/release-v1 --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr diff "$PR"
+gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 ```
 
 **Đức merge và gắn tag `v1.0.0`:**
 
 ```bash
 cd ~/ttss-sim-dien-tap
-gh pr merge docs/release-v1 --merge --delete-branch
+PR=$(gh pr list --head docs/release-v1 --json number -q '.[0].number')
+gh pr merge "$PR" --merge --delete-branch
 git switch main && git pull
 git tag -a v1.0.0 -m "v1.0.0: A1, A2 OpenMP, va loi bien, bo do"
 git push origin v1.0.0
@@ -461,41 +526,99 @@ git commit -m "perf(bench): chay xen ke cac cau hinh; them summarize.py, plot_sv
 git add README.md CHANGELOG.md AI_USAGE.md .gitignore TEST_REPORT.md results/
 git commit -m "docs(results): do lai xen ke + thi nghiem bo sung, cap nhat bao cao v1.0.1"
 git push -u origin HEAD
-gh pr create --fill --base main
+gh pr create --base main \
+  --title "[P10] fix(post-release): alignas(64) Trace, fail-fast trace, runner xen kẽ và v1.0.1" \
+  --body "Commit 1: alignas(64) cho Trace + từ chối --trace đã tồn tại trước khi quét (+test mới).\nCommit 2: runner chạy xen kẽ, thêm summarize.py, plot_svg.py, extra_bench.sh.\nCommit 3: đo lại xen kẽ + cập nhật tài liệu v1.0.1.\n\nĐã kiểm: build.sh, 5 bộ test, summarize.py --self-check.\nReviewer (An): kiểm test mới đỏ trên v1.0.0 và xanh trên HEAD."
 ```
 
 **An review:**
 
 ```bash
-cd ~/ttss-sim-dien-tap && git fetch && gh pr checkout fix/post-release-long
+cd ~/ttss-sim-dien-tap && git fetch
+PR=$(gh pr list --head fix/post-release-long --json number -q '.[0].number')
+gh pr checkout "$PR"
 git fetch --tags
 git checkout v1.0.0 -- src/a2_dict/main.cpp          # tạm lấy bản cũ
 bash scripts/build.sh && python3 tests/test_a2.py    # đúng 1 test FAIL
 git checkout HEAD -- src/a2_dict/main.cpp
 bash scripts/build.sh && python3 tests/test_a2.py    # 9/9 OK
-gh pr diff fix/post-release-long
-gh pr review fix/post-release-long --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr diff "$PR"
+gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 ```
 
 **Đức merge và gắn tag `v1.0.1`:**
 
 ```bash
 cd ~/ttss-sim-dien-tap
-gh pr merge fix/post-release-long --merge --delete-branch
+PR=$(gh pr list --head fix/post-release-long --json number -q '.[0].number')
+gh pr merge "$PR" --merge --delete-branch
 git switch main && git pull
 git tag -a v1.0.1 -m "v1.0.1: va ky thuat sau phat hanh va do lai"
 git push origin v1.0.1
+```
+
+## P11 · Bộ đo 12 CPU ext4, kiểm chứng giả thuyết và demo
+
+**Người làm: Long** · **Review: An** · Đọc trước: `~/ttss-sim/packages/wave-6_v1.1.0/P11_long_p12-ext4-tools/HUONG_DAN.md`
+
+**Long:**
+
+```bash
+cd ~/ttss-sim-dien-tap && git switch main && git pull
+git switch -c feat/p12-ext4-tools-long
+cp -r ~/ttss-sim/packages/wave-6_v1.1.0/P11_long_p12-ext4-tools/files/. .
+git status                      # xem file nào đổi; đọc diff trước khi commit
+bash -n scripts/build.sh scripts/extra_bench.sh scripts/bench_p12.sh scripts/check_p12.sh scripts/demo.sh
+python3 -m py_compile scripts/gen_data.py scripts/run_bench.py scripts/plot_bench.py scripts/plot_trace.py scripts/plot_svg.py scripts/summarize.py scripts/bench_extra.py
+bash scripts/build.sh
+./build/test_a1 && python3 tests/test_a1_cli.py && python3 tests/test_a2.py
+python3 tests/test_bench.py && python3 tests/test_plot_bench.py && python3 scripts/summarize.py --self-check
+bash scripts/demo.sh 2 100 mid static
+g++ -O3 -std=c++17 -pthread scripts/exp_malloc.cpp -o build/exp_malloc && ./build/exp_malloc data/sample/mid_100.txt single
+git add scripts/run_bench.py scripts/extra_bench.sh scripts/bench_p12.sh scripts/check_p12.sh scripts/bench_extra.py scripts/exp_malloc.cpp
+git commit -m "feat(bench): bo sung bench_p12, check_p12, bench_extra va alias --repeats"
+git add scripts/demo.sh data/sample/mid_100.txt
+git commit -m "feat(demo): them demo.sh va du lieu mau mid_100.txt"
+git add README.md CHANGELOG.md AI_USAGE.md DEVELOPMENT_LOG.md CONTRIBUTIONS.md
+git commit -m "docs(release): cap nhat tai lieu len v1.1.0"
+git push -u origin HEAD
+gh pr create --base main \
+  --title "[P11] feat(bench): bộ đo p=1..12 trên ext4, kiểm chứng giả thuyết, demo.sh và v1.1.0" \
+  --body "Thêm bench_p12.sh, check_p12.sh, bench_extra.py, exp_malloc.cpp, demo.sh, data/sample/mid_100.txt; thêm alias --repeats và bỏ hardcode --max-p 4.\n\nĐã kiểm: bash -n, py_compile, build.sh, đủ bộ test, demo.sh, exp_malloc.\nReviewer (An): kiểm diff run_bench.py/extra_bench.sh và chạy thử demo.sh."
+```
+
+**An review:**
+
+```bash
+cd ~/ttss-sim-dien-tap && git fetch
+PR=$(gh pr list --head feat/p12-ext4-tools-long --json number -q '.[0].number')
+gh pr checkout "$PR"
+bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a2.py && python3 tests/test_bench.py
+bash scripts/demo.sh 2 100 mid static
+gh pr diff "$PR"
+gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+```
+
+**Đức merge và gắn tag `v1.1.0`:**
+
+```bash
+cd ~/ttss-sim-dien-tap
+PR=$(gh pr list --head feat/p12-ext4-tools-long --json number -q '.[0].number')
+gh pr merge "$PR" --merge --delete-branch
+git switch main && git pull
+git tag -a v1.1.0 -m "v1.1.0: bo do p=1..nproc ext4, kiem chung gia thuyet va demo"
+git push origin v1.1.0
 ```
 
 ## Xong: so với đáp án
 
 ```bash
 cd ~/ttss-sim-dien-tap && git switch main && git pull
-diff -rq --exclude=.git --exclude=build --exclude=data --exclude=results --exclude=nhat-ky --exclude=__pycache__ --exclude=.venv . ~/ttss-sim/release
+diff -rq --exclude=.git --exclude=build --exclude=wordlists --exclude=results --exclude=nhat-ky --exclude=__pycache__ --exclude=.venv . ~/ttss-sim/release
 git log --first-parent --oneline main
 ```
 
-Chỉ được khác `TEST_REPORT.md` (số của bạn) và file bạn cố ý sửa tay.
+Chỉ được khác `TEST_REPORT.md` (số của bạn) và file bạn cố ý sửa tay. Dữ liệu mẫu `data/sample/mid_100.txt` phải khớp.
 
 ## Kẹt thì xem
 
@@ -506,4 +629,5 @@ Chỉ được khác `TEST_REPORT.md` (số của bạn) và file bạn cố ý 
 | `run_bench.py` từ chối ghi | File CSV đã có. Đổi tên file cũ; runner cố ý không ghi đè. |
 | `gh pr create` báo `No commits between` | Quên `git commit`. |
 | Không approve được PR | GitHub không cho tự approve PR của mình; người khác phải review. |
+| `gh pr merge` bị chặn dù đã review | Nếu bật Branch Protection, reviewer phải dùng `--approve`, không chỉ comment. |
 | Merge báo xung đột | Bạn tạo nhánh khi gói trước chưa merge. `git switch main && git pull`, tạo nhánh mới, chép lại gói. |

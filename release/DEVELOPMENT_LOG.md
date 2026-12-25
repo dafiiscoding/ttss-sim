@@ -45,3 +45,10 @@
 ## Wave 4 (`v1.0.0`) — P07 (An)
 - **P07 (An):** Vá `const unsigned char*`, thêm `read_line()` đệm 1 MiB, sửa cắt `\r` (`!input.eof()`) và `parse_timeout()` trong `src/a2_dict/main.cpp` → toàn bộ `tests/test_a2.py` chuyển **FAIL → PASS 100%**.
 - **Review (Long & Đức):** Xác nhận PASS, merge `--no-ff` nhánh `fix/a2-edge` vào `main`.
+
+## Wave 6 (`v1.1.0`) — P11 (Long)
+- **Đồng bộ công cụ đo 12 CPU ext4 & kiểm chứng giả thuyết:**
+  - Bổ sung `bench_p12.sh`, `check_p12.sh`, `bench_extra.py`, `exp_malloc.cpp`, `demo.sh`, `data/sample/mid_100.txt`.
+  - Thêm alias `--repeats` cho `--runs` trong `run_bench.py`; bỏ hardcode `--max-p 4` trong `extra_bench.sh` (`MAX_P=${MAX_P:-$(nproc)}`).
+  - Các script mới tự sinh wordlist nếu thiếu và tự fallback `plot_svg.py` nếu máy thiếu `matplotlib`.
+- **Review (An & Đức):** Xác nhận toàn bộ test, `demo.sh`, `exp_malloc` và đối chiếu bộ số thật `p12_20261220_194322/` + `extra_20261221_002631/` -> tag **`v1.1.0`**.

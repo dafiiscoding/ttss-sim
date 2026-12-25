@@ -1,4 +1,4 @@
-# TEST_REPORT — Báo cáo kiểm thử tổng hợp (`v1.0.1`)
+# TEST_REPORT — Báo cáo kiểm thử tổng hợp (`v1.1.0`)
 
 > Chạy trực tiếp trên WSL2 Ubuntu 24.04 (g++ 13.3.0, Python 3.12.3), trên cây nguồn ráp từ 9 gói
 > P01→P09 cộng gói vá P10 (thư mục `release/`). Hai đợt đo:
@@ -172,10 +172,85 @@ speedup xuống. Đây là **suy luận**, chưa đo xung nhịp (WSL không đ�
 Hệ quả: báo cáo nên ghi **khoảng** kèm ngày đo, và khi so speedup giữa hai lần đo phải xem cả hai vế của phép chia.
 Kết luận định tính (A1 memory-bound, A2 compute-bound, cả chương trình chỉ nhanh 1,05–1,5×) đúng ở cả hai đợt.
 
+### 5.7 Đo 20/12 khi WSL được cấp 12 CPU (`results/2026-12-20-12cpu/`)
+
+Cùng máy, cùng mã và cùng `run_bench.py`; 10 lượt xen kẽ, `static,64`, `OMP_PROC_BIND=true`, `OMP_PLACES=cores`.
+Speedup phần tính (`t_compute`, trung vị) so với bản tuần tự đo trong cùng đợt:
+
+| Bài, cỡ | p=2 | p=4 | p=8 | p=12 | p=16 (quá số CPU) |
+|---|---|---|---|---|---|
+| A1, N=10^7 | 1,75 | 2,04 | 2,09 | 2,19 | 1,97 |
+| A1, N=4·10^7 | 1,77 | 2,02 | 2,20 | 2,19 | 2,17 |
+| A2, 100k từ | 1,98 | 3,81 | 5,68 | 3,73 | 5,55 |
+| A2, 1M từ | 1,84 | 3,23 | 5,59 | 6,93 | 6,32 |
+
+- A1 gần như đứng yên từ 4 luồng: phù hợp với giới hạn băng thông bộ nhớ.
+- A2 1M còn tăng đến 12 luồng (`t_total` chỉ 1,60×). Máy có 6 nhân vật lý nên phần vượt 6× nhiều khả năng nhờ siêu phân luồng (chưa đo riêng).
+- A2 100k ở 12 luồng có hai cụm thời gian (khoảng 4–5 ms và 9–11 ms trong 10 lượt), trung vị 3,73× không đại diện; chưa rõ nguyên nhân.
+- Không so trực tiếp với bảng 17/12 và 19/12: khi đó WSL chỉ có 4 CPU.
+
+### 5.8 Bộ đo chuẩn mới nhất trên `ext4`, `p = 1..12` (`results/p12_20261220_194322/`)
+
+15 tệp CSV (**5.200 lượt chạy**), WSL2 Ubuntu 24.04 cấp **12 CPU logic** (Intel Core i7-10750H, 6 nhân / 12 luồng),
+mã và dữ liệu trên ổ **`ext4`** của WSL (`/home/doand/btl-ttss-bench`), `OMP_PROC_BIND=true`, `OMP_PLACES=cores`,
+máy cắm sạc, 20 lượt/cấu hình, A2 đo trước A1 (20–21/12/2026).
+
+> **Minh bạch nguồn gốc (provenance):** hai thư mục `p12_20261220_194322/` và `extra_20261221_002631/`
+> được đo trực tiếp trên cây nguồn `btl-ttss` ngày 20–21/12 (trước 2 bản vá `P10` chỉ chạm `--trace`:
+> `alignas(64)` và fail-fast `--trace`, không ảnh hưởng các lượt benchmark không bật `--trace`).
+> `manifest.sha256` bên trong được giữ nguyên byte gốc lúc đo (`extra_20261221_002631/manifest.sha256` kiểm 6/6 OK).
+
+**A1 — tốc độ phần tính (ms, trung vị) và speedup:**
+
+| cỡ $N$ | seq (ms) | $S_4$ | $S_6$ | $S_8$ | $S_{12}$ | Ghi chú |
+|---|---:|---:|---:|---:|---:|---|
+| $10^3$ | 0,001 | — | 0,38 | — | 0,28 | quá nhỏ, overhead lấn át |
+| $10^4$ | 0,010 | — | 1,73 | — | 1,56 | có lợi ít (đỉnh 1,92 tại $p=3$) |
+| $10^5$ | 0,094 | — | 0,63 | — | 0,55 | ngoại lệ: luồng ngủ; đối chứng `OMP_WAIT_POLICY=active` cho $S_6=5,06$ (`wait_policy.txt`) |
+| $10^6$ | 1,179 | 2,19 | 1,99 | 1,96 | 1,94 | đỉnh 2,30 tại $p=3$ |
+| $10^7$ | 10,604 | 2,00 | 2,14 | 2,11 | 2,03 | bão hòa băng thông |
+| $10^8$ | 106,335 | 2,12 | 2,15 | 2,24 | 2,14 | băng thông ~15 → ~32 GB/s rồi phẳng |
+
+**A2 quét hết (`position=none`, `static`, `chunk=1`) — trung vị phần băm và speedup:**
+
+| cỡ từ điển | seq (ms) | $S_4$ | $S_6$ | $S_{12}$ | Ghi chú |
+|---|---:|---:|---:|---:|---|
+| 100 | 0,032 | — | 2,94 | 3,75 | vài chục $\mu$s vẫn có lợi rõ |
+| 1.000 | 0,315 | — | 3,77 | 6,74 | |
+| 10.000 | 3,210 | 3,14 | 3,97 | 5,47 | đỉnh 5,76 tại $p=10$ |
+| 100.000 | 32,066 | 3,83 | 5,40 | 3,76 | $p=11$ đạt 7,04; $p=12$ tụt do 14/20 lượt chậm gấp đôi |
+| 1.000.000 | 297,820 | 3,52 | 4,09 | 6,56 | cả chương trình (`t_total`): $S_{12}=2,59$ |
+
+**So 3 lịch (100k từ, `none`, `chunk=1`, dùng chung mốc tuần tự 32,1 ms của cấu hình `static`):**
+- Đến $p=6$: ba lịch sát nhau (`static` 5,40, `dynamic` 5,01, `guided` 5,73).
+- Ở $p=12$: `guided` **8,23**, `dynamic` **7,33**, `static` **3,76** (do luồng vào muộn khiến `static` phải chờ).
+
+**Vị trí đích và `early-exit` (100k từ, `static,1`, 12 luồng):**
+- `first/on`: seq 0,001 ms (1 hash) vs 12T 0,364 ms (1.038 hash) → tỷ số **0,004×** (khác việc).
+- `mid/on`: seq 15,406 ms (50.001 hash) vs 12T 2,265 ms (50.536 hash) → **6,80×** (khác việc).
+- `none/off`: seq 32,066 ms vs 12T 8,531 ms (cùng 100.000 hash) → **3,76×**.
+
+**Phân rã pha và Định luật Amdahl (bộ `ext4` 12 CPU):**
+- **A1 ($N=10^8$):** `t_init` 1.454,4 ms / `t_total` 1.563,7 ms ($s \approx 93,2\%$, trần $1/s \approx 1,07$); $S_{12}$ cả chương trình **1,06×**.
+- **A2 (1M từ):** `t_io` tăng từ 69,6 ms (seq) lên 78,9 ms ($p=2$) và **82,5 ms** ($p=12$); phần tính 297,8 → 45,4 ms (**6,56×**); `t_total` 378,4 → 145,9 ms (**2,59×**, thấp hơn mức 3,00× nếu `t_io` giữ nguyên 69,6 ms).
+
+**Lượt chậm ở số luồng cao & TSan (`check.txt`, `slow_runs.csv`):**
+- A2 100k `static,1`, 40 lượt xen kẽ kèm `--trace`: ở $p=12$ có **9–16/40 lượt chậm** (t = 9,0–9,9 ms so với 4,4–4,6 ms) đi kèm lệch giờ vào 4,0–5,7 ms (mọi cách ghim và `passive` đều không mất hẳn). Ở $p=6$: 15/40 lượt chậm nhưng lệch giờ vào chỉ 0,06 ms.
+- TSan (Clang 18 + Archer), $p=8$ và $12$: **50/50 lượt exit 0, 0 báo cáo**; đối chứng race cố ý (`s+=i`, 12 luồng) bắt **1 báo cáo**.
+
+### 5.9 Đợt đo bổ sung kiểm giả thuyết (`results/extra_20261221_002631/`)
+
+Cùng máy, 20 lượt xen kẽ trên `ext4` (chạy bằng `scripts/bench_extra.py` và `scripts/exp_malloc.cpp`; trạng thái máy khác bộ `p12_20261220_194322` nên chỉ so sánh trong cùng đợt):
+- **`io` & `malloc`:** thời gian đọc 1M từ tăng thêm **~10 ms (+12%)** ngay khi tiến trình có luồng thứ hai, rồi phẳng tới $p=12$. Chương trình nhỏ không OpenMP (`exp_malloc.cpp`) cũng chậm thêm **7,7 ms** khi có một luồng ngủ và **9,1 ms** khi luồng đó đã `join()`. Đã bác bỏ giả thuyết spin-wait (`OMP_WAIT_POLICY=passive` cho 92 ms, ngang mặc định) và ghim luồng (không ghim 91 ms; seq ghim CPU 0 là 82 ms). Cơ chế glibc `malloc` chuyển sang đa luồng là **suy luận** (chưa đo bằng profiler).
+- **`ht` (giả thuyết chung nhân vật lý):** 2 luồng trên CPU 0,1 (WSL báo chung nhân) chạy **171 ms**, trên CPU 0,2 chạy **172 ms** → **không ủng hộ** giả thuyết "hai luồng chung nhân nên chậm".
+- **`hw` (trần phần cứng/máy ảo):** 6 tiến trình tuần tự độc lập chạy cùng lúc đạt **~4,6×**, 12 tiến trình đạt **~6,5×** — gần bằng speedup OpenMP, cho thấy phần hao hụt nằm ở máy/máy ảo (tần số, SMT, nhiệt là suy luận).
+- **`skew` (tải lệch tổng hợp, 10% từ dài 1.000 byte):** khi từ nặng dồn ở đầu, `guided` cho kết quả ngang `static` chia khối (mật khẩu thật thường ≤55 byte nên tải thực tế đều).
+
 ## 6. Còn để ngỏ
 
 - Đo trên Linux native (ext4, không qua máy ảo) để tách phần chậm do `/mnt/c`.
 - Tìm nguyên nhân chênh lệch giữa các ngày: đo trên Linux native để đọc được xung nhịp, hoặc ghi kèm chế độ nguồn điện (cắm sạc/pin, Power mode của Windows) mỗi lần đo.
+- Tìm nguyên nhân hai cụm thời gian của A2 100k ở 12 luồng (mục 5.7): lặp lại nhiều lượt, ghi `--trace` để xem luồng nào đến chậm.
 
 ## 7. Giới hạn đã biết của mã (không phải lỗi; ghi để không ai hiểu nhầm)
 

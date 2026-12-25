@@ -191,7 +191,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Benchmark runner for A1/A2 (MI4364)")
     p.add_argument("--kind", choices=("a1", "a2"), required=True)
     p.add_argument("--output", required=True)
-    p.add_argument("--runs", type=int, default=5)
+    p.add_argument("--runs", "--repeats", dest="runs", type=int, default=5)
     p.add_argument("--threads", default="")
     p.add_argument("--sizes", default="100000,1000000")
     p.add_argument("--seed", type=int, default=42)

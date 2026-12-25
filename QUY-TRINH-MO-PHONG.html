@@ -128,7 +128,16 @@ const D=[
  why:"Mã AI viết vẫn phải có người hiểu và chịu trách nhiệm; số đo chỉ đến từ máy của người ghi.",
  react:"Ghi dòng P10 vào AI_USAGE: AI viết diff, người kiểm và đo.",
  check:"test_a2.py 9/9 · summarize.py --self-check · bash scripts/extra_bench.sh results/<ngày> · dataset_id khớp",
- think:"Vì sao đổi thứ tự chạy benchmark lại làm đổi số đo? Một lượt đo cho alignas nhanh hơn 16%, hai lượt sau chỉ 1–3%: báo cáo con số nào, vì sao?"}
+ think:"Vì sao đổi thứ tự chạy benchmark lại làm đổi số đo? Một lượt đo cho alignas nhanh hơn 16%, hai lượt sau chỉ 1–3%: báo cáo con số nào, vì sao?"},
+{id:"P11",who:"Long",wave:"Wave 6 · bộ đo 12 CPU ext4 và demo (v1.1.0)",
+ ask:"Khi WSL được cấp 12 CPU trên ext4, cần bổ sung script đo, kiểm chứng giả thuyết và demo thế nào cho máy khác chạy lại được?",
+ ai:"Đề xuất đồng bộ bench_p12.sh, check_p12.sh, bench_extra.py, exp_malloc.cpp, demo.sh và mẫu data/sample/mid_100.txt.",
+ chat:[["Long","bench_p12.sh gọi --repeats còn sim dùng --runs, và extra_bench.sh đang khóa --max-p 4."],["An","Thêm alias --repeats và lấy MAX_P từ nproc; script mới phải tự sinh wordlist nếu thiếu."],["Đức","Giữ nguyên manifest.sha256 gốc của đợt đo 20–21/12 và ghi rõ provenance trong TEST_REPORT."]],
+ dec:"Long tách 3 commit, An kiểm diff run_bench/extra_bench + chạy thử demo.sh, Đức merge và tag v1.1.0.",
+ why:"Mọi script đo và kiểm chứng phải chạy được trên bản clone sạch, không phụ thuộc số CPU cố định hay matplotlib.",
+ react:"Ghi dòng P11 vào AI_USAGE kèm ghi chú provenance của bộ p12 và extra.",
+ check:"bash -n · py_compile · build.sh · đủ bộ test · demo.sh 2 100 mid static · exp_malloc",
+ think:"Vì sao p=12 static 100k hay có lượt chậm gấp đôi, và vì sao giả thuyết chung nhân bị bác bỏ bởi đo trực tiếp?"}
 ];
 const TPL="Ngày / người làm:\nPrompt tớ thật sự đã hỏi (dán nguyên văn):\nAI trả lời (ý chính hoặc dán đoạn):\nTớ nhận / bỏ / sửa gì, vì sao:\nAi phản ứng, nói gì:\nAi chốt:\nLệnh đã chạy và kết quả (dán output):\nCòn chưa chắc:\n";
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};

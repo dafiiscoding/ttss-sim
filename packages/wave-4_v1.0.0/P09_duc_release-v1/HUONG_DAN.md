@@ -20,11 +20,11 @@ python3 tests/test_bench.py
 python3 tests/test_plot_bench.py
 ```
 
-> **Không copy đè `TEST_REPORT.md`.** Bản trong `files/` là mẫu trống. Giữ số đo của `P08` đang có trong repo, chỉ chép thêm bảng tổng hợp vào cuối file.
+> **Ghi chú:** `P09/files/` không chứa `TEST_REPORT.md` để tránh ghi đè mất số đo của `P08`. Giữ nguyên số đo hiện có trong repo; nếu bổ sung bảng tổng hợp cuối thì tự sửa và thêm `TEST_REPORT.md` vào `git add`.
 
 ## 4. Commit & Gắn tag `v1.0.0`
 ```bash
-git add README.md CHANGELOG.md CONTRIBUTIONS.md TEST_REPORT.md
+git add README.md CHANGELOG.md CONTRIBUTIONS.md
 git commit -m "docs(release): dong bo tai lieu, cap nhat CONTRIBUTIONS va chot v1.0.0"
 # Sau khi merge vào main:
 git switch main && git pull

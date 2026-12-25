@@ -3,12 +3,15 @@
 > Số dưới đây lấy trực tiếp từ `lscpu` / `free -h` / `uname -r` / `g++ --version`
 > trên máy đo ngày **2026-12-17**. Mọi CSV trong `results/` (17/12) và `results/2026-12-19/` (19/12)
 > sinh từ cùng máy, cùng môi trường này.
+> Từ 20/12/2026 WSL2 được cấp 12 CPU; đợt đo nhanh 20/12 (`/mnt/c`) có môi trường riêng ở `results/2026-12-20-12cpu/ENV.md`.
+> Bộ đo chuẩn mới nhất 20–21/12/2026 (12 CPU, ổ `ext4`, 20 lượt/cấu hình, A2 trước A1) ở `results/p12_20261220_194322/ENV.md`.
+> Đợt đo bổ sung kiểm giả thuyết (`io`, `malloc`, `ht`, `hw`, `skew`, 20 lượt xen kẽ, `ext4`) ở `results/extra_20261221_002631/ENV.md`.
 
 ## Cấu hình phần cứng / phần mềm
 
 | Mục | Giá trị |
 |---|---|
-| Ngày đo | 2026-12-17 (bộ chính `v1.0.0`), 2026-12-19 (đo lại xen kẽ + thí nghiệm bổ sung, `v1.0.1`) |
+| Ngày đo | 2026-12-17 (`v1.0.0`, 4 CPU `/mnt/c`), 2026-12-19 (`v1.0.1`, 4 CPU `/mnt/c`), 2026-12-20 (`2026-12-20-12cpu`, 12 CPU `/mnt/c`), **2026-12-20–21 (`p12_20261220_194322` & `extra_20261221_002631`, 12 CPU `ext4`, `v1.1.0`)** |
 | CPU (host) | Intel Core i7-10750H @ 2.60 GHz — **6 nhân vật lý / 12 luồng** |
 | **CPU mà WSL2 báo** | **4 CPU logic**; lscpu báo 2 nhân × 2 luồng/nhân (Thread(s) per core=2, Core(s) per socket=2, Socket=1) — chỉ là nhãn máy ảo; phép đo 18/12 cho thấy 4 CPU ảo chạy trên 4 nhân thật riêng (xem dưới) |
 | `nproc` / affinity | 4 / 4 |

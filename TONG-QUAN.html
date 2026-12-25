@@ -62,7 +62,7 @@
 <body>
 <header><div class="wrap">
   <h1>sim-team-project — Tổng quan thành quả</h1>
-  <div class="sub">Mô phỏng vòng đời làm nhóm BTL Tính toán song song (MI4364) · 5 Wave · 10 gói · 3 vai · ráp thành repo <code>v1.0.1</code> build/test được · đo thật trên WSL2 (17/12 và 19/12)</div>
+  <div class="sub">Mô phỏng vòng đời làm nhóm BTL Tính toán song song (MI4364) · 6 Wave · 11 gói · 3 vai · ráp thành repo <code>v1.1.0</code> build/test được · đo thật trên WSL2 (17/12, 19/12 và 20–21/12 12 CPU ext4)</div>
   <div class="banner">⚠️ <b>Đây là MÔ PHỎNG, không phải bài nộp.</b> Bản TTSS thật đã nộp ở repo khác.
    Lớp "vòng đời nhóm" (chia vai, thứ tự wave, đoạn hội thoại) là <b>dàn dựng để trình diễn</b>.
    Nhưng mọi <b>mã và số liệu bên dưới là thật</b>: build 0 warning, test PASS, benchmark chạy trực tiếp ≥5 lượt/cấu hình (đợt 19/12: 10 lượt, chạy xen kẽ).</div>
@@ -71,11 +71,11 @@
 <div class="wrap">
 
   <div class="grid cards">
-    <div class="card kpi"><div class="n">10</div><div class="l">gói ráp thành repo</div></div>
+    <div class="card kpi"><div class="n">11</div><div class="l">gói ráp thành repo</div></div>
     <div class="card kpi"><div class="n pass">0</div><div class="l">warning khi build</div></div>
-    <div class="card kpi"><div class="n pass">6/6</div><div class="l">bộ test & self-check PASS</div></div>
-    <div class="card kpi"><div class="n">2</div><div class="l">đợt đo (17/12, 19/12)</div></div>
-    <div class="card kpi"><div class="n">5–10</div><div class="l">lượt/cấu hình (đề: ≥5)</div></div>
+    <div class="card kpi"><div class="n pass">6/6</div><div class="l">bộ test &amp; self-check PASS</div></div>
+    <div class="card kpi"><div class="n">4</div><div class="l">đợt đo (tới 12 CPU ext4)</div></div>
+    <div class="card kpi"><div class="n">5–20</div><div class="l">lượt/cấu hình (đề: ≥5)</div></div>
   </div>
 
   <h2>1. Thật vs mô phỏng — ranh giới</h2>
@@ -88,7 +88,7 @@
     <tr><td>ENV: lấy từ <code>lscpu</code>/<code>free</code>/<code>g++ --version</code></td><td>Lời "review xác nhận PASS" viết sẵn</td></tr>
   </table>
 
-  <h2>2. Bản đồ 5 Wave · 10 gói · 3 vai</h2>
+  <h2>2. Bản đồ 6 Wave · 11 gói · 3 vai</h2>
   <p class="sub">Màu viền = người phụ trách:
     <span class="pill" style="border-color:var(--duc);color:var(--duc)">Đức</span>
     <span class="pill" style="border-color:var(--an);color:var(--an)">An</span>
@@ -123,6 +123,11 @@
   <div class="wave"><div class="tag">WAVE 5 · <code>v1.0.1</code> — vá sau release (AI rà soát tìm ra), đo lại</div>
     <div class="pk">
       <div class="pbox long"><div class="id">P10</div><div class="who">Long · An review · Đức tag</div><div class="d"><code>alignas(64)</code> Trace, <code>--trace</code> báo lỗi trước khi quét (+test), runner chạy xen kẽ, <code>summarize.py</code>/<code>plot_svg.py</code>/<code>extra_bench.sh</code>, đo lại + thí nghiệm bổ sung.</div></div>
+    </div></div>
+
+  <div class="wave"><div class="tag">WAVE 6 · <code>v1.1.0</code> — bộ đo 12 CPU ext4, kiểm chứng giả thuyết và demo</div>
+    <div class="pk">
+      <div class="pbox long"><div class="id">P11</div><div class="who">Long · An review · Đức tag</div><div class="d"><code>bench_p12.sh</code>, <code>check_p12.sh</code>, <code>bench_extra.py</code>, <code>exp_malloc.cpp</code>, <code>demo.sh</code>, <code>data/sample/mid_100.txt</code>, alias <code>--repeats</code> &amp; <code>MAX_P</code>.</div></div>
     </div></div>
 
   <h2>3. Kết quả đo thật — hai câu chuyện trái nhau</h2>
@@ -160,12 +165,23 @@
 
   <h3>Cả chương trình nhanh lên bao nhiêu? (Amdahl ở quy mô toàn chương trình)</h3>
   <table>
-    <tr><th>workload, 4 luồng</th><th class="num">phần tuần tự (seq)</th><th class="num">speedup phần tính</th><th class="num">speedup cả chương trình</th><th class="num">trần 1/s</th></tr>
+    <tr><th>workload, 4 luồng (17/12, 4 CPU /mnt/c)</th><th class="num">phần tuần tự (seq)</th><th class="num">speedup phần tính</th><th class="num">speedup cả chương trình</th><th class="num">trần 1/s</th></tr>
     <tr><td>A1 40M</td><td class="num">sinh dữ liệu 93%</td><td class="num">1,76</td><td class="num"><b>1,05</b></td><td class="num">≈ 1,08</td></tr>
     <tr><td>A2 100k sha1 mem</td><td class="num">đọc file 53%</td><td class="num">3,34</td><td class="num"><b>1,38</b></td><td class="num">≈ 1,9</td></tr>
     <tr><td>A2 1M sha1 mem</td><td class="num">đọc file 55%</td><td class="num">3,09</td><td class="num"><b>1,38</b></td><td class="num">≈ 1,8</td></tr>
   </table>
-  <p class="sub">Sinh dữ liệu (A1) và đọc file (A2) chạy tuần tự, chiếm hơn nửa thời gian, nên cả chương trình chỉ nhanh 1,05–1,38× (đợt 19/12: 1,09–1,46×), tức người dùng chờ ít đi khoảng 5–32%. Sim tái lập đúng điều dự án thật đã đo (A1 93,3%, trần 1,05×; A2 đọc file 51%, 1,392×). Chi tiết: <code>release/TEST_REPORT.md</code> mục 4–5.</p>
+  <p class="sub">Sinh dữ liệu (A1) và đọc file (A2) chạy tuần tự, chiếm hơn nửa thời gian, nên cả chương trình chỉ nhanh 1,05–1,38× (đợt 19/12: 1,09–1,46×). Chi tiết: <code>release/TEST_REPORT.md</code> mục 4–5.</p>
+
+  <h3>Bộ đo chuẩn mới nhất: 12 CPU logic trên ổ <code>ext4</code> (20–21/12, <code>p12_20261220_194322</code>, 5.200 lượt)</h3>
+  <table>
+    <tr><th>Bài / cấu hình (20 lượt/cấu hình, A2 trước A1)</th><th class="num">seq (ms)</th><th class="num">S<sub>4</sub></th><th class="num">S<sub>6</sub></th><th class="num">S<sub>12</sub></th><th class="num">S<sub>12</sub> cả CT</th></tr>
+    <tr><td>A1, N=10<sup>8</sup></td><td class="num">106,335</td><td class="num">2,12</td><td class="num">2,15</td><td class="num">2,14</td><td class="num">1,06 (t_init 93,2%)</td></tr>
+    <tr><td>A1, N=10<sup>5</sup> (ngoại lệ luồng ngủ)</td><td class="num">0,094</td><td class="num">—</td><td class="num">0,63*</td><td class="num">0,55</td><td class="num">*active: S<sub>6</sub>=5,06</td></tr>
+    <tr><td>A2, 1M từ (static,1, none)</td><td class="num">297,820</td><td class="num">3,52</td><td class="num">4,09</td><td class="num"><b>6,56</b></td><td class="num">2,59 (t_io 69,6→82,5 ms)</td></tr>
+    <tr><td>A2, 100k từ (static,1, none)</td><td class="num">32,066</td><td class="num">3,83</td><td class="num">5,40</td><td class="num">3,76†</td><td class="num">†14/20 lượt chậm</td></tr>
+    <tr><td>A2, 100k từ (dynamic / guided, mốc chung 32,1 ms)</td><td class="num">32,066</td><td class="num">3,35 / 4,03</td><td class="num">5,01 / 5,73</td><td class="num"><b>7,33 / 8,23</b></td><td class="num">—</td></tr>
+  </table>
+  <p class="sub">Đợt đo bổ sung <code>extra_20261221_002631</code>: đọc tệp chậm thêm ~10 ms khi có luồng thứ hai (kể cả đã join); giả thuyết chung nhân bị bác bỏ (CPU 0,1 = 171 ms vs 0,2 = 172 ms); 6 tiến trình độc lập đạt ~4,6× và 12 tiến trình ~6,5×. TSan Clang+Archer ở p=8,12: 50/50 sạch. Chi tiết: <code>release/TEST_REPORT.md</code> §5.8–5.9.</p>
 
   <h2>4. Phủ tới đâu so với đề + giáo trình MI4364</h2>
   <table>
@@ -208,8 +224,8 @@
   </div>
 
   <div class="foot">
-    Repo ráp: <code>release/</code> (v1.0.1). Nguồn gói: <code>packages/</code> (P01–P10).
-    Mọi số liệu sinh từ <code>release/results/*.csv</code> và <code>release/results/2026-12-19/</code> trên WSL2 Ubuntu 24.04, g++ 13.3.0, 4 CPU logic (WSL báo 2 nhân × 2 luồng; đo thấy chạy trên 4 nhân thật).
+    Repo ráp: <code>release/</code> (v1.1.0). Nguồn gói: <code>packages/</code> (P01–P11).
+    Số liệu sinh từ <code>release/results/*.csv</code>, <code>release/results/2026-12-19/</code> (4 CPU /mnt/c), <code>2026-12-20-12cpu/</code>, <code>p12_20261220_194322/</code> (12 CPU ext4, 5.200 lượt) và <code>extra_20261221_002631/</code>.
     Mô phỏng cho mục đích học — không nộp.
   </div>
 </div>

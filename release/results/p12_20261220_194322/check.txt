@@ -1,0 +1,18 @@
+# 2026-12-20 19:53:20 UTC nproc=12
+A2 100k, static,1, 40 luot xen ke. "cham" = t_compute > 1,3 x bach phan vi 10 cua cung kieu. Trung vi (ms):
+  p12 cores       nhanh 24/40  t=4.36  lech_vao=0.12  ban_max=4.18
+  p12 cores       cham  16/40  t=9.93  lech_vao=5.73  ban_max=5.24
+  p12 threads     nhanh 25/40  t=4.38  lech_vao=0.12  ban_max=4.26
+  p12 threads     cham  15/40  t=9.65  lech_vao=5.06  ban_max=5.50
+  p12 khong ghim  nhanh 24/40  t=4.61  lech_vao=0.12  ban_max=4.46
+  p12 khong ghim  cham  16/40  t=9.10  lech_vao=3.96  ban_max=5.56
+  p12 passive     nhanh 31/40  t=4.57  lech_vao=0.11  ban_max=4.34
+  p12 passive     cham   9/40  t=9.02  lech_vao=4.89  ban_max=5.00
+  p11 cores       nhanh 32/40  t=4.78  lech_vao=0.11  ban_max=4.63
+  p11 cores       cham   8/40  t=8.55  lech_vao=2.93  ban_max=6.04
+  p8 cores        nhanh 38/40  t=6.56  lech_vao=0.07  ban_max=6.48
+  p8 cores        cham   2/40  t=8.31  lech_vao=0.12  ban_max=8.16
+  p6 cores        nhanh 25/40  t=6.72  lech_vao=0.06  ban_max=6.61
+  p6 cores        cham  15/40  t=9.34  lech_vao=0.06  ban_max=9.26
+TSan (clang + Archer), p=8 va 12: chay=50 exit0=50 bao_cao=0
+Doi chung race co y (s+=i, 12 luong): bao_cao=1 (phai > 0)
