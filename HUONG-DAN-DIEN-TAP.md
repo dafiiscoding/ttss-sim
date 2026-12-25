@@ -21,8 +21,48 @@ tài liệu và gói để chép ra. Làm **đúng thứ tự P01 → P11**; gó
 
 ## 1 · Cài đặt, mỗi người làm một lần (trong WSL Ubuntu)
 
+> **Cảnh báo:** **KHÔNG dán trực tiếp** các lệnh Bash (mục `1b` trở xuống, P01–P11) vào PowerShell (`pwsh`) — sẽ lỗi cú pháp (`PR=$(...)`, `for ... done`, dấu `\`, `~` trỏ sai ổ Windows). Mở PowerShell / Windows Terminal → gõ **`wsl`** để vào Ubuntu Bash rồi mới dán.
+
+### 1a · Kiểm tra và cài WSL Ubuntu (chạy trên PowerShell Windows)
+
+```powershell
+wsl -l -v
+```
+
+- Nếu đã hiện `Ubuntu` → gõ `wsl` để vào thẳng Ubuntu Bash (bỏ qua lệnh cài bên dưới).
+- Nếu báo chưa có WSL hoặc chưa có Ubuntu → mở PowerShell bằng **Run as Administrator**, chạy:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Khởi động lại máy nếu Windows yêu cầu, mở `Ubuntu` để tạo username/password Linux, sau đó gõ `wsl` để vào Bash.
+
+### 1b · Kiểm tra và cài `git`, `g++`, `python3`, `gh` (chạy bên trong WSL Ubuntu Bash)
+
 ```bash
+# Kiểm tra máy đang có gì / thiếu gì
+for cmd in git g++ python3 gh; do
+  command -v "$cmd" >/dev/null && "$cmd" --version | head -1 || echo "THIEU: $cmd"
+done
+
+# Cài các gói thiếu (Ubuntu 24.04 có sẵn cả gh trong apt)
 sudo apt update && sudo apt install -y git g++ python3 gh
+```
+
+*(Nếu Ubuntu cũ hơn 24.04 không có `gh` trong `apt`, cài `gh` từ kho chính thức của GitHub CLI:)*
+
+```bash
+sudo mkdir -p -m 755 /etc/apt/keyrings
+wget -qO- https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
+sudo apt update && sudo apt install -y gh
+```
+
+Sau khi có đủ 4 công cụ, đăng nhập GitHub và clone bộ tài liệu:
+
+```bash
+gh --version                    # nên >= 2.40
 gh auth login                   # GitHub.com → HTTPS → Login with a web browser
 gh auth setup-git
 git config --global user.name "Họ Tên của bạn"
@@ -101,7 +141,7 @@ git commit -m "feat(a1): cai dat tich vo huong double seq+omp va bo test A1"
 git push -u origin HEAD
 gh pr create --base main \
   --title "[P01] feat(a1): khung repo, hợp đồng PCAM và bài A1 seq+omp" \
-  --body "Khởi tạo khung repo, build.sh (A1), cài đặt A1 double seq+omp và test.\n\nĐã kiểm: build.sh (0 warning), ./build/test_a1, test_a1_cli.py.\nReviewer (An): kiểm src/a1_dotproduct/* và ngưỡng sai số hỗn hợp."
+  --body $'Khởi tạo khung repo, build.sh (A1), cài đặt A1 double seq+omp và test.\n\nĐã kiểm: build.sh (0 warning), ./build/test_a1, test_a1_cli.py.\nReviewer (An): kiểm src/a1_dotproduct/* và ngưỡng sai số hỗn hợp.'
 ```
 
 **An review:**
@@ -147,7 +187,7 @@ git commit -m "feat(data): them script gen_data.py sinh wordlist tong hop theo s
 git push -u origin HEAD
 gh pr create --base main \
   --title "[P02] feat(data): script gen_data.py sinh wordlist theo seed" \
-  --body "Thêm scripts/gen_data.py sinh dữ liệu tổng hợp (4 vị trí x SHA-1/MD5), kiểm duy nhất hash và chống ghi đè.\n\nĐã kiểm: 8/8 ca size=11, seed=42.\nReviewer (Đức): kiểm vị trí từ đích và đóng Wave 1 (tag v0.1.0)."
+  --body $'Thêm scripts/gen_data.py sinh dữ liệu tổng hợp (4 vị trí x SHA-1/MD5), kiểm duy nhất hash và chống ghi đè.\n\nĐã kiểm: 8/8 ca size=11, seed=42.\nReviewer (Đức): kiểm vị trí từ đích và đóng Wave 1 (tag v0.1.0).'
 ```
 
 **Đức review:**
@@ -199,7 +239,7 @@ git commit -m "feat(a2): cai dat loi A2 tuan tu (SHA-1/MD5, stream/memory) va te
 git push -u origin HEAD
 gh pr create --base main \
   --title "[P03] feat(a2): tích hợp hashlib (MIT) và A2 tuần tự" \
-  --body "Nhúng Cra3z/hashlib 1.1.2 (MIT), cài đặt A2 bản seq (SHA-1/MD5, stream/memory) và test_a2.py.\n\nĐã kiểm: build.sh, test_a1, test_a1_cli.py, test_a2.py.\nReviewer (Đức, Long): kiểm giao diện key=value và đọc theo lô."
+  --body $'Nhúng Cra3z/hashlib 1.1.2 (MIT), cài đặt A2 bản seq (SHA-1/MD5, stream/memory) và test_a2.py.\n\nĐã kiểm: build.sh, test_a1, test_a1_cli.py, test_a2.py.\nReviewer (Đức, Long): kiểm giao diện key=value và đọc theo lô.'
 ```
 
 **Đức hoặc Long review:**
@@ -241,7 +281,7 @@ git commit -m "feat(a2): song song hoa OpenMP schedule(runtime), atomic early-ex
 git push -u origin HEAD
 gh pr create --base main \
   --title "[P04] feat(a2): song song hóa A2 với OpenMP, atomic early-exit, timeout và trace" \
-  --body "Thêm OpenMP schedule(runtime), cờ atomic early-exit, critical(a2_result), --timeout, --trace và mở rộng test_a2.py.\n\nĐã kiểm: build.sh, test_a1, test_a1_cli.py, test_a2.py.\nReviewer (Đức): kiểm ngữ nghĩa scan_complete, timed_out và trace."
+  --body $'Thêm OpenMP schedule(runtime), cờ atomic early-exit, critical(a2_result), --timeout, --trace và mở rộng test_a2.py.\n\nĐã kiểm: build.sh, test_a1, test_a1_cli.py, test_a2.py.\nReviewer (Đức): kiểm ngữ nghĩa scan_complete, timed_out và trace.'
 ```
 
 **Đức review:**
@@ -283,7 +323,7 @@ git commit -m "feat(bench): them run_bench.py 23 cot, plot_bench/trace va bo tes
 git push -u origin HEAD
 gh pr create --base main \
   --title "[P05] feat(bench): runner benchmark 23 cột và script vẽ biểu đồ" \
-  --body "Thêm run_bench.py (CSV 23 cột, xác minh target_pos độc lập), plot_bench.py, plot_trace.py và test.\n\nĐã kiểm: build.sh, test_bench.py, test_plot_bench.py.\nReviewer (Đức, An): kiểm schema 23 cột và đóng Wave 3 (tag v0.3.0)."
+  --body $'Thêm run_bench.py (CSV 23 cột, xác minh target_pos độc lập), plot_bench.py, plot_trace.py và test.\n\nĐã kiểm: build.sh, test_bench.py, test_plot_bench.py.\nReviewer (Đức, An): kiểm schema 23 cột và đóng Wave 3 (tag v0.3.0).'
 ```
 
 **Đức hoặc An review:**
@@ -346,7 +386,7 @@ git commit -m "fix(a2): ep unsigned char sua loi UTF-8 64B, read_line 1MiB va xu
 git push -u origin HEAD
 gh pr create --base main \
   --title "[P06-P07] fix(a2): tái hiện và vá 4 lỗi biên (UTF-8 64B, 1 MiB, CR, timeout)" \
-  --body "Commit 1 (Long): 3 test cạnh biên tái hiện 4 lỗi thật.\nCommit 2 (An): ép const unsigned char*, read_line 1 MiB, xử lý CR EOF và parse_timeout.\n\nĐã kiểm: build.sh, test_a1, test_a1_cli.py, test_a2.py (FAIL -> PASS), test_bench.py.\nReviewer (Long): xác nhận đúng 3 test đỏ trước đó đã xanh."
+  --body $'Commit 1 (Long): 3 test cạnh biên tái hiện 4 lỗi thật.\nCommit 2 (An): ép const unsigned char*, read_line 1 MiB, xử lý CR EOF và parse_timeout.\n\nĐã kiểm: build.sh, test_a1, test_a1_cli.py, test_a2.py (FAIL -> PASS), test_bench.py.\nReviewer (Long): xác nhận đúng 3 test đỏ trước đó đã xanh.'
 ```
 
 **Long review:**
@@ -420,7 +460,7 @@ git commit -m "perf(results): dong bo runner 1MiB, bo sung benchmark that, ENV.m
 git push -u origin HEAD
 gh pr create --base main \
   --title "[P08] perf(results): đồng bộ runner 1 MiB, đo benchmark thật và manifest SHA-256" \
-  --body "Đồng bộ kiểm tra dòng 1 MiB trong run_bench.py, thêm CSV đo thật trên máy người chạy, ENV.md, manifest SHA-256 và cập nhật TEST_REPORT.md.\n\nĐã kiểm: test_bench.py, sha256sum -c results/run_manifest.sha256.\nReviewer (An, Đức): đối chiếu số TEST_REPORT.md với CSV thô."
+  --body $'Đồng bộ kiểm tra dòng 1 MiB trong run_bench.py, thêm CSV đo thật trên máy người chạy, ENV.md, manifest SHA-256 và cập nhật TEST_REPORT.md.\n\nĐã kiểm: test_bench.py, sha256sum -c results/run_manifest.sha256.\nReviewer (An, Đức): đối chiếu số TEST_REPORT.md với CSV thô.'
 ```
 
 **Lưu ý khi review P08:** `results/run_manifest.sha256` có ghi hash của `build/` và `data/wordlists/` (đều nằm trong `.gitignore`), nên trên máy reviewer không nên chạy thẳng `sha256sum -c` (sẽ báo thiếu file). Muốn kiểm lại: tự build + sinh lại wordlist bằng `gen_data.py --seed 42` rồi so dòng hash source/wordlist.
@@ -467,7 +507,7 @@ git commit -m "docs(release): dong bo tai lieu, cap nhat CONTRIBUTIONS va chot v
 git push -u origin HEAD
 gh pr create --base main \
   --title "[P09] docs(release): nghiệm thu clean build và phát hành v1.0.0" \
-  --body "Clean build, chạy lại đủ bộ test, cập nhật README/CHANGELOG/CONTRIBUTIONS và giữ nguyên số đo P08.\n\nĐã kiểm: clean build + 5 bộ test PASS.\nReviewer (An): kiểm đồng bộ tài liệu trước khi gắn tag v1.0.0."
+  --body $'Clean build, chạy lại đủ bộ test, cập nhật README/CHANGELOG/CONTRIBUTIONS và giữ nguyên số đo P08.\n\nĐã kiểm: clean build + 5 bộ test PASS.\nReviewer (An): kiểm đồng bộ tài liệu trước khi gắn tag v1.0.0.'
 ```
 
 Trước khi merge: sửa `CONTRIBUTIONS.md` cho đúng việc từng người **đã thật sự làm**.
@@ -528,7 +568,7 @@ git commit -m "docs(results): do lai xen ke + thi nghiem bo sung, cap nhat bao c
 git push -u origin HEAD
 gh pr create --base main \
   --title "[P10] fix(post-release): alignas(64) Trace, fail-fast trace, runner xen kẽ và v1.0.1" \
-  --body "Commit 1: alignas(64) cho Trace + từ chối --trace đã tồn tại trước khi quét (+test mới).\nCommit 2: runner chạy xen kẽ, thêm summarize.py, plot_svg.py, extra_bench.sh.\nCommit 3: đo lại xen kẽ + cập nhật tài liệu v1.0.1.\n\nĐã kiểm: build.sh, 5 bộ test, summarize.py --self-check.\nReviewer (An): kiểm test mới đỏ trên v1.0.0 và xanh trên HEAD."
+  --body $'Commit 1: alignas(64) cho Trace + từ chối --trace đã tồn tại trước khi quét (+test mới).\nCommit 2: runner chạy xen kẽ, thêm summarize.py, plot_svg.py, extra_bench.sh.\nCommit 3: đo lại xen kẽ + cập nhật tài liệu v1.0.1.\n\nĐã kiểm: build.sh, 5 bộ test, summarize.py --self-check.\nReviewer (An): kiểm test mới đỏ trên v1.0.0 và xanh trên HEAD.'
 ```
 
 **An review:**
@@ -584,7 +624,7 @@ git commit -m "docs(release): cap nhat tai lieu len v1.1.0"
 git push -u origin HEAD
 gh pr create --base main \
   --title "[P11] feat(bench): bộ đo p=1..12 trên ext4, kiểm chứng giả thuyết, demo.sh và v1.1.0" \
-  --body "Thêm bench_p12.sh, check_p12.sh, bench_extra.py, exp_malloc.cpp, demo.sh, data/sample/mid_100.txt; thêm alias --repeats và bỏ hardcode --max-p 4.\n\nĐã kiểm: bash -n, py_compile, build.sh, đủ bộ test, demo.sh, exp_malloc.\nReviewer (An): kiểm diff run_bench.py/extra_bench.sh và chạy thử demo.sh."
+  --body $'Thêm bench_p12.sh, check_p12.sh, bench_extra.py, exp_malloc.cpp, demo.sh, data/sample/mid_100.txt; thêm alias --repeats và bỏ hardcode --max-p 4.\n\nĐã kiểm: bash -n, py_compile, build.sh, đủ bộ test, demo.sh, exp_malloc.\nReviewer (An): kiểm diff run_bench.py/extra_bench.sh và chạy thử demo.sh.'
 ```
 
 **An review:**
