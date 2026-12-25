@@ -370,10 +370,13 @@ git pull
 
 > **Bắt buộc đo trong WSL của Long** (theo đúng mục P08 của [HUONG-DAN-DIEN-TAP.md](HUONG-DAN-DIEN-TAP.md)) để có CSV thật, `results/ENV.md` và `results/run_manifest.sha256` thật. Không bịa số đo trên Windows thuần.
 
-**Long làm (sau khi đo xong và tự điền `results/ENV.md` + `TEST_REPORT.md`):**
+**Long làm** *(đo trong WSL theo mục P08 của `HUONG-DAN-DIEN-TAP.md`, tự điền `results/ENV.md` + `TEST_REPORT.md` rồi commit/PR)*:
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
+git switch -c perf/results-long
+cp -r ~/ttss-sim/packages/wave-4_v1.0.0/P08_long_results/files/. .
+# (Chạy đo thật, điền results/ENV.md và TEST_REPORT.md trong WSL trước khi commit.)
 git add scripts/run_bench.py results/ TEST_REPORT.md
 git commit -m "perf(results): dong bo runner 1MiB, bo sung benchmark that, ENV.md va manifest SHA-256"
 git push -u origin HEAD
@@ -452,7 +455,10 @@ git push origin v1.0.0
 > **Long chạy test + `extra_bench.sh` trong WSL** (theo mục P10 của [HUONG-DAN-DIEN-TAP.md](HUONG-DAN-DIEN-TAP.md)), ghi số vào `TEST_REPORT.md` và `results/ENV.md`, rồi commit/PR:
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
+git switch -c fix/post-release-long
+cp -r ~/ttss-sim/packages/wave-5_v1.0.1/P10_long_tech-fixes/files/. .
+# (Chạy build.sh, đủ bộ test, extra_bench.sh và cập nhật TEST_REPORT.md + results/ENV.md trong WSL trước khi commit.)
 git add src/a2_dict/main.cpp tests/test_a2.py
 git commit -m "fix(a2): alignas(64) cho Trace; tu choi --trace da ton tai truoc khi quet (+test)"
 git add scripts/run_bench.py scripts/summarize.py scripts/plot_svg.py scripts/extra_bench.sh
@@ -493,7 +499,10 @@ git push origin v1.0.1
 > **Long chạy kiểm thử trong WSL** (theo mục P11 của [HUONG-DAN-DIEN-TAP.md](HUONG-DAN-DIEN-TAP.md)), rồi commit/PR:
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
+git switch -c feat/p12-ext4-tools-long
+cp -r ~/ttss-sim/packages/wave-6_v1.1.0/P11_long_p12-ext4-tools/files/. .
+# (Chạy bash -n, py_compile, build.sh, đủ bộ test, demo.sh, exp_malloc trong WSL trước khi commit.)
 git add scripts/run_bench.py scripts/extra_bench.sh scripts/bench_p12.sh scripts/check_p12.sh scripts/bench_extra.py scripts/exp_malloc.cpp
 git commit -m "feat(bench): bo sung bench_p12, check_p12, bench_extra va alias --repeats"
 git add scripts/demo.sh data/sample/mid_100.txt

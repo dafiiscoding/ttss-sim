@@ -160,10 +160,10 @@ gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 **Đức merge:**
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
 PR=$(gh pr list --head feat/init-a1-duc --json number -q '.[0].number')
 gh pr merge "$PR" --merge --delete-branch
-git switch main && git pull
+git pull
 ```
 
 ## P02 · Script sinh dữ liệu
@@ -211,10 +211,10 @@ gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 **Đức merge và gắn tag `v0.1.0`:**
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
 PR=$(gh pr list --head feat/gen-data-long --json number -q '.[0].number')
 gh pr merge "$PR" --merge --delete-branch
-git switch main && git pull
+git pull
 git tag -a v0.1.0 -m "v0.1.0: A1 va gen_data"
 git push origin v0.1.0
 ```
@@ -258,10 +258,10 @@ gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 **Đức merge và gắn tag `v0.2.0`:**
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
 PR=$(gh pr list --head feat/a2-seq-an --json number -q '.[0].number')
 gh pr merge "$PR" --merge --delete-branch
-git switch main && git pull
+git pull
 git tag -a v0.2.0 -m "v0.2.0: A2 tuan tu"
 git push origin v0.2.0
 ```
@@ -300,10 +300,10 @@ gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 **Đức merge:**
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
 PR=$(gh pr list --head feat/a2-omp-an --json number -q '.[0].number')
 gh pr merge "$PR" --merge --delete-branch
-git switch main && git pull
+git pull
 ```
 
 ## P05 · Bộ đo
@@ -342,10 +342,10 @@ gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 **Đức merge và gắn tag `v0.3.0`:**
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
 PR=$(gh pr list --head feat/bench-long --json number -q '.[0].number')
 gh pr merge "$PR" --merge --delete-branch
-git switch main && git pull
+git pull
 git tag -a v0.3.0 -m "v0.3.0: A2 OpenMP va bo do"
 git push origin v0.3.0
 ```
@@ -405,10 +405,10 @@ gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 **Đức merge:**
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
 PR=$(gh pr list --head fix/a2-edge --json number -q '.[0].number')
 gh pr merge "$PR" --merge --delete-branch
-git switch main && git pull
+git pull
 ```
 
 ## P08 · Đo thật
@@ -481,10 +481,10 @@ gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 **Đức merge:**
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
 PR=$(gh pr list --head perf/results-long --json number -q '.[0].number')
 gh pr merge "$PR" --merge --delete-branch
-git switch main && git pull
+git pull
 ```
 
 ## P09 · Phát hành v1.0.0
@@ -528,10 +528,10 @@ gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 **Đức merge và gắn tag `v1.0.0`:**
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
 PR=$(gh pr list --head docs/release-v1 --json number -q '.[0].number')
 gh pr merge "$PR" --merge --delete-branch
-git switch main && git pull
+git pull
 git tag -a v1.0.0 -m "v1.0.0: A1, A2 OpenMP, va loi bien, bo do"
 git push origin v1.0.0
 ```
@@ -591,10 +591,10 @@ gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 **Đức merge và gắn tag `v1.0.1`:**
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
 PR=$(gh pr list --head fix/post-release-long --json number -q '.[0].number')
 gh pr merge "$PR" --merge --delete-branch
-git switch main && git pull
+git pull
 git tag -a v1.0.1 -m "v1.0.1: va ky thuat sau phat hanh va do lai"
 git push origin v1.0.1
 ```
@@ -644,10 +644,10 @@ gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
 **Đức merge và gắn tag `v1.1.0`:**
 
 ```bash
-cd ~/ttss-sim-dien-tap
+cd ~/ttss-sim-dien-tap && git switch main && git pull
 PR=$(gh pr list --head feat/p12-ext4-tools-long --json number -q '.[0].number')
 gh pr merge "$PR" --merge --delete-branch
-git switch main && git pull
+git pull
 git tag -a v1.1.0 -m "v1.1.0: bo do p=1..nproc ext4, kiem chung gia thuyet va demo"
 git push origin v1.1.0
 ```
