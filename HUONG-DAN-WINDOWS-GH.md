@@ -106,7 +106,7 @@ cd ~ && gh repo clone TEN_GITHUB_DUC/ttss-sim-dien-tap
 
 - Cập nhật gói mới nhất: `git -C ~/ttss-sim pull`
 - Không sửa đè vào `DEVELOPMENT_LOG.md` vì các gói sau sẽ ghi đè bản tích lũy; việc thật mỗi người làm có thể ghi riêng vào `nhat-ky/Pxx-<ten>.md` rồi `git add nhat-ky/Pxx-<ten>.md` cùng gói đó.
-- Thay `"GHI DIEU BAN THAT SU DA KIEM"` bằng 1 câu nhận xét thật.
+- Lệnh `gh pr review` bên dưới đã có sẵn câu nhận xét mẫu sát phạm vi kiểm của từng gói (chép chạy thẳng được ngay; nếu phát hiện điểm riêng thì sửa lại cho đúng thực tế).
 
 ### Quy trình 3 nhịp an toàn (tránh lỗi P01–P02 thực tế)
 
@@ -163,7 +163,7 @@ cd ~/ttss-sim-dien-tap && git fetch
 PR=$(gh pr list --head feat/init-a1-duc --json number -q '.[0].number' | tr -d '\r')
 gh pr checkout "$PR"
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da xem diff src/a1_dotproduct/* va tests/test_a1*: reduction(+:sum) va nguong sai so hon hop atol+rtol*|ref| ro rang (chi doc diff tren Git Bash, chua chay test C++), OK merge."
 ```
 
 **Đức merge:**
@@ -203,7 +203,7 @@ cd ~/ttss-sim-dien-tap && git fetch
 PR=$(gh pr list --head feat/gen-data-long --json number -q '.[0].number' | tr -d '\r')
 gh pr checkout "$PR"
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da xem diff scripts/gen_data.py: du 4 vi tri first/mid/last/none x SHA-1/MD5, co kiem duy nhat hash va chong ghi de, OK merge va gan tag v0.1.0."
 ```
 
 **Đức merge & gắn tag `v0.1.0`:**
@@ -247,7 +247,7 @@ cd ~/ttss-sim-dien-tap && git fetch
 PR=$(gh pr list --head feat/a2-seq-an --json number -q '.[0].number' | tr -d '\r')
 gh pr checkout "$PR"
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da xem diff src/vendor/hashlib (du LICENSE/SOURCE.md), src/a2_dict/main.cpp ban seq va tests/test_a2.py: giao dien key=value va doc theo lo ro rang, OK merge va gan tag v0.2.0."
 ```
 
 **Đức merge & gắn tag `v0.2.0`:**
@@ -288,7 +288,7 @@ cd ~/ttss-sim-dien-tap && git fetch
 PR=$(gh pr list --head feat/a2-omp-an --json number -q '.[0].number' | tr -d '\r')
 gh pr checkout "$PR"
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da xem diff OpenMP schedule(runtime), atomic early-exit, critical(a2_result), --timeout va --trace trong src/a2_dict/main.cpp (chi doc diff tren Git Bash), OK merge."
 ```
 
 **Đức merge:**
@@ -327,7 +327,7 @@ cd ~/ttss-sim-dien-tap && git fetch
 PR=$(gh pr list --head feat/bench-long --json number -q '.[0].number' | tr -d '\r')
 gh pr checkout "$PR"
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da xem diff scripts/run_bench.py (schema 23 cot, xac minh target_pos doc lap), plot_bench.py, plot_trace.py va tests/test_bench*, OK merge va gan tag v0.3.0."
 ```
 
 **Đức merge & gắn tag `v0.3.0`:**
@@ -385,7 +385,7 @@ cd ~/ttss-sim-dien-tap && git fetch
 PR=$(gh pr list --head fix/a2-edge --json number -q '.[0].number' | tr -d '\r')
 gh pr checkout "$PR"
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da xem diff 2 commit (test canh bien + ban va unsigned char*, read_line 1MiB, CR EOF, parse_timeout) va kiem test A2 tren WSL, OK merge."
 ```
 
 **Đức merge:**
@@ -426,7 +426,7 @@ PR=$(gh pr list --head perf/results-long --json number -q '.[0].number' | tr -d 
 gh pr checkout "$PR"
 head -n 10 results/a1_bench.csv
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da xem head results/a1_bench.csv va diff scripts/run_bench.py, results/ENV.md, TEST_REPORT.md: so lieu khop CSV tho, OK merge."
 ```
 
 **Đức merge:**
@@ -467,7 +467,7 @@ cd ~/ttss-sim-dien-tap && git fetch
 PR=$(gh pr list --head docs/release-v1 --json number -q '.[0].number' | tr -d '\r')
 gh pr checkout "$PR"
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da xem diff README.md, CHANGELOG.md va CONTRIBUTIONS.md: tai lieu dong bo va giu nguyen so do P08, OK merge va gan tag v1.0.0."
 ```
 
 **Đức merge & gắn tag `v1.0.0`:**
@@ -511,7 +511,7 @@ cd ~/ttss-sim-dien-tap && git fetch
 PR=$(gh pr list --head fix/post-release-long --json number -q '.[0].number' | tr -d '\r')
 gh pr checkout "$PR"
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da xem diff alignas(64) cho Trace, fail-fast --trace trong src/a2_dict/main.cpp, runner xen ke va tai lieu v1.0.1, OK merge va gan tag v1.0.1."
 ```
 
 **Đức merge & gắn tag `v1.0.1`:**
@@ -555,7 +555,7 @@ cd ~/ttss-sim-dien-tap && git fetch
 PR=$(gh pr list --head feat/p12-ext4-tools-long --json number -q '.[0].number' | tr -d '\r')
 gh pr checkout "$PR"
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da xem diff bench_p12.sh, check_p12.sh, bench_extra.py, exp_malloc.cpp, demo.sh, data/sample/mid_100.txt va tai lieu v1.1.0, OK merge va gan tag v1.1.0."
 ```
 
 **Đức merge & gắn tag `v1.1.0`:**

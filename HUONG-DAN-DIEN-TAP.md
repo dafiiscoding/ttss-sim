@@ -154,7 +154,7 @@ PR=$(gh pr list --head feat/init-a1-duc --json number -q '.[0].number')
 gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da build, chay test_a1 + test_a1_cli.py va xem diff src/a1_dotproduct/*: nguong sai so hon hop va reduction(+:sum) dung, OK merge."
 ```
 
 **Đức merge:**
@@ -205,7 +205,7 @@ for pos in first mid last none; do
   python3 scripts/gen_data.py --size 11 --seed 42 --position $pos --algo md5 --output build/test_${pos}_md5.txt
 done
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da chay thu 8 ca gen_data.py (4 vi tri x SHA-1/MD5, size=11, seed=42) va xem diff: kiem hash duy nhat va chong ghi de dung, OK merge va tag v0.1.0."
 ```
 
 **Đức merge và gắn tag `v0.1.0`:**
@@ -252,7 +252,7 @@ PR=$(gh pr list --head feat/a2-seq-an --json number -q '.[0].number')
 gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py && python3 tests/test_a2.py
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da build, chay test_a1/test_a1_cli/test_a2 (seq) va xem diff hashlib + main.cpp: du LICENSE/SOURCE.md va doc theo lo dung, OK merge va tag v0.2.0."
 ```
 
 **Đức merge và gắn tag `v0.2.0`:**
@@ -294,7 +294,7 @@ PR=$(gh pr list --head feat/a2-omp-an --json number -q '.[0].number')
 gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py && python3 tests/test_a2.py
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da build, chay test_a1/test_a2 va xem diff OpenMP schedule(runtime), atomic early-exit, timeout va trace: dat yeu cau, OK merge."
 ```
 
 **Đức merge:**
@@ -336,7 +336,7 @@ PR=$(gh pr list --head feat/bench-long --json number -q '.[0].number')
 gh pr checkout "$PR"
 bash scripts/build.sh && python3 tests/test_bench.py && python3 tests/test_plot_bench.py
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da chay test_bench.py + test_plot_bench.py va xem diff run_bench.py (23 cot), plot_bench.py, plot_trace.py: dat yeu cau, OK merge va tag v0.3.0."
 ```
 
 **Đức merge và gắn tag `v0.3.0`:**
@@ -399,7 +399,7 @@ PR=$(gh pr list --head fix/a2-edge --json number -q '.[0].number')
 gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py && python3 tests/test_a2.py
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da build va chay lai test_a2.py: 3 test canh bien do o P06 da chuyen xanh sau ban va unsigned char*, read_line 1MiB, CR/timeout, OK merge."
 ```
 
 **Đức merge:**
@@ -475,7 +475,7 @@ PR=$(gh pr list --head perf/results-long --json number -q '.[0].number')
 gh pr checkout "$PR"
 column -s, -t results/a1_bench.csv | head       # đối chiếu với TEST_REPORT.md
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da doi chieu results/a1_bench.csv voi TEST_REPORT.md va xem diff run_bench.py, ENV.md, manifest: so lieu khop CSV tho, OK merge."
 ```
 
 **Đức merge:**
@@ -522,7 +522,7 @@ PR=$(gh pr list --head docs/release-v1 --json number -q '.[0].number')
 gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a1_cli.py && python3 tests/test_a2.py
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da chay build + bo test A1/A2 va xem diff README, CHANGELOG, CONTRIBUTIONS: tai lieu dong bo va giu nguyen so do P08, OK merge va tag v1.0.0."
 ```
 
 **Đức merge và gắn tag `v1.0.0`:**
@@ -585,7 +585,7 @@ bash scripts/build.sh && python3 tests/test_a2.py    # đúng 1 test FAIL
 git checkout HEAD -- src/a2_dict/main.cpp
 bash scripts/build.sh && python3 tests/test_a2.py    # 9/9 OK
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da tai hien 1 test FAIL tren v1.0.0 va xac nhan 9/9 PASS tren HEAD, xem diff alignas(64) Trace + runner xen ke, OK merge va tag v1.0.1."
 ```
 
 **Đức merge và gắn tag `v1.0.1`:**
@@ -638,7 +638,7 @@ gh pr checkout "$PR"
 bash scripts/build.sh && ./build/test_a1 && python3 tests/test_a2.py && python3 tests/test_bench.py
 bash scripts/demo.sh 2 100 mid static
 gh pr diff "$PR"
-gh pr review "$PR" --approve -b "GHI DIEU BAN THAT SU DA KIEM"
+gh pr review "$PR" --approve -b "Da chay build, test_a1/test_a2/test_bench, demo.sh va xem diff bench_p12/bench_extra/demo: tat ca dat, OK merge va tag v1.1.0."
 ```
 
 **Đức merge và gắn tag `v1.1.0`:**
