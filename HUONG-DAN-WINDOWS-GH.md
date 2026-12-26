@@ -57,11 +57,18 @@ git --version && gh --version && gh auth status
 git config --global core.autocrlf input
 git config --global user.name "Họ Tên của bạn"
 git config --global user.email "$(gh api user -q '"\(.id)+\(.login)@users.noreply.github.com"' | tr -d '\r')"
+git config user.name && git config user.email
 git clone https://github.com/dafiiscoding/ttss-sim.git ~/ttss-sim
 ```
 
-> Lưu ý: `| tr -d '\r'` loại ký tự `\r` của `gh.exe` trên Windows để không làm hỏng `user.email` hay biến `PR`.
-> `core.autocrlf input` giữ nguyên xuống dòng `LF` cho file `.sh`/`.py`/`.cpp`.
+> Lưu ý:
+> - `| tr -d '\r'` loại ký tự `\r` của `gh.exe` trên Windows để không làm hỏng `user.email` hay biến `PR`.
+> - `core.autocrlf input` giữ nguyên xuống dòng `LF` cho file `.sh`/`.py`/`.cpp`.
+> - Kiểm lại `git config user.name && git config user.email`: email nên đúng `<id>+<login>@users.noreply.github.com` để commit gắn đúng nick/avatar GitHub. Nếu máy đang dùng email khác cho dự án khác thì bỏ `--global` và đặt riêng bên trong `~/ttss-sim-dien-tap`.
+> - **Phân biệt 2 thư mục ngang nhau trong `~`:**
+>   - `~/ttss-sim` = **kho nguồn** chứa các gói `packages/` (chỉ `pull`, **không** commit/push).
+>   - `~/ttss-sim-dien-tap` = **repo làm bài** của Đức (nơi tách nhánh, chép file, commit, push, PR).
+> - **Mẹo dán lệnh trong Git Bash (Mintty):** **không dùng `Ctrl + V`** — dùng **chuột phải → Paste** hoặc **`Shift + Insert`**. Dán từng cụm ngắn và **liếc cuối dòng trước khi Enter**: nếu dính ký tự **`~`** thừa (lỗi bracketed paste) thì xóa đi, tránh `git clone` tạo nhầm thư mục `~/ttss-sim~`.
 
 ---
 
@@ -76,11 +83,13 @@ cd ttss-sim-dien-tap
 git commit --allow-empty -m "chore: khoi tao du an"
 git branch -M main
 git push -u origin main
-gh api -X PUT 'repos/{owner}/{repo}/collaborators/TEN_GITHUB_AN'
-gh api -X PUT 'repos/{owner}/{repo}/collaborators/TEN_GITHUB_LONG'
+gh api -X PUT 'repos/{owner}/{repo}/collaborators/TEN_GITHUB_AN' -f permission=push
+gh api -X PUT 'repos/{owner}/{repo}/collaborators/TEN_GITHUB_LONG' -f permission=push
 ```
 
-*(Thay `TEN_GITHUB_AN`, `TEN_GITHUB_LONG` bằng username GitHub thật; giữ nguyên `{owner}/{repo}`.)*
+*(Thay `TEN_GITHUB_AN`, `TEN_GITHUB_LONG` bằng username GitHub thật; giữ nguyên `{owner}/{repo}` và **không** thêm dấu `/` đầu `repos/...`, vì Git Bash/MSYS2 sẽ tự đổi `/repos/...` thành `C:/msys64/repos/...`.)*
+
+- Đức tạo repo và gửi lời mời ngay được (**không cần chờ** An/Long accept mới tạo repo). Tuy nhiên An & Long **bắt buộc bấm Accept** tại link `invitations` trước khi `git push` hoặc `gh pr review --approve`.
 
 - Khuyến nghị bật Branch Protection trên web GitHub: **Settings → Branches → Add rule** cho `main` → tick *Require a pull request before merging* và *Require approvals: 1*.
 - Khi bật Branch Protection, reviewer **bắt buộc** chạy `--approve` (không chỉ comment) thì Đức mới merge được.
@@ -98,6 +107,30 @@ cd ~ && gh repo clone TEN_GITHUB_DUC/ttss-sim-dien-tap
 - Cập nhật gói mới nhất: `git -C ~/ttss-sim pull`
 - Không sửa đè vào `DEVELOPMENT_LOG.md` vì các gói sau sẽ ghi đè bản tích lũy; việc thật mỗi người làm có thể ghi riêng vào `nhat-ky/Pxx-<ten>.md` rồi `git add nhat-ky/Pxx-<ten>.md` cùng gói đó.
 - Thay `"GHI DIEU BAN THAT SU DA KIEM"` bằng 1 câu nhận xét thật.
+
+### Quy trình 3 nhịp an toàn (tránh lỗi P01–P02 thực tế)
+
+**Không dán cả khối 10–15 dòng một phát.** Nếu `git switch -c` lỗi (vd nhánh đã tồn tại) hoặc bị sót khi paste, các lệnh phía dưới vẫn chạy tiếp và đẩy thẳng lên `main`.
+
+1. **Nhịp 1 — Kéo `main`, tách nhánh & chốt tên nhánh:**
+   ```bash
+   git -C ~/ttss-sim pull
+   cd ~/ttss-sim-dien-tap && git switch main && git pull
+   git log --oneline -n 2       # phải thấy commit merge PR gói trước
+   git switch -c <ten-nhanh>
+   git branch --show-current    # BẮT BUỘC khác "main"
+   ```
+2. **Nhịp 2 — Chép gói & soi `git status`:**
+   Chạy lệnh `cp -r ~/ttss-sim/packages/.../files/. .` rồi chạy `git status`.
+   - Từ **P02 trở đi**, các file nền (`README.md`, `DEVELOPMENT_LOG.md`, `AI_USAGE.md`, `CHANGELOG.md`...) phải hiện ở mục **`modified`**.
+   - Nếu **tất cả** file đều nằm dưới `Untracked files` → bạn đã tách nhánh từ `main` cũ chưa pull gói trước → dừng lại, xem bảng lỗi mục 4 trước khi commit.
+3. **Nhịp 3 — Commit, push, PR & kiểm lại:**
+   `git add ...` → `git commit -m "..."` → `git push -u origin HEAD` → `gh pr create ...`. Mở link PR vừa tạo (hoặc `gh pr view`) xác nhận: `OPEN`, `MERGEABLE`, đúng danh sách file và đúng nick GitHub của tác giả.
+
+### Quy tắc Review & Merge
+
+- **Review hiện ngay sau khi Submit** trên tab *Pull requests* (không cần đợi merge, và **không** xuất hiện trong `git log`). Nếu review trên web GitHub ở tab *Files changed*, nhớ bấm nút xanh **Finish your review → Approve → Submit review** (để `Pending` thì người khác không thấy).
+- **Không cần `git pull` trước khi merge PR** (merge chạy trên server GitHub). Đúng thứ tự là **merge PR xong (`--merge --delete-branch`) rồi mọi người mới `git switch main && git pull`**.
 
 ---
 
@@ -555,3 +588,8 @@ diff -rq --exclude=.git --exclude=build --exclude=wordlists --exclude=results --
 | `403` / `Permission denied` khi push | Chưa bấm chấp nhận lời mời collaborator, hoặc `gh auth status` đang sai tài khoản. |
 | `gh pr merge` bị chặn dù đã review | Nếu bật Branch Protection, reviewer phải dùng `--approve`, không chỉ comment. |
 | `warning: LF will be replaced by CRLF` | Quên chạy `git config --global core.autocrlf input` trước khi clone/commit. |
+| `head branch "main" is the same as base branch "main", cannot create a pull request` | Lỡ commit/push thẳng lên `main` (do sót/lỗi `git switch -c`). Nếu `main` chưa chặn force-push và chưa ai pull: `git switch -C <ten-nhanh> && git push -u origin <ten-nhanh>`, rồi `git switch main && git reset --hard <sha_truoc_do> && git push --force-with-lease origin main`, rồi `git switch <ten-nhanh>` và chạy `gh pr create`. |
+| `cp: cannot stat '~/ttss-sim/...'` hoặc `ls ~/ttss-sim` báo không có nhưng `git clone` báo `already exists` | Dính dấu `~` cuối dòng khi paste tạo `~/ttss-sim~`, hoặc lệnh clone gãy dòng chui vào `~/ttss-sim-dien-tap/ttss-sim`. Kiểm bằng `ls -dQ ~/*ttss*`; đổi tên bằng `mv ~/'ttss-sim~' ~/ttss-sim` (hoặc `mv ~/ttss-sim-dien-tap/ttss-sim ~/ttss-sim`). |
+| Sau `cp` (từ P02 trở đi) thấy toàn bộ file đều là `Untracked`, không có `modified` | Tách nhánh khi `main` chưa có PR gói trước. **Trước khi commit**, chạy: `git clean -fd && git switch main && git pull && git switch -C <ten-nhanh>` rồi `cp` lại gói. |
+| Reviewer bảo đã review trên web nhưng PR vẫn 0 review | Comment đang kẹt ở `Pending`. Vào tab *Files changed* → bấm **Finish your review → Approve → Submit review** (review lưu trên tab PR, không hiện trong `git log`). |
+| `gh api -X PUT /repos/...` báo 404 hoặc đổi thành `C:/msys64/repos/...` | Bỏ dấu `/` đầu tiên: dùng `repos/{owner}/{repo}/collaborators/<USER> -f permission=push`. |

@@ -84,11 +84,11 @@ cd ttss-sim-dien-tap
 git commit --allow-empty -m "chore: khoi tao du an"
 git branch -M main
 git push -u origin main
-gh api -X PUT 'repos/{owner}/{repo}/collaborators/TEN_GITHUB_AN'
-gh api -X PUT 'repos/{owner}/{repo}/collaborators/TEN_GITHUB_LONG'
+gh api -X PUT 'repos/{owner}/{repo}/collaborators/TEN_GITHUB_AN' -f permission=push
+gh api -X PUT 'repos/{owner}/{repo}/collaborators/TEN_GITHUB_LONG' -f permission=push
 ```
 
-Thay `TEN_GITHUB_AN`, `TEN_GITHUB_LONG`; giữ nguyên `{owner}/{repo}` (gh tự điền).
+Thay `TEN_GITHUB_AN`, `TEN_GITHUB_LONG`; giữ nguyên `{owner}/{repo}` (gh tự điền). Đức tạo repo và gửi lời mời ngay được (không cần chờ accept mới tạo repo), nhưng An & Long **bắt buộc bấm Accept** trước khi `git push` hoặc `gh pr review --approve`.
 Nên bật bảo vệ nhánh (miễn phí với repo công khai): **Settings → Branches → Add rule** cho `main`, chọn
 *Require a pull request before merging*, *Require approvals: 1*.
 
@@ -673,3 +673,6 @@ Chỉ được khác `TEST_REPORT.md` (số của bạn) và file bạn cố ý 
 | Không approve được PR | GitHub không cho tự approve PR của mình; người khác phải review. |
 | `gh pr merge` bị chặn dù đã review | Nếu bật Branch Protection, reviewer phải dùng `--approve`, không chỉ comment. |
 | Merge báo xung đột | Bạn tạo nhánh khi gói trước chưa merge. `git switch main && git pull`, tạo nhánh mới, chép lại gói. |
+| `head branch "main" is the same as base branch "main"` | Lỡ commit/push thẳng lên `main`. Khi `main` chưa chặn force-push và chưa ai pull: `git switch -C <nhanh> && git push -u origin <nhanh>`, sau đó `git switch main && git reset --hard <sha_truoc> && git push --force-with-lease origin main`, rồi `git switch <nhanh>` và chạy `gh pr create`. |
+| Review trên web không hiện | Đang kẹt ở `Pending` trong tab *Files changed* → bấm **Finish your review → Approve → Submit review**. Review lưu trên tab PR (không hiện trong `git log`); merge xong mới `git pull`. |
+| Sau `cp` từ P02 trở đi thấy toàn bộ file đều `Untracked` | Tách nhánh trước khi `pull` gói trước. Trước khi commit chạy `git clean -fd && git switch main && git pull && git switch -C <nhanh>` rồi `cp` lại gói. |
